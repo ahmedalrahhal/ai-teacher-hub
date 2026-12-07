@@ -1713,6 +1713,59 @@ async function askAI(mode) {
         ? 'المعلم الذكي بيحلل الصورة…'
         : ({explain:'المعلم الذكي يُعدّ الشرح…',summarize:'جاري التلخيص…',questions:'يُنشئ أسئلة الاختبار…'}[mode]||'جارٍ المعالجة…'));
 
+  // ── بث الإجابة: النص بيظهر وهو بيتولّد بدل سبينر وبعدين كتلة نص واحدة ──
+  const canStream = !selectedImage && mode !== 'quiz' && mode !== 'homework';
+  if (canStream) {
+    try {
+      const sres = await fetch('/ask-ai/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, mode, lesson: lesson || null })
+      });
+      const ctype = sres.headers.get('content-type') || '';
+      if (sres.ok && sres.body && ctype.includes('text/event-stream')) {
+        let acc = '', buf = '', failed = null, paintedAt = 0;
+        responseBadge.textContent = MODE_LABELS[mode] || mode;
+        responseBadge.className = 'response-badge';
+        responseBody.innerHTML = '<span class="stream-caret"></span>';
+        setUIState('response');
+        const paint = () => {
+          responseBody.innerHTML = formatAiText(acc) + '<span class="stream-caret"></span>';
+          paintedAt = Date.now();
+        };
+        const reader = sres.body.getReader();
+        const dec = new TextDecoder();
+        while (true) {
+          const chunkRead = await reader.read();
+          if (chunkRead.done) break;
+          buf += dec.decode(chunkRead.value, { stream: true });
+          let idx;
+          while ((idx = buf.indexOf('\n\n')) >= 0) {
+            const raw = buf.slice(0, idx);
+            buf = buf.slice(idx + 2);
+            const line = raw.trim();
+            if (!line.startsWith('data:')) continue;
+            let ev = null;
+            try { ev = JSON.parse(line.slice(5).trim()); } catch { continue; }
+            if (ev.d) { acc += ev.d; if (Date.now() - paintedAt > 45) paint(); }
+            else if (ev.error) failed = ev.error;
+          }
+        }
+        if (!acc.trim()) throw new Error(failed || 'empty stream');
+        lastResponse = acc;
+        responseBody.innerHTML = formatAiText(acc);
+        setUIState('response');
+        recordStreakActivity();
+        if (isSimpleMode) openSimpleMode(lastResponse);
+        if (a11yState.autoRead && lastResponse) speak(lastResponse, a11yReadBtn);
+        return;
+      }
+    } catch (streamErr) {
+      // أي فشل في البث بيرجع للمسار العادي بدل ما يسيب شاشة فاضية
+      setUIState('loading');
+    }
+  }
+
   try {
     const res = await fetch('/ask-ai', {
       method: 'POST',

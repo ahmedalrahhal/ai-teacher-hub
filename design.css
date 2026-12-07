@@ -230,3 +230,9 @@ html.a11y-mode .more-sheet-item{background:#fff !important; border:2px solid #1A
 @media (min-width:601px){
   .header-nav{flex-wrap:wrap; justify-content:center; overflow:visible; row-gap:8px}
 }
+
+/* ── مؤشر الكتابة وقت بث الإجابة ── */
+.stream-caret{display:inline-block;width:.55em;height:1.05em;margin-inline-start:2px;vertical-align:-.15em;background:var(--gold-deep,#8A5A2B);border-radius:2px;animation:streamBlink 1s steps(2,start) infinite}
+@keyframes streamBlink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.stream-caret{animation:none;opacity:.8}}
+html.a11y-reduce-motion .stream-caret{animation:none;opacity:.8}

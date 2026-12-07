@@ -188,6 +188,126 @@ async function openRouterChat({ messages, maxTokens, responseFormat }) {
 }
 
 // ──────────────────────────────────────────────────────────────
+// البث المباشر: بنقرأ SSE من المزوّد ونمرّر النص أول بأول
+// ──────────────────────────────────────────────────────────────
+async function* sseEvents(stream) {
+  const reader = stream.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (line.startsWith('data:')) yield line.slice(5).trim();
+    }
+  }
+  const tail = buf.trim();
+  if (tail.startsWith('data:')) yield tail.slice(5).trim();
+}
+
+// بيحاول المزوّدين بالترتيب، وبيرجّع أول واحد قدر يبدأ يبث فعلاً
+async function streamAnswer({ messages, maxTokens, onDelta }) {
+  const errors = [];
+  for (const p of PROVIDERS) {
+    if (!p.enabled()) continue;
+    let started = false;
+    const emit = (t) => { if (t) { started = true; onDelta(t); } };
+    try {
+      if (p.id === 'gemini') {
+        const { sys, rest } = splitSystem(messages);
+        const body = {
+          contents: rest.map(m => ({ role: m.role, parts: [{ text: String(m.content) }] })),
+          generationConfig: { maxOutputTokens: maxTokens || 1500, temperature: 0.7 }
+        };
+        if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+        const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${process.env.GEMINI_API_KEY}`;
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) { errors.push(`gemini ${r.status}`); continue; }
+        for await (const ev of sseEvents(r.body)) {
+          if (!ev || ev === '[DONE]') continue;
+          let data = null; try { data = JSON.parse(ev); } catch { continue; }
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          for (const pt of parts) emit(pt.text);
+        }
+        if (started) { bumpUsage('gemini'); return { ok: true, model }; }
+        errors.push('gemini empty'); continue;
+      }
+
+      const isGroq = p.id === 'groq';
+      const url = isGroq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+      const key = isGroq ? process.env.GROQ_API_KEY : OPENROUTER_API_KEY;
+      const models = isGroq ? [process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'] : [AI_MODEL, ...AI_MODEL_FALLBACKS];
+      let okModel = null;
+      for (const model of models) {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages, max_tokens: maxTokens, stream: true })
+        });
+        if (!r.ok) { errors.push(`${p.id} ${r.status}`); continue; }
+        for await (const ev of sseEvents(r.body)) {
+          if (!ev || ev === '[DONE]') continue;
+          let data = null; try { data = JSON.parse(ev); } catch { continue; }
+          emit(data?.choices?.[0]?.delta?.content);
+        }
+        if (started) { okModel = model; break; }
+      }
+      if (started) { bumpUsage(p.id); return { ok: true, model: okModel || p.model() }; }
+      errors.push(`${p.id} empty`);
+    } catch (e) {
+      errors.push(`${p.id} network`);
+    }
+  }
+  return { ok: false, error: errors.join(' | ') || 'no provider configured' };
+}
+
+// ── سياق تعليمي: صف الطالب + بنية الرد الإلزامية ──
+function gradeBandText(lesson) {
+  const g = String((lesson && (lesson.grade || lesson.gradeCode)) || '');
+  const code = (g.match(/\d+/) || [])[0];
+  const n = code ? parseInt(code, 10) : null;
+  let band = '';
+  if (n && n >= 1 && n <= 6) band = 'الطالب في المرحلة الابتدائية: جمل قصيرة، كلمات سهلة، أمثلة من حياته اليومية، ومن غير مصطلحات معقدة.';
+  else if (n && n >= 7 && n <= 9) band = 'الطالب في المرحلة الإعدادية: اشرح بخطوات واضحة مع تعريف المصطلح قبل استخدامه.';
+  else if (n && n >= 10 && n <= 12) band = 'الطالب في المرحلة الثانوية: مستوى الامتحان، ركّز على خطوات الحل والقواعد اللي بتتكرر في الامتحانات.';
+  if (!band) return '';
+  return `\n## مستوى الطالب\n- الصف: ${g}\n- ${band}\n`;
+}
+
+function answerStructure(mode) {
+  if (mode === 'voice') return '';
+  if (mode === 'quiz') return '';
+  const common = `
+## بنية الرد — إلزامية
+1. **الإجابة المختصرة** — سطر أو سطرين بس، الإجابة المباشرة على السؤال من غير مقدمة.
+2. **الخطوات** — من 3 لـ 6 خطوات مرقّمة، كل خطوة سطر واحد يوضّح السبب مش النتيجة بس.
+3. **مثال محلول** — مثال كامل بالأرقام أو بمثال مصري واقعي، مع الحل خطوة بخطوة.
+ممنوع: مقدمة ترحيبية، إعادة صياغة السؤال، أو خاتمة طويلة. ابدأ بالإجابة فوراً.`;
+  if (mode === 'summarize') {
+    return `
+## بنية الرد — إلزامية
+1. **الخلاصة** — سطرين بحد أقصى.
+2. **النقاط الأساسية** — من 4 لـ 7 نقاط قصيرة، كل نقطة فكرة واحدة.
+3. **اللي بيتسأل عليه** — 3 نقاط بتبيّن أهم حاجة بتتسأل في الدرس ده.`;
+  }
+  if (mode === 'questions') {
+    return `
+## بنية الرد — إلزامية
+1. **الإجابة المختصرة** — نوع الأسئلة ومستواها في سطرين.
+2. **الأسئلة** — من 5 لـ 8 أسئلة مرقّمة، من السهل للصعب.
+3. **الإجابات** — إجابة قصيرة لكل سؤال مع سبب في سطر.
+4. **مثال محلول** — سؤال واحد محلول بالكامل خطوة بخطوة.`;
+  }
+  return common;
+}
+
+
+// ──────────────────────────────────────────────────────────────
 // MIDDLEWARE
 // ──────────────────────────────────────────────────────────────
 
@@ -1065,7 +1185,7 @@ app.post('/ask-ai', async (req, res) => {
     return res.status(503).json({ error: 'ضع API Key في .env' });
   }
 
-  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang);
+  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang) + gradeBandText(lesson) + answerStructure(cleanMode);
 
   // لو فيه صورة، نبني رسالة multimodal (نص + صورة) عشان الموديل يقدر "يشوفها"
   const userContent = parsedImage
@@ -1280,6 +1400,70 @@ function buildPlannerPrompt({ availableDays, hoursPerDay, subjects, examDate, go
 اكتب "days" فقط للأيام المتاحة اللي اتذكرت فوق، بنفس ترتيبها، وبلا أي أيام زيادة.
 `;
 }
+
+// ── بث الإجابة: نفس /ask-ai بس النص بيوصل حرف حرف ──
+app.post('/ask-ai/stream', async (req, res) => {
+  const { question, mode, lesson, history } = req.body || {};
+  const rawQuestion = typeof question === 'string' ? question.trim() : '';
+  const validModes = ['explain', 'summarize', 'questions', 'voice'];
+  const cleanMode = validModes.includes(mode) ? mode : 'explain';
+
+  if (!rawQuestion) return res.status(400).json({ error: 'أدخل سؤالاً' });
+  const cleanQuestion = rawQuestion.slice(0, 500);
+
+  let cleanHistory = [];
+  if (cleanMode === 'voice' && Array.isArray(history)) {
+    cleanHistory = history
+      .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string')
+      .slice(-6)
+      .map(h => ({ role: h.role, content: h.content.slice(0, 500) }));
+  }
+
+  const systemPrompt = buildSystemPrompt(cleanMode, lesson, false, 'ar') + gradeBandText(lesson) + answerStructure(cleanMode);
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    ...cleanHistory,
+    { role: 'user', content: cleanQuestion }
+  ];
+
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  let closed = false;
+  req.on('close', () => { closed = true; });
+  const send = (obj) => { if (closed) return; try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch {} };
+
+  // نبضة كل 15 ثانية عشان الوسطاء ميقفلوش الاتصال قبل أول حرف
+  const beat = setInterval(() => { if (!closed) { try { res.write(': ping\n\n'); } catch {} } }, 15000);
+
+  try {
+    const ai = await streamAnswer({
+      messages,
+      maxTokens: cleanMode === 'voice' ? 400 : AI_MAX_TOKENS,
+      onDelta: (t) => send({ d: t })
+    });
+    if (!ai.ok) {
+      console.error('AI stream unavailable:', String(ai.error || '').slice(0, 160));
+      send({ error: 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.' });
+    } else {
+      send({ done: true, model: ai.model });
+      if (req.user) {
+        try {
+          await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
+            .run(req.user.id, cleanMode, `سؤال: ${cleanQuestion.slice(0, 70)}`);
+        } catch {}
+      }
+    }
+  } catch (e) {
+    send({ error: 'حصلت مشكلة في الاتصال، جرّب تاني.' });
+  } finally {
+    clearInterval(beat);
+    if (!closed) { try { res.end(); } catch {} }
+  }
+});
 
 app.post('/generate-study-plan', async (req, res) => {
   const { availableDays, hoursPerDay, subjects, examDate, goal } = req.body;
