@@ -329,7 +329,7 @@
     border:0;
     font-size:.85rem;
   }
-  .plan-table tbody td::before{min-width:44px;color:#6B7A80}
+  .plan-table tbody td::before{min-width:44px;color:#5A686E}
   .plan-time-chip{height:22px;font-size:.74rem}
   .plan-table tbody tr.plan-rest td.plan-task{color:var(--txt-3)}
 }
