@@ -63,14 +63,37 @@ async function main() {
 
   const TOTAL = 126;
   const today = new Date();
+
+  // مولد أرقام ثابت: نفس البذرة = نفس البيانات في كل تشغيل، بس من غير أي نمط ظاهر
+  function rng(seed) {
+    return function () {
+      seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rand = rng(20260210);
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  // أسماء فريدة: كل تركيبة (اسم + عيلة) مرة واحدة بس، ومبعترة عشان العيلة
+  // مش تبان متكدسة في الترتيب ولا في فصل واحد.
+  const maleNames = [];
+  FIRST_M.forEach(f => FAMILY.forEach(l => maleNames.push(f + ' ' + l)));
+  const femaleNames = [];
+  FIRST_F.forEach(f => FAMILY.forEach(l => femaleNames.push(f + ' ' + l)));
+  shuffle(maleNames); shuffle(femaleNames);
+
   let created = 0;
   for (let i = 0; i < TOTAL; i++) {
     const female = i % 2 === 1;
-    const first = female ? pick(FIRST_F, Math.floor(i / 2)) : pick(FIRST_M, Math.floor(i / 2));
-    const family = pick(FAMILY, i * 7 + 3);
-    const fullName = `${first} ${family}`;
-    const schoolId = schoolIds[i % schoolIds.length];
-    const grade = GRADES[i % GRADES.length];
+    const pool = female ? femaleNames : maleNames;
+    const fullName = pool[Math.floor(i / 2)];            // اسم فريد لكل طالب
+    const schoolId = schoolIds[(i * 3 + 1) % schoolIds.length];
+    const grade = String((i % GRADES.length) + 1);      // كود الصف زي التسجيل الحقيقي
     const email = `demo-student-${String(i + 1).padStart(3, '0')}@demo.local`;
 
     const r = await client.execute({
@@ -80,9 +103,9 @@ async function main() {
     const userId = Number(r.lastInsertRowid);
     created++;
 
-    const current = i % 15;                                  // 0..14 يوم
-    const longest = Math.max(current, (i * 3) % 21);
-    const points = 30 + ((i * 37) % 870);                    // 30..899 نقطة
+    const current = Math.floor(rand() * 15);                 // 0..14 يوم
+    const longest = Math.max(current, Math.floor(rand() * 21));
+    const points = 30 + Math.floor(rand() * 870);            // 30..899 نقطة
     let lastActivity = null;
     if (current > 0) {
       const d = new Date(today.getTime() - (i % 4) * 86400000);

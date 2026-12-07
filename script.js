@@ -1093,7 +1093,10 @@ teacherLoginBtn.addEventListener('click', () => openAuthModal('login'));
 let teacherStudentsCache = [];
 
 function gradeLabel(grade) {
-  return grade ? `الصف ${grade}` : 'بدون صف';
+  if (!grade) return 'بدون صف';
+  const g = String(grade).trim();
+  if (g.startsWith('الصف')) return g;              // الاسم الكامل جاهز
+  return `الصف ${getGradeLabel(g)}`;               // كود رقمي 1..12
 }
 
 teacherGradeFilter.addEventListener('change', () => renderTeacherStudentsList());
@@ -1156,7 +1159,7 @@ async function renderTeacherDashboard() {
     // املأ فلتر الصفوف بالصفوف الموجودة فعليًا بين الطلاب بس
     const grades = [...new Set(data.students.map(s => s.grade).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
     teacherGradeFilter.innerHTML = '<option value="">كل الصفوف</option>' +
-      grades.map(g => `<option value="${g}">الصف ${g}</option>`).join('');
+      grades.map(g => `<option value="${g}">${gradeLabel(g)}</option>`).join('');
 
     renderTeacherStudentsList();
   } catch (err) {
