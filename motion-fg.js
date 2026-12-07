@@ -189,6 +189,10 @@
       setOpen(!orb.open, true);
     } else {
       orb.spring = true;
+      /* ضمانة أخيرة: لو حلقة السبرينج ما وصلتش لحالة السكون، بنثبّت المكان
+         القانوني بعد ما الحركة تهدى. */
+      clearTimeout(orb.settleT);
+      orb.settleT = setTimeout(function () { if (!orb.drag) { settleLegal(); savePos(); } }, 650);
     }
   }
 
