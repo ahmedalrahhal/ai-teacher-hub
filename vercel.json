@@ -1,9 +1,25 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/ask-ai", "destination": "/api/index.js" },
-    { "source": "/generate-study-plan", "destination": "/api/index.js" },
-    { "source": "/health", "destination": "/api/index.js" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/ask-ai",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/generate-study-plan",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/health/ai",
+      "destination": "/api/index.js"
+    }
   ]
 }
