@@ -5,13 +5,13 @@
    ============================================================ */
 
 :root{
-  --txt-1:#101A33; --txt-2:#3D4A50; --txt-3:#5E6577;
-  --ink-d:#101A33; --ink-m:#1D3B8F; --ink-l:#1D3B8F;
-  --br:#E4DED2; --br-hi:#D9D1C3;
-  --hair:#E4DED2; --hair-2:#D9D1C3;
-  --accent:#1D3B8F; --accent-deep:#16306F;
-  --sh:0 1px 2px rgba(16,26,51,.05);
-  --sh-h:0 16px 36px -26px rgba(16,26,51,.6);
+  --txt-1:#0C1417; --txt-2:#3D4A50; --txt-3:#6B7A80;
+  --ink-d:#0C1417; --ink-m:#1B3A44; --ink-l:#0E6E67;
+  --br:#E4E9EB; --br-hi:#C9D4D8;
+  --hair:#E4E9EB; --hair-2:#C9D4D8;
+  --accent:#0E6E67; --accent-deep:#0A4F4A;
+  --sh:0 1px 2px rgba(12,20,23,.05);
+  --sh-h:0 16px 36px -26px rgba(12,20,23,.6);
 }
 
 body{color:var(--txt-1)}
@@ -19,9 +19,9 @@ body{color:var(--txt-1)}
 /* ── الخلفية: هادية، تدرّج واحد، والمشهد ثلاثي الأبعاد يفضل ورا ── */
 .bg-base{
   background:
-    radial-gradient(ellipse 58% 38% at 82% -12%, rgba(29,59,143,.10) 0%, transparent 60%),
-    radial-gradient(ellipse 52% 34% at 8% -2%, rgba(29,59,143,.07) 0%, transparent 62%),
-    linear-gradient(180deg,#F8F4EC 0%,#FDFBF6 46%,#FAF6EF 100%) !important;
+    radial-gradient(ellipse 58% 38% at 82% -12%, rgba(14,110,103,.10) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 34% at 8% -2%, rgba(27,58,68,.07) 0%, transparent 62%),
+    linear-gradient(180deg,#F6F9F9 0%,#FCFDFD 46%,#F7FAFA 100%) !important;
 }
 .blob{opacity:.4}
 .depth-field .df-grid{opacity:.26}
@@ -38,7 +38,7 @@ body{color:var(--txt-1)}
   border:1px solid var(--hair) !important;
   border-radius:26px !important;
   inset:-8px -8px -4px !important;
-  box-shadow:0 28px 60px -46px rgba(16,26,51,.55), 0 1px 2px rgba(16,26,51,.04) !important;
+  box-shadow:0 28px 60px -46px rgba(12,20,23,.55), 0 1px 2px rgba(12,20,23,.04) !important;
 }
 .hero::after{display:none !important}
 
@@ -79,7 +79,7 @@ body{color:var(--txt-1)}
 .planner-day-card,.parent-child-card{
   background:#fff !important;
   border:1px solid var(--hair) !important;
-  box-shadow:0 1px 2px rgba(16,26,51,.04) !important;
+  box-shadow:0 1px 2px rgba(12,20,23,.04) !important;
   backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
 }
 .card{border-radius:18px !important; padding:22px !important}
@@ -87,48 +87,48 @@ body{color:var(--txt-1)}
 .card-label{font-size:.95rem !important; font-weight:800 !important; color:var(--txt-1) !important}
 .card-label em{font-weight:600 !important; color:var(--txt-3) !important; font-size:.82rem !important}
 .card-icon-badge{border-radius:10px !important; box-shadow:none !important}
-.card-icon-badge.teal{background:rgba(29,59,143,.10) !important; border:1px solid rgba(29,59,143,.20) !important; color:var(--accent) !important}
-.card-icon-badge.terra{background:rgba(16,26,51,.05) !important; border:1px solid var(--hair) !important; color:var(--txt-2) !important}
+.card-icon-badge.teal{background:rgba(14,110,103,.10) !important; border:1px solid rgba(14,110,103,.20) !important; color:var(--accent) !important}
+.card-icon-badge.terra{background:rgba(12,20,23,.05) !important; border:1px solid var(--hair) !important; color:var(--txt-2) !important}
 .section-title{color:var(--txt-1) !important; font-weight:900 !important; letter-spacing:-.4px}
 
 /* ── شريط السلسلة: صف واحد مرتب ── */
 .streak-widget{
   background:#fff !important; border:1px solid var(--hair) !important;
-  border-radius:18px !important; box-shadow:0 1px 2px rgba(16,26,51,.04) !important;
+  border-radius:18px !important; box-shadow:0 1px 2px rgba(12,20,23,.04) !important;
   backdrop-filter:none !important; padding:16px 18px !important;
 }
 .streak-flame{
   width:44px; height:44px; border-radius:13px; flex:none;
   display:flex; align-items:center; justify-content:center;
-  background:rgba(192,138,30,.10); font-size:0;
+  background:rgba(232,137,74,.10); font-size:0;
 }
 .streak-count{color:var(--txt-1) !important; font-weight:800 !important; font-size:1rem !important}
 .streak-sub{color:var(--txt-3) !important; font-size:.76rem !important; font-weight:600 !important}
 .streak-today{
-  background:#F6F2EA !important; border:1px solid var(--hair) !important;
+  background:#F3F6F6 !important; border:1px solid var(--hair) !important;
   color:var(--txt-2) !important; font-weight:700 !important; font-size:.74rem !important;
 }
 
 /* ── كارت الصوت: زرار مقروء، أيقونة في مربع، سهم في دايرة ── */
 .voice-entry-btn{
   background:#fff !important; border:1px solid var(--hair) !important;
-  border-radius:18px !important; box-shadow:0 1px 2px rgba(16,26,51,.04) !important;
+  border-radius:18px !important; box-shadow:0 1px 2px rgba(12,20,23,.04) !important;
   padding:16px 18px !important;
 }
 .voice-entry-btn:hover{
   transform:none !important; border-color:var(--hair-2) !important;
-  box-shadow:0 12px 26px -22px rgba(16,26,51,.7) !important;
+  box-shadow:0 12px 26px -22px rgba(12,20,23,.7) !important;
 }
 .voice-entry-icon{
   width:46px; height:46px; border-radius:13px; flex:none;
-  background:rgba(29,59,143,.10); color:var(--accent);
+  background:rgba(14,110,103,.10); color:var(--accent);
   display:inline-flex; align-items:center; justify-content:center; font-size:0;
 }
 .voice-entry-icon .ico{width:22px; height:22px; stroke-width:1.9}
 .voice-entry-title{font-size:1rem !important; font-weight:800 !important; color:var(--txt-1) !important}
 .voice-entry-sub{font-size:.8rem !important; color:var(--txt-3) !important; font-weight:600 !important}
 .voice-entry-arrow{
-  width:30px; height:30px; border-radius:50%; background:#F4F0E8; flex:none;
+  width:30px; height:30px; border-radius:50%; background:#F1F5F5; flex:none;
   position:relative; font-size:0;
 }
 .voice-entry-arrow::before{
@@ -143,21 +143,21 @@ body{color:var(--txt-1)}
   border-radius:12px !important; font-size:.9rem !important; font-weight:700 !important;
   color:var(--txt-1) !important; min-height:48px; padding:12px 14px 12px 40px !important;
 }
-.selector:hover{border-color:#B4B9C6 !important}
+.selector:hover{border-color:#A9B8BD !important}
 .selector:focus,.selector:focus-visible{
   outline:none !important; border-color:var(--accent) !important;
-  box-shadow:0 0 0 3px rgba(29,59,143,.16) !important;
+  box-shadow:0 0 0 3px rgba(14,110,103,.16) !important;
 }
-.select-arrow{color:#5E6577 !important}
+.select-arrow{color:#5A6B71 !important}
 .question-input,.planner-date-input{
   background:#fff !important; border:1px solid var(--hair-2) !important;
   border-radius:12px !important; color:var(--txt-1) !important;
 }
 .question-input:focus,.planner-date-input:focus{
   outline:none !important; border-color:var(--accent) !important;
-  box-shadow:0 0 0 3px rgba(29,59,143,.16) !important;
+  box-shadow:0 0 0 3px rgba(14,110,103,.16) !important;
 }
-.planner-date-input::placeholder,.question-input::placeholder{color:#8C8F9E !important}
+.planner-date-input::placeholder,.question-input::placeholder{color:#8B9AA0 !important}
 
 /* ── الأزرار ── */
 .btn-primary,.planner-generate-btn,.ask-btn{
@@ -171,7 +171,7 @@ body{color:var(--txt-1)}
 .lesson-grid-card{border-radius:16px !important; box-shadow:none !important}
 .lesson-grid-card:hover{
   transform:translateY(-2px) !important; border-color:var(--hair-2) !important;
-  box-shadow:0 16px 32px -26px rgba(16,26,51,.75) !important;
+  box-shadow:0 16px 32px -26px rgba(12,20,23,.75) !important;
 }
 .footer{
   background:#fff !important; border-top:1px solid var(--hair) !important;
@@ -192,14 +192,14 @@ body{color:var(--txt-1)}
 .voice-entry-arrow::before{display:none !important}
 
 /* شعلة السلسلة: باينة حتى وهي مش مولّعة */
-.streak-flame{background:#F4F0E8 !important; border:1px solid var(--hair)}
+.streak-flame{background:#F1F4F4 !important; border:1px solid var(--hair)}
 .ico-flame{width:22px; height:22px}
-.streak-widget:not(.active) .ico-flame{fill:#9699A8}
+.streak-widget:not(.active) .ico-flame{fill:#94A3A8}
 
 /* ── الأيقونات اللي كانت إيموجي: مربعات فاضية تتشال، والباقي SVG ── */
 .dstat-icon,.soon-feature-icon,.streak-celebrate-emoji{display:none !important}
 .about-icon-wrap{
-  background:rgba(29,59,143,.08) !important; border:1px solid rgba(29,59,143,.16) !important;
+  background:rgba(14,110,103,.08) !important; border:1px solid rgba(14,110,103,.16) !important;
   color:var(--accent) !important; border-radius:14px !important;
   display:flex; align-items:center; justify-content:center; width:52px; height:52px;
 }
@@ -225,7 +225,7 @@ body{color:var(--txt-1)}
   color:var(--accent) !important; font-weight:800 !important;
   border-radius:11px !important; box-shadow:none !important;
 }
-.lgc-use-btn:hover{border-color:var(--accent) !important; background:rgba(29,59,143,.06) !important}
+.lgc-use-btn:hover{border-color:var(--accent) !important; background:rgba(14,110,103,.06) !important}
 
 /* ترحيب الداشبورد: مساحة تحت الهيرو ووضوح فوق الظل */
 .dashboard-welcome{margin:20px 0 16px !important; font-size:1.05rem !important; font-weight:800; color:var(--txt-1)}
@@ -241,9 +241,9 @@ body{color:var(--txt-1)}
 .response-body > hr{ border:0 !important; border-top:1px solid var(--hair) !important; margin:1em 0 !important; }
 .response-body > blockquote{
   margin:.6em 0 !important; padding:0 12px !important; border:0 !important;
-  border-right:3px solid rgba(29,59,143,.35) !important; color:var(--txt-2) !important; font-weight:600 !important;
+  border-right:3px solid rgba(67,99,126,.35) !important; color:var(--txt-2) !important; font-weight:600 !important;
 }
-.response-body code{ font-family:inherit; background:rgba(29,59,143,.08); border-radius:6px; padding:1px 5px; }
+.response-body code{ font-family:inherit; background:rgba(67,99,126,.08); border-radius:6px; padding:1px 5px; }
 
 /* ── شريط "اسأل سؤال النهاردة" مايخرجش بره كارت السلسلة ── */
 .streak-widget{ flex-wrap:wrap !important; }

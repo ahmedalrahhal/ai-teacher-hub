@@ -63,7 +63,7 @@ html.a11y-contrast{
   --txt-1:#000; --txt-2:#141414; --txt-3:#2B2B2B;
   --br:rgba(0,0,0,.62); --br-hi:rgba(0,0,0,.9);
   --bg:#fff; --bg2:#fff; --bg-card:#fff;
-  --ink-m:#16306F; --ink-l:#1D3B8F; --sand-d:#8A5A0B;
+  --ink-m:#1B3A55; --ink-l:#173247; --sand-d:#0B6B62;
 }
 html.a11y-contrast body{ background:#fff; }
 html.a11y-contrast .bg-base,
