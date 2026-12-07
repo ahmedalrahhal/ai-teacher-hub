@@ -299,3 +299,44 @@ html.a11y-contrast .streak-today{background:#fff !important; border:2px solid #0
   .header{top:0 !important; margin-top:0 !important}
   main{padding-top:0 !important; margin-top:0 !important}
 }
+
+/* ── 14. شرايب الهيدر الصغيرة على الشريط الزمردي ───────────────
+   "أحمد حسنين · طالب" و"سهولة الوصول" كانوا بالنص الزمردي الغامق
+   على شريط زمردي غامق (1.6:1 و1.25:1). بقوا عاجي زي باقي الشريط. */
+.auth-user-name,
+.auth-user-chip .auth-logout-btn,
+.simple-label,
+.simple-toggle .ico{color:rgba(251,247,238,.94) !important}
+.auth-user-chip{border-color:rgba(251,247,238,.34) !important}
+.simple-toggle{border-color:rgba(251,247,238,.34) !important}
+html.a11y-mode .auth-user-name,
+html.a11y-mode .simple-label,
+html.a11y-mode .auth-user-chip .auth-logout-btn,
+html.a11y-mode .simple-toggle .ico{color:#0B1A16 !important}
+html.a11y-contrast .auth-user-name,
+html.a11y-contrast .simple-label,
+html.a11y-contrast .auth-user-chip .auth-logout-btn,
+html.a11y-contrast .simple-toggle .ico{color:#000 !important}
+
+/* ── 15. شيت "باقي الأقسام" ───────────────────────────────────
+   عناصره بتستخدم كلاس .tabbar-btn بتاع الشريط الزمردي، فكانت واخدة
+   نص عاجي على سطح أبيض. بقى حبر غامق على شريبة دافية زي جاره. */
+.more-sheet .tabbar-btn{
+  background:var(--sand-xl) !important;
+  border:1px solid var(--rule) !important;
+  border-radius:14px !important;
+  color:#17332F !important;
+  flex-direction:row !important;
+  justify-content:flex-start !important;
+  gap:10px !important;
+  min-height:56px !important;
+  padding:14px 12px !important;
+  font-size:.9rem !important;
+  font-weight:800 !important;
+}
+.more-sheet .tabbar-btn span{color:#17332F !important}
+.more-sheet .tabbar-btn .ico{color:#0A4F47 !important}
+html.a11y-mode .more-sheet .tabbar-btn{background:#fff !important; border:2px solid #1A2024 !important}
+html.a11y-mode .more-sheet .tabbar-btn span{color:#0B1A16 !important}
+html.a11y-contrast .more-sheet .tabbar-btn{background:#fff !important; border:2px solid #000 !important}
+html.a11y-contrast .more-sheet .tabbar-btn span{color:#000 !important}
