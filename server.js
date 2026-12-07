@@ -212,13 +212,13 @@ try {
 // PARENT ↔ STUDENT LINKING — محتاج موافقة الطالب، مش تلقائي
 // ──────────────────────────────────────────────────────────────
 
-app.post('/api/parent/link-request', auth.requireAuth, auth.requireRole('parent'), (req, res) => {
+app.post('/api/parent/link-request', auth.requireAuth, auth.requireRole('parent'), async (req, res) => {
   const email = typeof req.body?.student_email === 'string' ? req.body.student_email.trim().toLowerCase() : '';
   if (!email || !EMAIL_REGEX.test(email)) {
     return res.status(400).json({ error: 'اكتب بريد إلكتروني صحيح لحساب ابنك/بنتك' });
   }
 
-  const student = db.prepare('SELECT id, full_name FROM users WHERE email = ? AND role = ?').get(email, 'student');
+  const student = await db.prepare('SELECT id, full_name FROM users WHERE email = ? AND role = ?').get(email, 'student');
   if (!student) {
     return res.status(404).json({ error: 'مفيش حساب طالب بالبريد الإلكتروني ده' });
   }
@@ -226,17 +226,17 @@ app.post('/api/parent/link-request', auth.requireAuth, auth.requireRole('parent'
     return res.status(400).json({ error: 'مينفعش تربط حسابك بنفسك' });
   }
 
-  const existing = db.prepare('SELECT status FROM parent_student_links WHERE parent_id = ? AND student_id = ?').get(req.user.id, student.id);
+  const existing = await db.prepare('SELECT status FROM parent_student_links WHERE parent_id = ? AND student_id = ?').get(req.user.id, student.id);
   if (existing) {
     return res.json({ requested: true, status: existing.status, studentName: student.full_name });
   }
 
-  db.prepare('INSERT INTO parent_student_links (parent_id, student_id, status) VALUES (?, ?, ?)').run(req.user.id, student.id, 'pending');
+  await db.prepare('INSERT INTO parent_student_links (parent_id, student_id, status) VALUES (?, ?, ?)').run(req.user.id, student.id, 'pending');
   res.json({ requested: true, status: 'pending', studentName: student.full_name });
 });
 
-app.get('/api/parent/links', auth.requireAuth, auth.requireRole('parent'), (req, res) => {
-  const links = db.prepare(`
+app.get('/api/parent/links', auth.requireAuth, auth.requireRole('parent'), async (req, res) => {
+  const links = await db.prepare(`
     SELECT l.status, u.id AS student_id, u.full_name, u.grade
     FROM parent_student_links l JOIN users u ON u.id = l.student_id
     WHERE l.parent_id = ? ORDER BY l.created_at DESC
@@ -244,21 +244,21 @@ app.get('/api/parent/links', auth.requireAuth, auth.requireRole('parent'), (req,
   res.json({ links });
 });
 
-app.get('/api/parent/dashboard', auth.requireAuth, auth.requireRole('parent'), (req, res) => {
-  const approvedLinks = db.prepare(`
+app.get('/api/parent/dashboard', auth.requireAuth, auth.requireRole('parent'), async (req, res) => {
+  const approvedLinks = await db.prepare(`
     SELECT u.id, u.full_name, u.grade
     FROM parent_student_links l JOIN users u ON u.id = l.student_id
     WHERE l.parent_id = ? AND l.status = 'approved'
     ORDER BY u.full_name COLLATE NOCASE
   `).all(req.user.id);
 
-  const children = approvedLinks.map(child => {
-    const streak = db.prepare('SELECT current_streak, longest_streak, points, last_activity_date FROM streaks WHERE user_id = ?').get(child.id)
+  const children = await Promise.all(approvedLinks.map(async child => {
+    const streak = await db.prepare('SELECT current_streak, longest_streak, points, last_activity_date FROM streaks WHERE user_id = ?').get(child.id)
       || { current_streak: 0, longest_streak: 0, points: 0, last_activity_date: null };
-    const recentActivity = db.prepare(
+    const recentActivity = await db.prepare(
       'SELECT mode, snippet, created_at FROM activity_log WHERE user_id = ? ORDER BY created_at DESC LIMIT 5'
     ).all(child.id);
-    const planRow = db.prepare('SELECT plan_json FROM study_plans WHERE user_id = ?').get(child.id);
+    const planRow = await db.prepare('SELECT plan_json FROM study_plans WHERE user_id = ?').get(child.id);
     let planSummary = null;
     if (planRow) { try { planSummary = JSON.parse(planRow.plan_json).summary || null; } catch {} }
 
@@ -268,13 +268,13 @@ app.get('/api/parent/dashboard', auth.requireAuth, auth.requireRole('parent'), (
       points: streak.points, lastActivityDate: streak.last_activity_date,
       recentActivity, planSummary
     };
-  });
+  }));
 
   res.json({ children });
 });
 
-app.get('/api/student/pending-requests', auth.requireAuth, auth.requireRole('student'), (req, res) => {
-  const rows = db.prepare(`
+app.get('/api/student/pending-requests', auth.requireAuth, auth.requireRole('student'), async (req, res) => {
+  const rows = await db.prepare(`
     SELECT l.id AS link_id, u.full_name AS parent_name, u.email AS parent_email, l.created_at
     FROM parent_student_links l JOIN users u ON u.id = l.parent_id
     WHERE l.student_id = ? AND l.status = 'pending'
@@ -283,16 +283,16 @@ app.get('/api/student/pending-requests', auth.requireAuth, auth.requireRole('stu
   res.json({ requests: rows });
 });
 
-app.post('/api/student/respond-request', auth.requireAuth, auth.requireRole('student'), (req, res) => {
+app.post('/api/student/respond-request', auth.requireAuth, auth.requireRole('student'), async (req, res) => {
   const linkId = Number(req.body?.link_id);
   const approve = !!req.body?.approve;
-  const link = db.prepare('SELECT * FROM parent_student_links WHERE id = ? AND student_id = ?').get(linkId, req.user.id);
+  const link = await db.prepare('SELECT * FROM parent_student_links WHERE id = ? AND student_id = ?').get(linkId, req.user.id);
   if (!link) return res.status(404).json({ error: 'الطلب ده مش موجود' });
 
   if (approve) {
-    db.prepare("UPDATE parent_student_links SET status = 'approved' WHERE id = ?").run(linkId);
+    await db.prepare("UPDATE parent_student_links SET status = 'approved' WHERE id = ?").run(linkId);
   } else {
-    db.prepare('DELETE FROM parent_student_links WHERE id = ?').run(linkId);
+    await db.prepare('DELETE FROM parent_student_links WHERE id = ?').run(linkId);
   }
   res.json({ ok: true });
 });
@@ -301,8 +301,8 @@ app.post('/api/student/respond-request', auth.requireAuth, auth.requireRole('stu
 // SCHOOLS LIST — قايمة المدارس اللي فورم التسجيل بيستخدمها
 // ──────────────────────────────────────────────────────────────
 
-app.get('/api/schools', (req, res) => {
-  const schools = db.prepare('SELECT id, name FROM schools ORDER BY name COLLATE NOCASE').all();
+app.get('/api/schools', async (req, res) => {
+  const schools = await db.prepare('SELECT id, name FROM schools ORDER BY name COLLATE NOCASE').all();
   res.json({ schools });
 });
 
@@ -310,10 +310,10 @@ app.get('/api/schools', (req, res) => {
 // SCHOOL DASHBOARD — لوحة مسؤول المدرسة: مدرسته، معلميها، وطلابها
 // ──────────────────────────────────────────────────────────────
 
-app.get('/api/school/dashboard', auth.requireAuth, auth.requireRole('school_admin'), (req, res) => {
+app.get('/api/school/dashboard', auth.requireAuth, auth.requireRole('school_admin'), async (req, res) => {
   // المدرسة اللي هو مسؤول عنها: بالأولوية admin_user_id، وبعدين school_id بتاع حسابه
-  const school = db.prepare('SELECT id, name FROM schools WHERE admin_user_id = ?').get(req.user.id)
-    || db.prepare('SELECT s.id, s.name FROM schools s JOIN users u ON u.school_id = s.id WHERE u.id = ?').get(req.user.id);
+  const school = await db.prepare('SELECT id, name FROM schools WHERE admin_user_id = ?').get(req.user.id)
+    || await db.prepare('SELECT s.id, s.name FROM schools s JOIN users u ON u.school_id = s.id WHERE u.id = ?').get(req.user.id);
 
   if (!school) {
     return res.status(404).json({ error: 'حسابك مش مربوط بمدرسة' });
@@ -321,7 +321,7 @@ app.get('/api/school/dashboard', auth.requireAuth, auth.requireRole('school_admi
 
   const today = todayStrServer();
 
-  const stats = db.prepare(`
+  const stats = await db.prepare(`
     SELECT
       (SELECT COUNT(*) FROM users WHERE school_id = ? AND role = 'teacher') AS totalTeachers,
       (SELECT COUNT(*) FROM users WHERE school_id = ? AND role = 'student') AS totalStudents,
@@ -331,13 +331,13 @@ app.get('/api/school/dashboard', auth.requireAuth, auth.requireRole('school_admi
          WHERE u.school_id = ? AND u.role = 'student') AS avgStreak
   `).get(school.id, school.id, school.id, today, school.id);
 
-  const teachers = db.prepare(`
+  const teachers = await db.prepare(`
     SELECT id, full_name, email FROM users
     WHERE school_id = ? AND role = 'teacher'
     ORDER BY full_name COLLATE NOCASE
   `).all(school.id);
 
-  const students = db.prepare(`
+  const students = await db.prepare(`
     SELECT u.id, u.full_name, u.email, u.grade,
            COALESCE(st.current_streak, 0) AS current_streak
     FROM users u LEFT JOIN streaks st ON st.user_id = u.id
@@ -364,10 +364,10 @@ app.get('/api/school/dashboard', auth.requireAuth, auth.requireRole('school_admi
 
 const ATTENTION_DAYS = 3; // طالب بقاله 3 أيام (أو أكتر) من غير نشاط بيتعلّم عليه
 
-app.get('/api/teacher/dashboard', auth.requireAuth, auth.requireRole('teacher'), (req, res) => {
-  const teacher = db.prepare('SELECT school_id FROM users WHERE id = ?').get(req.user.id);
+app.get('/api/teacher/dashboard', auth.requireAuth, auth.requireRole('teacher'), async (req, res) => {
+  const teacher = await db.prepare('SELECT school_id FROM users WHERE id = ?').get(req.user.id);
   const school = (teacher && teacher.school_id)
-    ? db.prepare('SELECT id, name FROM schools WHERE id = ?').get(teacher.school_id)
+    ? await db.prepare('SELECT id, name FROM schools WHERE id = ?').get(teacher.school_id)
     : null;
 
   if (!school) {
@@ -378,7 +378,7 @@ app.get('/api/teacher/dashboard', auth.requireAuth, auth.requireRole('teacher'),
   const today = todayStrServer();
   const weekAgo = todayStrServer(new Date(Date.now() - 7 * 86400000));
 
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT u.id, u.full_name, u.grade,
            COALESCE(st.current_streak, 0) AS current_streak,
            COALESCE(st.points, 0) AS points,
@@ -423,24 +423,24 @@ app.get('/api/teacher/dashboard', auth.requireAuth, auth.requireRole('teacher'),
 // MINISTRY DASHBOARD — نظرة على مستوى الدولة، كل المدارس مع بعض
 // ──────────────────────────────────────────────────────────────
 
-app.get('/api/ministry/dashboard', auth.requireAuth, auth.requireRole('ministry'), (req, res) => {
+app.get('/api/ministry/dashboard', auth.requireAuth, auth.requireRole('ministry'), async (req, res) => {
   const today = todayStrServer();
 
-  const totalSchools = db.prepare('SELECT COUNT(*) AS c FROM schools').get().c;
-  const totalStudents = db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'student'").get().c;
-  const totalTeachers = db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'teacher'").get().c;
+  const totalSchools = await db.prepare('SELECT COUNT(*) AS c FROM schools').get().c;
+  const totalStudents = await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'student'").get().c;
+  const totalTeachers = await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'teacher'").get().c;
 
-  const activeTodayRow = db.prepare(`
+  const activeTodayRow = await db.prepare(`
     SELECT COUNT(*) AS c FROM users u JOIN streaks s ON s.user_id = u.id
     WHERE u.role = 'student' AND s.last_activity_date = ?
   `).get(today);
 
-  const avgStreakRow = db.prepare(`
+  const avgStreakRow = await db.prepare(`
     SELECT AVG(s.current_streak) AS avg FROM users u JOIN streaks s ON s.user_id = u.id
     WHERE u.role = 'student'
   `).get();
 
-  const schools = db.prepare(`
+  const schools = await db.prepare(`
     SELECT sc.id, sc.name,
       (SELECT COUNT(*) FROM users u WHERE u.school_id = sc.id AND u.role = 'student') AS student_count,
       (SELECT COUNT(*) FROM users u WHERE u.school_id = sc.id AND u.role = 'teacher') AS teacher_count,
@@ -452,7 +452,7 @@ app.get('/api/ministry/dashboard', auth.requireAuth, auth.requireRole('ministry'
     ORDER BY student_count DESC
   `).all(today);
 
-  const gradeDistribution = db.prepare(`
+  const gradeDistribution = await db.prepare(`
     SELECT grade, COUNT(*) AS count FROM users
     WHERE role = 'student' AND grade IS NOT NULL AND grade != ''
     GROUP BY grade ORDER BY CAST(grade AS INTEGER)
@@ -480,7 +480,7 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(400).json({ error: 'اكتب البريد الإلكتروني وكلمة السر' });
   }
 
-  const row = db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
+  const row = await db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
   // رسالة الخطأ واحدة سواء الإيميل مش موجود أو الباسورد غلط، عشان محدش يعرف يجرب إيميلات موجودة
   const genericError = () => res.status(401).json({ error: 'الإيميل أو كلمة السر غلط' });
 
@@ -489,7 +489,7 @@ app.post('/api/auth/login', async (req, res) => {
   const ok = await auth.verifyPassword(password, row.password_hash);
   if (!ok) return genericError();
 
-  db.prepare('UPDATE users SET last_login_at = datetime(\'now\') WHERE id = ?').run(row.id);
+  await db.prepare('UPDATE users SET last_login_at = datetime(\'now\') WHERE id = ?').run(row.id);
 
   const user = { id: row.id, email: row.email, full_name: row.full_name, role: row.role };
   const token = auth.signToken(user);
@@ -498,12 +498,12 @@ app.post('/api/auth/login', async (req, res) => {
   return res.json({ user });
 });
 
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout', async (req, res) => {
   auth.clearAuthCookie(res);
   return res.json({ ok: true });
 });
 
-app.get('/api/auth/me', (req, res) => {
+app.get('/api/auth/me', async (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'مش مسجّل دخول' });
   return res.json({ user: req.user });
 });
@@ -523,21 +523,21 @@ function daysBetweenServer(a, b) {
   return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000);
 }
 
-function getOrCreateStreakRow(userId) {
-  let row = db.prepare('SELECT * FROM streaks WHERE user_id = ?').get(userId);
+async function getOrCreateStreakRow(userId) {
+  let row = await db.prepare('SELECT * FROM streaks WHERE user_id = ?').get(userId);
   if (!row) {
-    db.prepare('INSERT INTO streaks (user_id) VALUES (?)').run(userId);
-    row = db.prepare('SELECT * FROM streaks WHERE user_id = ?').get(userId);
+    await db.prepare('INSERT INTO streaks (user_id) VALUES (?)').run(userId);
+    row = await db.prepare('SELECT * FROM streaks WHERE user_id = ?').get(userId);
   }
   return row;
 }
 
-app.get('/api/streak', auth.requireAuth, (req, res) => {
-  const row = getOrCreateStreakRow(req.user.id);
+app.get('/api/streak', auth.requireAuth, async (req, res) => {
+  const row = await getOrCreateStreakRow(req.user.id);
   const today = todayStrServer();
 
   if (row.last_activity_date && daysBetweenServer(row.last_activity_date, today) >= 2) {
-    db.prepare('UPDATE streaks SET current_streak = 0 WHERE user_id = ?').run(req.user.id);
+    await db.prepare('UPDATE streaks SET current_streak = 0 WHERE user_id = ?').run(req.user.id);
     row.current_streak = 0;
   }
 
@@ -547,23 +547,23 @@ app.get('/api/streak', auth.requireAuth, (req, res) => {
   });
 });
 
-app.post('/api/streak/record', auth.requireAuth, (req, res) => {
-  const row = getOrCreateStreakRow(req.user.id);
+app.post('/api/streak/record', auth.requireAuth, async (req, res) => {
+  const row = await getOrCreateStreakRow(req.user.id);
   const today = todayStrServer();
   let milestone = null;
 
   if (row.last_activity_date === today) {
-    db.prepare('UPDATE streaks SET points = points + ? WHERE user_id = ?').run(POINTS_PER_ACTIVITY, req.user.id);
+    await db.prepare('UPDATE streaks SET points = points + ? WHERE user_id = ?').run(POINTS_PER_ACTIVITY, req.user.id);
   } else {
     const gap = row.last_activity_date ? daysBetweenServer(row.last_activity_date, today) : null;
     const newStreak = (gap === 1) ? row.current_streak + 1 : 1;
     const newLongest = Math.max(row.longest_streak, newStreak);
-    db.prepare(`UPDATE streaks SET current_streak=?, longest_streak=?, points=points+?, last_activity_date=? WHERE user_id=?`)
+    await db.prepare(`UPDATE streaks SET current_streak=?, longest_streak=?, points=points+?, last_activity_date=? WHERE user_id=?`)
       .run(newStreak, newLongest, POINTS_PER_ACTIVITY, today, req.user.id);
     if (STREAK_MILESTONES.includes(newStreak)) milestone = newStreak;
   }
 
-  const updated = db.prepare('SELECT * FROM streaks WHERE user_id = ?').get(req.user.id);
+  const updated = await db.prepare('SELECT * FROM streaks WHERE user_id = ?').get(req.user.id);
   res.json({
     currentStreak: updated.current_streak, longestStreak: updated.longest_streak,
     points: updated.points, alreadyToday: row.last_activity_date === today, milestone
@@ -571,8 +571,8 @@ app.post('/api/streak/record', auth.requireAuth, (req, res) => {
 });
 
 // بيرحّل تقدم الضيف (localStorage) للحساب — بس أول مرة، ومبيدرّسش تقدم موجود بالفعل
-app.post('/api/streak/migrate', auth.requireAuth, (req, res) => {
-  const row = getOrCreateStreakRow(req.user.id);
+app.post('/api/streak/migrate', auth.requireAuth, async (req, res) => {
+  const row = await getOrCreateStreakRow(req.user.id);
   if (row.points > 0 || row.current_streak > 0) {
     return res.json({ migrated: false });
   }
@@ -581,7 +581,7 @@ app.post('/api/streak/migrate', auth.requireAuth, (req, res) => {
   const ls = Number.isFinite(longestStreak) ? Math.max(cs, Math.floor(longestStreak)) : cs;
   const pts = Number.isFinite(points) ? Math.max(0, Math.floor(points)) : 0;
   const lad = (typeof lastActivityDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(lastActivityDate)) ? lastActivityDate : null;
-  db.prepare(`UPDATE streaks SET current_streak=?, longest_streak=?, points=?, last_activity_date=? WHERE user_id=?`)
+  await db.prepare(`UPDATE streaks SET current_streak=?, longest_streak=?, points=?, last_activity_date=? WHERE user_id=?`)
     .run(cs, ls, pts, lad, req.user.id);
   res.json({ migrated: true });
 });
@@ -590,19 +590,19 @@ app.post('/api/streak/migrate', auth.requireAuth, (req, res) => {
 // STUDY PLAN — آخر جدول محفوظ لكل مستخدم (بدل localStorage)
 // ──────────────────────────────────────────────────────────────
 
-app.get('/api/study-plan', auth.requireAuth, (req, res) => {
-  const row = db.prepare('SELECT plan_json FROM study_plans WHERE user_id = ?').get(req.user.id);
+app.get('/api/study-plan', auth.requireAuth, async (req, res) => {
+  const row = await db.prepare('SELECT plan_json FROM study_plans WHERE user_id = ?').get(req.user.id);
   let plan = null;
   if (row) { try { plan = JSON.parse(row.plan_json); } catch {} }
   res.json({ plan });
 });
 
-app.post('/api/study-plan', auth.requireAuth, (req, res) => {
+app.post('/api/study-plan', auth.requireAuth, async (req, res) => {
   const { plan } = req.body || {};
   if (!plan || !Array.isArray(plan.days)) {
     return res.status(400).json({ error: 'بيانات جدول غير صحيحة' });
   }
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO study_plans (user_id, plan_json, updated_at) VALUES (?, ?, datetime('now'))
     ON CONFLICT(user_id) DO UPDATE SET plan_json = excluded.plan_json, updated_at = excluded.updated_at
   `).run(req.user.id, JSON.stringify(plan));
@@ -613,8 +613,8 @@ app.post('/api/study-plan', auth.requireAuth, (req, res) => {
 // ACTIVITY LOG — لعرضه في لوحة الطالب
 // ──────────────────────────────────────────────────────────────
 
-app.get('/api/activity', auth.requireAuth, (req, res) => {
-  const rows = db.prepare(
+app.get('/api/activity', auth.requireAuth, async (req, res) => {
+  const rows = await db.prepare(
     'SELECT mode, snippet, created_at FROM activity_log WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 20'
   ).all(req.user.id);
   res.json({ activity: rows });
@@ -626,21 +626,21 @@ app.get('/api/activity', auth.requireAuth, (req, res) => {
 
 const KNOWN_UPCOMING_FEATURES = ['pdf_meeting'];
 
-app.get('/api/feature-interest/count', (req, res) => {
+app.get('/api/feature-interest/count', async (req, res) => {
   const feature = KNOWN_UPCOMING_FEATURES.includes(req.query.feature) ? req.query.feature : null;
   if (!feature) return res.status(400).json({ error: 'ميزة غير معروفة' });
-  const row = db.prepare('SELECT COUNT(*) AS c FROM feature_interest WHERE feature = ?').get(feature);
+  const row = await db.prepare('SELECT COUNT(*) AS c FROM feature_interest WHERE feature = ?').get(feature);
   const registered = req.user
-    ? !!db.prepare('SELECT 1 FROM feature_interest WHERE user_id = ? AND feature = ?').get(req.user.id, feature)
+    ? !!await db.prepare('SELECT 1 FROM feature_interest WHERE user_id = ? AND feature = ?').get(req.user.id, feature)
     : false;
   res.json({ count: row.c, registered });
 });
 
-app.post('/api/feature-interest', auth.requireAuth, (req, res) => {
+app.post('/api/feature-interest', auth.requireAuth, async (req, res) => {
   const feature = KNOWN_UPCOMING_FEATURES.includes(req.body?.feature) ? req.body.feature : null;
   if (!feature) return res.status(400).json({ error: 'ميزة غير معروفة' });
   try {
-    db.prepare('INSERT INTO feature_interest (user_id, feature) VALUES (?, ?)').run(req.user.id, feature);
+    await db.prepare('INSERT INTO feature_interest (user_id, feature) VALUES (?, ?)').run(req.user.id, feature);
   } catch {
     return res.json({ registered: true, alreadyRegistered: true }); // UNIQUE constraint = مسجّل بالفعل
   }
@@ -651,12 +651,12 @@ app.post('/api/feature-interest', auth.requireAuth, (req, res) => {
 // LEADERBOARD — منافسة بالنقاط بين الطلاب (مدرسة أو عام)
 // ──────────────────────────────────────────────────────────────
 
-app.get('/api/leaderboard', auth.requireAuth, (req, res) => {
+app.get('/api/leaderboard', auth.requireAuth, async (req, res) => {
   const scope = req.query.scope === 'school' ? 'school' : 'global';
 
   let schoolId = null;
   if (scope === 'school') {
-    const row = db.prepare('SELECT school_id FROM users WHERE id = ?').get(req.user.id);
+    const row = await db.prepare('SELECT school_id FROM users WHERE id = ?').get(req.user.id);
     schoolId = row?.school_id || null;
     if (!schoolId) {
       return res.json({ scope, top: [], myRank: null, myPoints: null, noSchool: true });
@@ -666,7 +666,7 @@ app.get('/api/leaderboard', auth.requireAuth, (req, res) => {
   const whereSchool = scope === 'school' ? 'AND u.school_id = ?' : '';
   const params = scope === 'school' ? [schoolId] : [];
 
-  const top = db.prepare(`
+  const top = await db.prepare(`
     SELECT u.id, u.full_name, u.grade,
            COALESCE(s.points, 0) AS points, COALESCE(s.current_streak, 0) AS current_streak
     FROM users u JOIN streaks s ON s.user_id = u.id
@@ -677,9 +677,9 @@ app.get('/api/leaderboard', auth.requireAuth, (req, res) => {
 
   let myRank = null, myPoints = null;
   if (req.user.role === 'student') {
-    const myStreak = db.prepare('SELECT points FROM streaks WHERE user_id = ?').get(req.user.id);
+    const myStreak = await db.prepare('SELECT points FROM streaks WHERE user_id = ?').get(req.user.id);
     myPoints = myStreak?.points || 0;
-    const rankRow = db.prepare(`
+    const rankRow = await db.prepare(`
       SELECT COUNT(*) + 1 AS rank
       FROM users u JOIN streaks s ON s.user_id = u.id
       WHERE u.role = 'student' AND s.points > ? ${whereSchool}
@@ -707,7 +707,7 @@ const BADGE_DEFS = [
   { key: 'points_100',   icon: '⭐', title: 'صاحب نقاط',      desc: '100 نقطة',                         metric: 'points', threshold: 100 },
 ];
 
-app.post('/api/quiz/submit-score', auth.requireAuth, (req, res) => {
+app.post('/api/quiz/submit-score', auth.requireAuth, async (req, res) => {
   const score = Number(req.body?.score);
   const total = Number(req.body?.total);
   const topic = typeof req.body?.topic === 'string' ? req.body.topic.slice(0, 80) : 'اختبار';
@@ -719,25 +719,25 @@ app.post('/api/quiz/submit-score', auth.requireAuth, (req, res) => {
   }
 
   const bonusPoints = score * 5; // 5 نقاط لكل إجابة صح
-  db.prepare('INSERT OR IGNORE INTO streaks (user_id) VALUES (?)').run(req.user.id);
-  db.prepare('UPDATE streaks SET points = points + ? WHERE user_id = ?').run(bonusPoints, req.user.id);
+  await db.prepare('INSERT OR IGNORE INTO streaks (user_id) VALUES (?)').run(req.user.id);
+  await db.prepare('UPDATE streaks SET points = points + ? WHERE user_id = ?').run(bonusPoints, req.user.id);
 
   try {
-    db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
+    await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
       .run(req.user.id, 'quiz', `النتيجة ${score}/${total} — ${topic}`);
   } catch {}
 
-  const updated = db.prepare('SELECT points FROM streaks WHERE user_id = ?').get(req.user.id);
+  const updated = await db.prepare('SELECT points FROM streaks WHERE user_id = ?').get(req.user.id);
   res.json({ ok: true, bonusPoints, totalPoints: updated.points });
 });
 
-app.get('/api/badges', auth.requireAuth, (req, res) => {
+app.get('/api/badges', auth.requireAuth, async (req, res) => {
   const uid = req.user.id;
-  const streak = db.prepare('SELECT longest_streak, points FROM streaks WHERE user_id = ?').get(uid) || { longest_streak: 0, points: 0 };
-  const countByMode = (mode) => db.prepare('SELECT COUNT(*) AS c FROM activity_log WHERE user_id = ? AND mode = ?').get(uid, mode).c;
+  const streak = await db.prepare('SELECT longest_streak, points FROM streaks WHERE user_id = ?').get(uid) || { longest_streak: 0, points: 0 };
+  const countByMode = async (mode) => await db.prepare('SELECT COUNT(*) AS c FROM activity_log WHERE user_id = ? AND mode = ?').get(uid, mode).c;
 
   const metrics = {
-    total_activity: db.prepare('SELECT COUNT(*) AS c FROM activity_log WHERE user_id = ?').get(uid).c,
+    total_activity: await db.prepare('SELECT COUNT(*) AS c FROM activity_log WHERE user_id = ?').get(uid).c,
     longest_streak: streak.longest_streak,
     homework_count: countByMode('homework'),
     voice_count: countByMode('voice'),
@@ -969,7 +969,7 @@ app.post('/ask-ai', async (req, res) => {
 
       if (req.user) {
         try {
-          db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
+          await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
             .run(req.user.id, 'quiz', `اختبار: ${(quiz.topic || cleanQuestion).slice(0, 70)}`);
         } catch {}
       }
@@ -982,7 +982,7 @@ app.post('/ask-ai', async (req, res) => {
         ? cleanQuestion.slice(0, 80)
         : (parsedImage ? '📷 صورة مرفقة' : '');
       try {
-        db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
+        await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
           .run(req.user.id, cleanMode, snippet);
       } catch {} // فشل تسجيل النشاط مايوقفش الرد على الطالب
     }
@@ -1103,7 +1103,7 @@ app.post('/generate-study-plan', async (req, res) => {
     if (req.user) {
       const subjectsAr = subjects.map(s => SUBJECT_NAMES_AR[s] || s).join('، ');
       try {
-        db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
+        await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
           .run(req.user.id, 'study_plan', `جدول أسبوعي: ${subjectsAr}`.slice(0, 80));
       } catch {}
     }
@@ -1119,21 +1119,21 @@ app.post('/generate-study-plan', async (req, res) => {
 // EXTRA ROUTES
 // ──────────────────────────────────────────────────────────────
 
-app.get('/health', (req, res) => {
+app.get('/health', async (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get('/api/lessons', (req, res) => {
+app.get('/api/lessons', async (req, res) => {
   res.json(LESSONS_DB);
 });
 
 // أي مسار /api مش موجود يرجّع JSON 404 — مش صفحة HTML، عشان الفرونت إند ما يقعش في خطأ parse
-app.use('/api', (req, res) => {
+app.use('/api', async (req, res) => {
   res.status(404).json({ error: 'المسار ده مش موجود' });
 });
 
 // أي مسار تاني بيرجّع الصفحة الرئيسية (SPA)
-app.get('*', (req, res) => {
+app.get('*', async (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
@@ -1141,6 +1141,18 @@ app.get('*', (req, res) => {
 // START SERVER
 // ──────────────────────────────────────────────────────────────
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// على Vercel التطبيق بيتصدّر كـ function (api/index.js) ومش بيسمع على بورت
+if (require.main === module) {
+  db.ready()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('DB init failed:', err.message);
+      process.exit(1);
+    });
+}
+
+module.exports = app;

@@ -1,12 +1,17 @@
-const Database = require('better-sqlite3');
-const path = require('path');
+// طبقة البيانات: Turso / libSQL (SQLite مستضاف) — نفس SQL ونفس المخطط، بس النداءات بقت async
+// عشان تشتغل على Vercel (serverless) من غير ملف SQLite محلي.
+const { createClient } = require('@libsql/client');
 
-const dbPath = path.resolve(__dirname, 'database.sqlite');
-const raw = new Database(dbPath);
-raw.pragma('journal_mode = WAL');
+const DB_URL = process.env.TURSO_DATABASE_URL || process.env.DATABASE_URL || 'file:database.sqlite';
+const DB_TOKEN = process.env.TURSO_AUTH_TOKEN || undefined;
 
-// ── Schema ───────────────────────────────────────────────────
-raw.exec(`
+const client = createClient({ url: DB_URL, authToken: DB_TOKEN });
+
+// libSQL بيرفض undefined كقيمة — بنحوّلها null زي ما كان better-sqlite3 محتاج
+const clean = (args) => args.map((v) => (v === undefined ? null : v));
+const toNum = (v) => (typeof v === 'bigint' ? Number(v) : v);
+
+const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   full_name TEXT,
@@ -58,70 +63,39 @@ CREATE TABLE IF NOT EXISTS feature_interest (
   created_at TEXT DEFAULT (datetime('now')),
   UNIQUE(user_id, feature)
 );
-`);
+`;
 
-// ── Migrations for older DB files (e.g. a database.sqlite from an earlier version) ──
-function ensureColumn(table, column, definition) {
-  const cols = raw.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
-  if (!cols.includes(column)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+async function init() {
+  await client.executeMultiple(SCHEMA);
+  // migrations لأي قاعدة قديمة
+  try {
+    const info = await client.execute("SELECT name FROM pragma_table_info('users')");
+    const cols = info.rows.map((r) => r.name);
+    if (!cols.includes('last_login_at')) await client.execute('ALTER TABLE users ADD COLUMN last_login_at TEXT');
+    if (!cols.includes('created_at')) await client.execute('ALTER TABLE users ADD COLUMN created_at TEXT');
+    await client.execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)');
+  } catch (e) {
+    console.warn('DB migration note:', e.message);
+  }
 }
-try {
-  ensureColumn('users', 'last_login_at', 'TEXT');
-  ensureColumn('users', 'created_at', 'TEXT');
-  raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)');
-} catch (e) {
-  console.warn('DB migration note:', e.message);
-}
 
-// ── Helpers: bindings must never be undefined (better-sqlite3 rejects it) ──
-const clean = (args) => args.map(v => (v === undefined ? null : v));
+let readyPromise = null;
+// لازم تتنادى مرة واحدة قبل أول استخدام (server.js و api/index.js بينادوها)
+const ready = () => (readyPromise = readyPromise || init());
 
-const wrap = (stmt) => ({
-  run: (...args) => {
-    const info = stmt.run(...clean(args));
-    return { lastID: info.lastInsertRowid, changes: info.changes };
+const prepare = (sql) => ({
+  async run(...args) {
+    const r = await client.execute({ sql, args: clean(args) });
+    return { lastID: toNum(r.lastInsertRowid), changes: toNum(r.rowsAffected) };
   },
-  get: (...args) => stmt.get(...clean(args)),
-  all: (...args) => stmt.all(...clean(args))
+  async get(...args) {
+    const r = await client.execute({ sql, args: clean(args) });
+    return r.rows[0] || null;
+  },
+  async all(...args) {
+    const r = await client.execute({ sql, args: clean(args) });
+    return r.rows;
+  }
 });
 
-const createQueryBuilder = (tableName) => {
-  let selectedFields = '*';
-  let whereField = null;
-  let whereVal = null;
-
-  const executeQuery = () => {
-    let query = `SELECT ${selectedFields} FROM ${tableName}`;
-    const params = [];
-    if (whereField) { query += ` WHERE ${whereField} = ?`; params.push(whereVal); }
-    try { return { data: raw.prepare(query).get(...clean(params)) || null, error: null }; }
-    catch (err) { return { data: null, error: err }; }
-  };
-
-  return {
-    select: (fields = '*') => { selectedFields = fields; return createQueryBuilder(tableName); },
-    eq: (field, val) => { whereField = field; whereVal = val; return createQueryBuilder(tableName); },
-    insert: (dataArray) => {
-      const data = Array.isArray(dataArray) ? dataArray[0] : dataArray;
-      const keys = Object.keys(data);
-      const query = `INSERT INTO ${tableName} (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`;
-      try {
-        const info = raw.prepare(query).run(...clean(Object.values(data)));
-        return { data: [{ id: info.lastInsertRowid, ...data }], error: null };
-      } catch (err) {
-        console.error('SQLite Insert Error:', err.message);
-        return { data: null, error: err };
-      }
-    },
-    single: async () => executeQuery(),
-    maybeSingle: async () => executeQuery()
-  };
-};
-
-const db = {
-  from: (tableName) => createQueryBuilder(tableName),
-  prepare: (query) => wrap(raw.prepare(query)),
-  exec: (sql) => raw.exec(sql)
-};
-
-module.exports = db;
+module.exports = { prepare, ready, client };
