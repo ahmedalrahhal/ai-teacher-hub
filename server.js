@@ -46,40 +46,145 @@ const AI_MODEL_FALLBACKS = (process.env.AI_MODEL_FALLBACKS || 'nvidia/nemotron-3
 const AI_MAX_TOKENS = 1500;
 
 // دالة واحدة لكل نداءات OpenRouter: بتحاول الموديل الأساسي وبعدين الاحتياطي، وبترجّع المحتوى أو سبب الفشل
-async function openRouterChat({ messages, maxTokens, responseFormat }) {
-  const models = [AI_MODEL, ...AI_MODEL_FALLBACKS];
-  let lastError = 'AI Error';
-  for (const model of models) {
+// ── سلسلة المزوّدين: Gemini → Groq → OpenRouter → (الباني المحلي عند المستدعي) ──
+// كل مزوّد بيتفعّل لو مفتاحه موجود في البيئة. لو مزوّد رجّع 429 أو حصة خلصت،
+// بنعدّي للي بعده من غير ما نطلع الخطأ للمستخدم.
+const PROVIDERS = [
+  {
+    id: 'gemini',
+    enabled: () => !!process.env.GEMINI_API_KEY,
+    model: () => process.env.GEMINI_MODEL || 'gemini-2.0-flash'
+  },
+  {
+    id: 'groq',
+    enabled: () => !!process.env.GROQ_API_KEY,
+    model: () => process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+  },
+  {
+    id: 'openrouter',
+    enabled: () => !!OPENROUTER_API_KEY,
+    model: () => AI_MODEL
+  }
+];
+
+// عدّاد يومي بسيط لكل مزوّد عشان نعرف فاضل كام
+const providerUsage = Object.create(null);
+function usageKey(provider) { return `${new Date().toISOString().slice(0, 10)}|${provider}`; }
+function bumpUsage(provider) {
+  const k = usageKey(provider);
+  providerUsage[k] = (providerUsage[k] || 0) + 1;
+  return providerUsage[k];
+}
+function usageSnapshot() {
+  const out = {};
+  for (const p of ['gemini', 'groq', 'openrouter']) out[p] = providerUsage[usageKey(p)] || 0;
+  return out;
+}
+app.get('/health/ai', (req, res) => {
+  res.json({
+    providers: PROVIDERS.map(p => ({ id: p.id, enabled: p.enabled(), model: p.model() })),
+    used_today: usageSnapshot()
+  });
+});
+
+const QUOTA_HINTS = ['free-models-per-day', 'rate limit', 'quota', 'exceeded', 'too many requests', 'resource_exhausted', '429'];
+function looksLikeQuota(status, text) {
+  if (status === 429 || status === 403) return true;
+  const t = String(text || '').toLowerCase();
+  return QUOTA_HINTS.some(h => t.includes(h));
+}
+
+function splitSystem(messages) {
+  const sys = messages.filter(m => m.role === 'system').map(m => m.content).join('\n');
+  const rest = messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', content: m.content }));
+  return { sys, rest };
+}
+
+async function callGemini({ messages, maxTokens, responseFormat }) {
+  const { sys, rest } = splitSystem(messages);
+  const body = {
+    contents: rest.map(m => ({ role: m.role, parts: [{ text: String(m.content) }] })),
+    generationConfig: {
+      maxOutputTokens: maxTokens || 1500,
+      temperature: 0.7,
+      ...(responseFormat ? { responseMimeType: 'application/json' } : {})
+    }
+  };
+  if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-2.0-flash'}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const text = await r.text();
+  let data = null; try { data = JSON.parse(text); } catch {}
+  if (!r.ok) return { ok: false, quota: looksLikeQuota(r.status, text), error: `gemini ${r.status}` };
+  const content = (data?.candidates?.[0]?.content?.parts || []).map(x => x.text).filter(Boolean).join('\n').trim();
+  if (!content) return { ok: false, quota: false, error: 'gemini empty' };
+  return { ok: true, content, model: process.env.GEMINI_MODEL || 'gemini-2.0-flash' };
+}
+
+async function callGroq({ messages, maxTokens, responseFormat }) {
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+      messages,
+      max_tokens: maxTokens || 1500,
+      ...(responseFormat ? { response_format: responseFormat } : {})
+    })
+  });
+  const text = await r.text();
+  let data = null; try { data = JSON.parse(text); } catch {}
+  if (!r.ok) return { ok: false, quota: looksLikeQuota(r.status, text), error: `groq ${r.status}` };
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content || !String(content).trim()) return { ok: false, quota: false, error: 'groq empty' };
+  return { ok: true, content, model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile' };
+}
+
+async function callOpenRouter({ messages, maxTokens, responseFormat }) {
+  let lastError = 'openrouter error';
+  let quota = false;
+  for (const model of [AI_MODEL, ...AI_MODEL_FALLBACKS]) {
     try {
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          max_tokens: maxTokens,
-          ...(responseFormat ? { response_format: responseFormat } : {})
-        })
+        headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages, max_tokens: maxTokens, ...(responseFormat ? { response_format: responseFormat } : {}) })
       });
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        lastError = data?.error?.message || `AI Error (${response.status})`;
+      const text = await r.text();
+      let data = null; try { data = JSON.parse(text); } catch {}
+      if (!r.ok) {
+        lastError = data?.error?.message || `openrouter ${r.status}`;
+        if (looksLikeQuota(r.status, text)) quota = true;
         continue;
       }
       const content = data?.choices?.[0]?.message?.content;
-      if (!content || !String(content).trim()) {
-        lastError = 'رد فاضي من الموديل';
-        continue;
-      }
+      if (!content || !String(content).trim()) { lastError = 'empty reply'; continue; }
       return { ok: true, content, model };
-    } catch (err) {
-      lastError = 'AI Error';
+    } catch (err) { lastError = 'openrouter network'; }
+  }
+  return { ok: false, quota, error: lastError };
+}
+
+// الاسم القديم محفوظ عشان بقية الملف بينادي عليه
+async function openRouterChat({ messages, maxTokens, responseFormat }) {
+  const errors = [];
+  for (const p of PROVIDERS) {
+    if (!p.enabled()) continue;
+    try {
+      const fn = p.id === 'gemini' ? callGemini : p.id === 'groq' ? callGroq : callOpenRouter;
+      const res = await fn({ messages, maxTokens, responseFormat });
+      if (res.ok) {
+        const n = bumpUsage(p.id);
+        console.log(`AI answered by ${p.id} (${res.model}) — ${n} calls today`);
+        return res;
+      }
+      errors.push(`${p.id}: ${res.error}${res.quota ? ' (quota)' : ''}`);
+      console.warn(`AI provider ${p.id} failed: ${res.error}${res.quota ? ' [quota]' : ''}`);
+    } catch (e) {
+      errors.push(`${p.id}: network`);
     }
   }
-  return { ok: false, error: lastError };
+  return { ok: false, error: errors.join(' | ') || 'no provider configured' };
 }
 
 // ──────────────────────────────────────────────────────────────

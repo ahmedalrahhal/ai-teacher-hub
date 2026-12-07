@@ -1728,8 +1728,17 @@ async function askAI(mode) {
     if(isSimpleMode) openSimpleMode(lastResponse);
     if(a11yState.autoRead && lastResponse) speak(lastResponse, a11yReadBtn);
   } catch(err) {
-    errorMsg.textContent=err.message||'حدث خطأ في الاتصال بالخادم.';
-    setUIState('error');
+    // لو المعلم مشغول أو الخدمة وقعت، بنعرض رسالة عربية عادية في مكان الإجابة نفسها
+    const raw = String(err && err.message || '');
+    const busy = /مشغول|غير متاح|503|502|504|429|quota|rate limit|AI Error|Server Error/i.test(raw);
+    if (busy) {
+      const msg = 'المعلم مشغول دلوقتي، جرّب تاني بعد شوية. 🙏';
+      renderResponse(msg, mode, null);
+      setUIState('response');
+    } else {
+      errorMsg.textContent = raw || 'حدث خطأ في الاتصال بالخادم.';
+      setUIState('error');
+    }
   }
 }
 
