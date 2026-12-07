@@ -1903,13 +1903,30 @@ function mathInline(html) {
     .split(/(<code>[\s\S]*?<\/code>)/g)
     .map((chunk, i) => {
       if (i % 2 === 1) return chunk;
-      return chunk
+      const store = [];
+      const iso = (txt) => {
+        store.push('<span class="math-inline" dir="ltr">' + mathScripts(mathEsc(txt)) + '</span>');
+        return '\u0001' + (store.length - 1) + '\u0001';
+      };
+      const UNITS = 'm\\/s\\^?2?|km\\/h\\^?2?|kg\\/m\\^?3?|N\\/m\\^?2?|cm\\/s\\^?2?|mol\\/L|m\\/s';
+      const out = chunk
+        // 1) قوسين حوالين معادلة: ( ... ) أو [ ... ] كوحدة واحدة عشان الأقواس متتقلبش
+        .replace(/([\(\[])([^()\[\]\n]{1,60}?=[^()\[\]\n]{1,60}?)([\)\]])/g, (m, open, inner, close) => {
+          if (/[\u0600-\u06FF]/.test(inner) || !/[A-Za-z0-9]/.test(inner)) return m;
+          return iso(open + inner.trim() + close);
+        })
+        // 2) معادلة جوه سطر عربي
         .replace(MATH_RUN, (m, pre, run) => {
           const trail = (run.match(/\s+$/) || [''])[0];
-          return pre + '<span class="math-inline" dir="ltr">' + mathScripts(mathEsc(run.trim())) + '</span>' + trail;
+          return pre + iso(run.trim()) + trail;
         })
-        .replace(/(^|[^A-Za-z0-9\u0600-\u06FF(])((?:\([A-Za-z0-9+*/.\- ]{1,18}\)|[A-Za-z0-9{}]{1,24})[\^_][A-Za-z0-9{}()\-]{1,12})/g,
-          (m, pre, tok) => pre + '<span class="math-inline" dir="ltr">' + mathScripts(tok) + '</span>');
+        // 3) رقم + وحدة قياس (8 m/s ، 9.8 m/s^2)
+        .replace(new RegExp('(^|[^A-Za-z0-9\\u0600-\\u06FF/])(\\d+(?:\\.\\d+)?\\s?(?:' + UNITS + '))', 'g'),
+          (m, pre, tok) => pre + iso(tok))
+        // 4) رمز برمز أس/تحت السطر، ولو وراه وحدة قياس تتلف معاه
+        .replace(new RegExp('(^|[^A-Za-z0-9\\u0600-\\u06FF(])((?:\\([A-Za-z0-9+*/.\\- ]{1,18}\\)|[A-Za-z0-9{}]{1,24})[\\^_][A-Za-z0-9{}()\\-]{1,12})(\\s?(?:' + UNITS + '))?', 'g'),
+          (m, pre, tok, unit) => pre + iso(tok + (unit || '')));
+      return out.replace(/\u0001(\d+)\u0001/g, (m, n) => store[Number(n)]);
     })
     .join('');
 }
