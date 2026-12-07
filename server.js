@@ -1048,6 +1048,43 @@ const GOAL_LABELS = { general: 'مراجعة عامة مستمرة من غير �
 
 
 // ── تجهيز خطة الجدول: بنقبل أشكال مختلفة من رد الموديل، ونصلّحها بدل ما نرفضها ──
+
+// ── فلتر حتمي: بيشيل أي كلمة بحروف لاتينية/كيريلية/يونانية/CJK من نص عربي،
+//    وبيسيب الأرقام والوقت وPDF وأمثاله. الهدف: مفيش كلمة غريبة تظهر للطالب.
+const ALLOWED_LATIN = new Set(['pdf', 'ai', 'ok', 'gpt', 'usb', 'sms', 'id', 'url']);
+function sanitizeArabicText(input, opts = {}) {
+  const keepLatin = opts.keepLatin === true;
+  let out = String(input == null ? '' : input);
+  // رموز سكريبت غير عربي
+  out = out.replace(/[\u0400-\u04FF\u0370-\u03FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]+/g, ' ');
+  if (!keepLatin) {
+    out = out.replace(/[A-Za-z][A-Za-z'’\-]*/g, (m) => (ALLOWED_LATIN.has(m.toLowerCase()) ? m : ' '));
+  }
+  out = out.replace(/[ \t]{2,}/g, ' ')
+           .replace(/\s+([،,.!؟:;])/g, '$1')
+           .replace(/([،,.!؟:;])(?=[^\s\d])/g, '$1 ')
+           .replace(/^[\s،,.\-–—]+/, '')
+           .replace(/[\s،,\-–—]+$/, '')
+           .trim();
+  return out;
+}
+function sanitizePlanStrings(plan) {
+  if (!plan || typeof plan !== 'object') return plan;
+  plan.summary = sanitizeArabicText(plan.summary || '');
+  if (Array.isArray(plan.tips)) plan.tips = plan.tips.map(t => sanitizeArabicText(t)).filter(Boolean);
+  if (Array.isArray(plan.days)) {
+    plan.days = plan.days.map(d => ({
+      day: d.day,
+      blocks: (Array.isArray(d.blocks) ? d.blocks : []).map(b => ({
+        time: String(b.time || ''),
+        subject: sanitizeArabicText(b.subject || '') || 'مراجعة',
+        task: sanitizeArabicText(b.task || '')
+      })).filter(b => b.task.length >= 6)
+    }));
+  }
+  return plan;
+}
+
 function coercePlanDays(plan, availableDays, subjects) {
   let p = plan;
   if (p && !Array.isArray(p) && typeof p === 'object' && p.plan && typeof p.plan === 'object') p = p.plan;
@@ -1214,11 +1251,16 @@ app.post('/generate-study-plan', async (req, res) => {
     const localPlan = (!days || !days.some(d => d.blocks.length > 0)) ? buildLocalPlan(availableDays, cleanHours, subjects) : null;
     if (localPlan) { days = localPlan.days; plan = localPlan; }
 
-    plan = {
+    plan = sanitizePlanStrings({
       summary: (plan && typeof plan.summary === 'string' && plan.summary.trim()) ? plan.summary.trim().slice(0, 300) : (localPlan ? localPlan.summary : ''),
       tips: (plan && Array.isArray(plan.tips)) ? plan.tips.filter(t => typeof t === 'string' && t.trim()).slice(0, 4) : (localPlan ? localPlan.tips : []),
       days
-    };
+    });
+
+    // لو الفلتر ساب يوم من غير بلوكات، نكمّله بالباني المحلي
+    const local = buildLocalPlan(availableDays, cleanHours, subjects);
+    plan.days = plan.days.map((d, i) => (d.blocks.length ? d : { day: d.day, blocks: local.days[i].blocks }));
+    if (!plan.summary) plan.summary = local.summary;
 
     if (req.user) {
       const subjectsAr = subjects.map(s => SUBJECT_NAMES_AR[s] || s).join('، ');
