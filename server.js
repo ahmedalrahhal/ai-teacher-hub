@@ -53,7 +53,7 @@ const PROVIDERS = [
   {
     id: 'gemini',
     enabled: () => !!process.env.GEMINI_API_KEY,
-    model: () => process.env.GEMINI_MODEL || 'gemini-2.0-flash'
+    model: () => process.env.GEMINI_MODEL || 'gemini-3-flash-preview'
   },
   {
     id: 'groq',
@@ -111,14 +111,14 @@ async function callGemini({ messages, maxTokens, responseFormat }) {
     }
   };
   if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-2.0-flash'}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-3-flash-preview'}:generateContent?key=${process.env.GEMINI_API_KEY}`;
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const text = await r.text();
   let data = null; try { data = JSON.parse(text); } catch {}
   if (!r.ok) return { ok: false, quota: looksLikeQuota(r.status, text), error: `gemini ${r.status}` };
   const content = (data?.candidates?.[0]?.content?.parts || []).map(x => x.text).filter(Boolean).join('\n').trim();
   if (!content) return { ok: false, quota: false, error: 'gemini empty' };
-  return { ok: true, content, model: process.env.GEMINI_MODEL || 'gemini-2.0-flash' };
+  return { ok: true, content, model: process.env.GEMINI_MODEL || 'gemini-3-flash-preview' };
 }
 
 async function callGroq({ messages, maxTokens, responseFormat }) {
