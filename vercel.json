@@ -6,6 +6,10 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/ask-ai/stream",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/ask-ai",
       "destination": "/api/index.js"
     },
