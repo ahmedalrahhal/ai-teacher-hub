@@ -900,7 +900,8 @@ function formatRelativeArabic(sqliteUtcStr) {
   return d.toLocaleDateString('ar-EG');
 }
 
-const ACTIVITY_ICONS = { explain:'', summarize:'', questions:'', homework:'', study_plan:'', voice:'', quiz:'' };
+const ACT_ICON = (id) => `<svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-${id}"/></svg>`;
+const ACTIVITY_ICONS = { explain:ACT_ICON('chat'), summarize:ACT_ICON('pen'), questions:ACT_ICON('help'), homework:ACT_ICON('camera'), study_plan:ACT_ICON('planner'), voice:ACT_ICON('mic'), quiz:ACT_ICON('award') };
 const ACTIVITY_LABELS = { explain:'شرح', summarize:'تلخيص', questions:'أسئلة اختبار', homework:'حلّ واجب', study_plan:'توليد جدول', voice:'محادثة صوتية', quiz:'اختبار تفاعلي' };
 
 async function renderDashboard() {

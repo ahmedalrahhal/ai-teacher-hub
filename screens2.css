@@ -713,3 +713,15 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
 .my-rank-num{color:#0A5A55;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .my-rank-title{font-size:.74rem;font-weight:800;color:var(--txt-3);margin-bottom:2px}
 .my-rank-points{font-variant-numeric:tabular-nums}
+
+/* ══════════════════════════════════════════════════════════════
+   أيقونة حقيقية لصفوف النشاط في لوحة الطالب.
+   الإيموجي القديم مخفي من refine.css، فالكارت كان فاضي.
+   الأيقونة بتاخد لون الـ chip نفسه (currentColor) فتفضل في نفس العائلة.
+   ══════════════════════════════════════════════════════════════ */
+.dash-activity-icon{color:var(--accent-deep)}
+.dash-activity-icon .ico{
+  width:17px; height:17px;
+  fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
