@@ -18,3 +18,9 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# قاعدة البيانات المحلية (متحطش على GitHub)
+database.sqlite
+database.sqlite-*
+*.sqlite
+*.sqlite-*

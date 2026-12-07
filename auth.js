@@ -11,6 +11,11 @@ const JWT_EXPIRES_IN = '7d';
 const COOKIE_NAME = 'ai_teacher_token';
 
 if (!JWT_SECRET || JWT_SECRET === 'PUT_A_LONG_RANDOM_SECRET_HERE') {
+  // في الإنتاج مينفعش نشتغل بالـ fallback الضعيف ده — أي حد يقدر يزوّر توكن دخول بيه
+  if (process.env.NODE_ENV === 'production') {
+    console.error('❌ JWT_SECRET مش مضبوط في الإنتاج — السيرفر مش هيشتغل. ضيف JWT_SECRET في متغيرات البيئة.');
+    process.exit(1);
+  }
   console.warn('⚠️  JWT_SECRET غير مضبوط في .env — حط قيمة عشوائية طويلة قبل ما تنشر الموقع فعليًا.');
 }
 
