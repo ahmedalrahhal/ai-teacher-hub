@@ -80,10 +80,70 @@ function usageSnapshot() {
   for (const p of ['gemini', 'groq', 'openrouter']) out[p] = providerUsage[usageKey(p)] || 0;
   return out;
 }
-app.get('/health/ai', (req, res) => {
+const PROVIDER_FACTS = {
+  gemini: {
+    scope: 'per Google Cloud project (not per API key) - a second key from the same project shares the same quota',
+    reset: 'midnight Pacific time (America/Los_Angeles)',
+    tier: 'free tier, no billing account attached'
+  },
+  groq: {
+    scope: 'per account',
+    reset: 'daily (UTC)',
+    tier: 'free tier'
+  },
+  openrouter: {
+    scope: 'per account, capacity governed globally - extra keys or accounts do not add capacity',
+    reset: 'daily, UTC (limit_reset from the key endpoint)',
+    tier: 'free models only (:free suffix), daily request cap'
+  }
+};
+
+app.get('/health/ai', async (req, res) => {
+  const day = todayKey();
+  let quotaRows = [];
+  try { quotaRows = await db.prepare('SELECT provider, exhausted_at, last_error FROM provider_quota WHERE day = ?').all(day); } catch {}
+  const quotaBy = Object.fromEntries(quotaRows.map(r => [r.provider, r]));
+
+  let openrouterLive = null;
+  if (OPENROUTER_API_KEY) {
+    try {
+      const r = await fetch('https://openrouter.ai/api/v1/key', { headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}` } });
+      const d = await r.json();
+      const info = d && d.data ? d.data : null;
+      if (info) openrouterLive = {
+        is_free_tier: info.is_free_tier,
+        limit_remaining: info.limit_remaining ?? null,
+        limit_reset: info.limit_reset ?? null,
+        free_model_daily_requests: info.free_model_daily_requests ?? null,
+        usage_daily: info.usage_daily ?? null
+      };
+    } catch {}
+  }
+
+  let cached = { stored: 0, hits: 0 };
+  try { const r = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(hits),0) AS hits FROM answer_cache').get(); cached = { stored: r.n, hits: r.hits }; } catch {}
+
   res.json({
-    providers: PROVIDERS.map(p => ({ id: p.id, enabled: p.enabled(), model: p.model() })),
-    used_today: usageSnapshot()
+    now_utc: new Date().toISOString(),
+    quota_day: day,
+    providers: PROVIDERS.map(p => {
+      const q = quotaBy[p.id];
+      return {
+        id: p.id,
+        enabled: p.enabled(),
+        model: p.model(),
+        key_configured: p.id === 'gemini' ? !!process.env.GEMINI_API_KEY : p.id === 'groq' ? !!process.env.GROQ_API_KEY : !!OPENROUTER_API_KEY,
+        used_today: usageSnapshot()[p.id] || 0,
+        exhausted_today: !!q,
+        exhausted_at: q ? q.exhausted_at : null,
+        last_error: q ? q.last_error : null,
+        quota_scope: PROVIDER_FACTS[p.id].scope,
+        resets: PROVIDER_FACTS[p.id].reset,
+        tier: PROVIDER_FACTS[p.id].tier,
+        ...(p.id === 'openrouter' && openrouterLive ? { openrouter_key: openrouterLive } : {})
+      };
+    }),
+    cached_answers: cached
   });
 });
 
@@ -170,6 +230,7 @@ async function openRouterChat({ messages, maxTokens, responseFormat }) {
   const errors = [];
   for (const p of PROVIDERS) {
     if (!p.enabled()) continue;
+    if (await isExhausted(p.id)) { errors.push(`${p.id}: quota (skipped today)`); continue; }
     try {
       const fn = p.id === 'gemini' ? callGemini : p.id === 'groq' ? callGroq : callOpenRouter;
       const res = await fn({ messages, maxTokens, responseFormat });
@@ -179,12 +240,66 @@ async function openRouterChat({ messages, maxTokens, responseFormat }) {
         return res;
       }
       errors.push(`${p.id}: ${res.error}${res.quota ? ' (quota)' : ''}`);
+      if (res.quota) await markExhausted(p.id, res.error);
       console.warn(`AI provider ${p.id} failed: ${res.error}${res.quota ? ' [quota]' : ''}`);
     } catch (e) {
       errors.push(`${p.id}: network`);
     }
   }
   return { ok: false, error: errors.join(' | ') || 'no provider configured' };
+}
+
+// ──────────────────────────────────────────────────────────────
+// الحصة المجانية: بنسجّل المزوّد اللي خلصت حصته النهاردة ونتخطاه
+// ──────────────────────────────────────────────────────────────
+function todayKey() {
+  const now = new Date();
+  const pacific = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+  return pacific.toISOString().slice(0, 10);
+}
+const exhaustedCache = Object.create(null);
+async function markExhausted(provider, err) {
+  const day = todayKey();
+  exhaustedCache[provider] = day;
+  try {
+    await db.prepare("INSERT INTO provider_quota (day, provider, exhausted_at, last_error) VALUES (?, ?, datetime('now'), ?) ON CONFLICT(day, provider) DO UPDATE SET exhausted_at = datetime('now'), last_error = excluded.last_error")
+      .run(day, provider, String(err || '').slice(0, 160));
+  } catch {}
+}
+async function isExhausted(provider) {
+  const day = todayKey();
+  if (exhaustedCache[provider] === day) return true;
+  try {
+    const row = await db.prepare('SELECT 1 AS hit FROM provider_quota WHERE day = ? AND provider = ?').get(day, provider);
+    if (row) { exhaustedCache[provider] = day; return true; }
+  } catch {}
+  return false;
+}
+const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
+
+// ── كاش الإجابات ──
+function cacheKeyFor(mode, question, lesson) {
+  const lessonKey = lesson ? `${lesson.grade || ''}|${lesson.subject || ''}|${lesson.lesson || ''}|${String(lesson.content || '').slice(0, 120)}` : '';
+  const raw = `${mode}|${question}|${lessonKey}`;
+  let h = 5381;
+  for (let i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
+  return 'a' + h.toString(36) + raw.length.toString(36);
+}
+async function readCache(key) {
+  try {
+    const row = await db.prepare('SELECT answer, model FROM answer_cache WHERE key = ?').get(key);
+    if (row) {
+      db.prepare('UPDATE answer_cache SET hits = hits + 1 WHERE key = ?').run(key).catch(() => {});
+      return { answer: row.answer, model: row.model, cached: true };
+    }
+  } catch {}
+  return null;
+}
+async function writeCache(key, answer, model) {
+  try {
+    await db.prepare('INSERT INTO answer_cache (key, answer, model) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET answer = excluded.answer, model = excluded.model')
+      .run(key, String(answer).slice(0, 20000), String(model || ''));
+  } catch {}
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -214,6 +329,7 @@ async function streamAnswer({ messages, maxTokens, onDelta }) {
   const errors = [];
   for (const p of PROVIDERS) {
     if (!p.enabled()) continue;
+    if (await isExhausted(p.id)) { errors.push(`${p.id}: quota (skipped today)`); continue; }
     let started = false;
     const emit = (t) => { if (t) { started = true; onDelta(t); } };
     try {
@@ -227,7 +343,7 @@ async function streamAnswer({ messages, maxTokens, onDelta }) {
         const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${process.env.GEMINI_API_KEY}`;
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        if (!r.ok) { errors.push(`gemini ${r.status}`); continue; }
+        if (!r.ok) { errors.push(`gemini ${r.status}`); if (r.status === 429 || r.status === 403) await markExhausted('gemini', `stream ${r.status}`); continue; }
         for await (const ev of sseEvents(r.body)) {
           if (!ev || ev === '[DONE]') continue;
           let data = null; try { data = JSON.parse(ev); } catch { continue; }
@@ -249,7 +365,7 @@ async function streamAnswer({ messages, maxTokens, onDelta }) {
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ model, messages, max_tokens: maxTokens, stream: true })
         });
-        if (!r.ok) { errors.push(`${p.id} ${r.status}`); continue; }
+        if (!r.ok) { errors.push(`${p.id} ${r.status}`); if (r.status === 429 || r.status === 403) await markExhausted(p.id, `stream ${r.status}`); continue; }
         for await (const ev of sseEvents(r.body)) {
           if (!ev || ev === '[DONE]') continue;
           let data = null; try { data = JSON.parse(ev); } catch { continue; }
@@ -1201,6 +1317,12 @@ app.post('/ask-ai', async (req, res) => {
     { role: 'user', content: userContent }
   ];
 
+  const cacheKey = cleanMode === 'quiz' ? null : cacheKeyFor(cleanMode, cleanQuestion, lesson);
+  if (cacheKey) {
+    const hit = await readCache(cacheKey);
+    if (hit) return res.json({ answer: hit.answer, cached: true, model: hit.model });
+  }
+
   try {
     const ai = await openRouterChat({
       messages,
@@ -1210,11 +1332,16 @@ app.post('/ask-ai', async (req, res) => {
 
     if (!ai.ok) {
       console.error('AI unavailable:', String(ai.error || '').slice(0, 160));
+      const allOut = await Promise.all(PROVIDERS.filter(p => p.enabled()).map(p => isExhausted(p.id)));
+      if (allOut.length && allOut.every(Boolean)) {
+        return res.status(503).json({ error: QUOTA_MESSAGE, quota_exhausted: true });
+      }
       return res.status(503).json({ error: 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.' });
     }
 
     const answer = ai.content;
     const usedModel = ai.model;
+    if (cacheKey) writeCache(cacheKey, answer, usedModel);
 
     if (cleanMode === 'quiz') {
       let quiz;
@@ -1432,6 +1559,20 @@ app.post('/ask-ai/stream', async (req, res) => {
   res.setHeader('X-Accel-Buffering', 'no');
   if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
+  const cacheKey = cacheKeyFor(cleanMode, cleanQuestion, lesson);
+  const cached = await readCache(cacheKey);
+  if (cached) {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    if (typeof res.flushHeaders === 'function') res.flushHeaders();
+    try {
+      res.write('data: ' + JSON.stringify({ d: cached.answer }) + '\n\n');
+      res.write('data: ' + JSON.stringify({ done: true, cached: true, model: cached.model }) + '\n\n');
+      res.end();
+    } catch {}
+    return;
+  }
+
   let closed = false;
   req.on('close', () => { closed = true; });
   const send = (obj) => { if (closed) return; try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch {} };
@@ -1439,16 +1580,20 @@ app.post('/ask-ai/stream', async (req, res) => {
   // نبضة كل 15 ثانية عشان الوسطاء ميقفلوش الاتصال قبل أول حرف
   const beat = setInterval(() => { if (!closed) { try { res.write(': ping\n\n'); } catch {} } }, 15000);
 
+  let acc = '';
   try {
     const ai = await streamAnswer({
       messages,
       maxTokens: cleanMode === 'voice' ? 400 : AI_MAX_TOKENS,
-      onDelta: (t) => send({ d: t })
+      onDelta: (t) => { acc += t; send({ d: t }); }
     });
     if (!ai.ok) {
       console.error('AI stream unavailable:', String(ai.error || '').slice(0, 160));
-      send({ error: 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.' });
+      const allOut = await Promise.all(PROVIDERS.filter(p => p.enabled()).map(p => isExhausted(p.id)));
+      const exhausted = allOut.length && allOut.every(Boolean);
+      send({ error: exhausted ? QUOTA_MESSAGE : 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.', quota_exhausted: exhausted });
     } else {
+      if (acc.trim()) writeCache(cacheKey, acc, ai.model);
       send({ done: true, model: ai.model });
       if (req.user) {
         try {

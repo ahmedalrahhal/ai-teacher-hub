@@ -56,6 +56,20 @@ CREATE TABLE IF NOT EXISTS activity_log (
   snippet TEXT,
   created_at TEXT DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS provider_quota (
+  day TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  exhausted_at TEXT,
+  last_error TEXT,
+  PRIMARY KEY (day, provider)
+);
+CREATE TABLE IF NOT EXISTS answer_cache (
+  key TEXT PRIMARY KEY,
+  answer TEXT NOT NULL,
+  model TEXT,
+  created_at TEXT DEFAULT (datetime('now')),
+  hits INTEGER DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS curriculum_subjects (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   grade_code INTEGER NOT NULL,

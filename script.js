@@ -1800,6 +1800,12 @@ async function askAI(mode) {
   } catch(err) {
     // لو المعلم مشغول أو الخدمة وقعت، بنعرض رسالة عربية عادية في مكان الإجابة نفسها
     const raw = String(err && err.message || '');
+    // الحصة المجانية خلصت: بنقولها بصراحة ونفكّر إن الدروس والأسئلة والاختبارات شغالة
+    if (/الحصة المجانية/.test(raw)) {
+      renderResponse(raw, mode, null);
+      setUIState('response');
+      return;
+    }
     const busy = /مشغول|غير متاح|503|502|504|429|quota|rate limit|AI Error|Server Error/i.test(raw);
     if (busy) {
       const msg = 'المعلم مشغول دلوقتي، جرّب تاني بعد شوية. 🙏';
