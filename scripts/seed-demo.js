@@ -94,7 +94,29 @@ async function main() {
     });
   }
 
-  const perSchool = await client.execute("SELECT s.name, COUNT(u.id) AS c FROM schools s LEFT JOIN users u ON u.school_id = s.id AND u.is_demo = 1 GROUP BY s.id ORDER BY s.id");
+  // ── معلمون تجريبيون: 3 لكل مدرسة، مربوطين بالمدرسة، وواحد منهم بمادة محددة ──
+  const TEACHER_FIRST_M = ['محمود','شريف','أيمن','عمرو','حسن','إبراهيم','خالد','مصطفى','طارق'];
+  const TEACHER_FIRST_F = ['نادية','هالة','منى','سلمى','رنا','إيمان','مروة','أميرة','شيماء'];
+  const TEACHER_FAMILY = ['الشافعي','عبد الرحمن','النجار','حسنين','السيد','فهمي','البدري','الطحاوي','منصور'];
+  const TEACHER_SUBJECTS = ['رياضيات','علوم','لغة عربية','لغة إنجليزية','فيزياء','كيمياء','أحياء','تاريخ','جغرافيا'];
+  let teachersCreated = 0;
+  for (let sIdx = 0; sIdx < schoolIds.length; sIdx++) {
+    for (let tIdx = 0; tIdx < 3; tIdx++) {
+      const female = (sIdx + tIdx) % 2 === 1;
+      const first = (female ? TEACHER_FIRST_F : TEACHER_FIRST_M)[(sIdx * 3 + tIdx) % 9];
+      const family = TEACHER_FAMILY[(sIdx * 5 + tIdx * 2) % 9];
+      const subject = tIdx === 0 ? TEACHER_SUBJECTS[sIdx % TEACHER_SUBJECTS.length] : null;
+      const email = `demo-teacher-${String(sIdx + 1).padStart(2, '0')}-${tIdx + 1}@demo.local`;
+      await client.execute({
+        sql: 'INSERT INTO users (full_name, email, password_hash, role, grade, school_id, is_demo) VALUES (?, ?, ?, ?, ?, ?, 1)',
+        args: [`${first} ${family}`, email, 'demo-no-login', 'teacher', subject, schoolIds[sIdx]]
+      });
+      teachersCreated++;
+    }
+  }
+  console.log('تم إنشاء', teachersCreated, 'معلم تجريبي موزعين على', schoolIds.length, 'مدارس');
+
+  const perSchool = await client.execute("SELECT s.name, COUNT(u.id) AS c FROM schools s LEFT JOIN users u ON u.school_id = s.id AND u.is_demo = 1 AND u.role = 'student' GROUP BY s.id ORDER BY s.id");
   console.log('تم إنشاء', created, 'طالب تجريبي في', SCHOOLS.length, 'مدارس');
   perSchool.rows.forEach(r => console.log(' -', r.name, '→', r.c, 'طالب'));
   const grades = await client.execute("SELECT COUNT(DISTINCT grade) AS g FROM users WHERE is_demo = 1");
