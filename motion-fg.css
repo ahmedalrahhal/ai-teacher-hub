@@ -1,77 +1,179 @@
 /* ============================================================
-   motion-fg.css — حركة أمامية بعمق حقيقي.
-   ١) دوك عايم على الموبايل  ٢) دخول متدرّج للهيرو  ٣) أرقام بتعد
-   ٤) عمق مع السكرول  ٥) ضغطة  ٦) مشهد 3D للهيرو والميل باللمس.
-   كل حاجة transform / opacity بس. وكلها بتتقفل مع تقليل الحركة
-   (إعداد النظام أو مفتاح الموقع في لوحة سهولة الوصول).
+   motion-fg.css — الحركة الأمامية: كورة نحاسية بتتحرك، ونور واحد
+   بيمشي مع الصباع على الصفحة، والهيرو بقى ديوراما.
+   كل حاجة transform / opacity بس، وrAF واحدة، وكلها بتقف مع
+   تقليل الحركة (إعداد النظام أو مفتاح الموقع).
    ============================================================ */
 
-/* ── ١. الدوك العايم: موبايل بس ─────────────────────────────── */
+/* ── ١. الكورة: جسم مش زرار ─────────────────────────────────── */
 .fg-dock{display:none}
 
 @media (max-width:900px){
   .fg-dock{
-    position:fixed; z-index:880;
-    inset-inline-end:14px;
-    bottom:calc(84px + env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+    display:block;
+    position:fixed; left:0; top:0; z-index:880;
+    width:60px; height:60px;
+    transform:translate3d(var(--fg-ox,calc(100vw - 76px)),var(--fg-oy,0px),0);
     font-family:var(--font);
-    perspective:760px;
+    perspective:700px;
     pointer-events:none;
+    will-change:transform;
   }
   .fg-dock > *{pointer-events:auto}
-  .fg-dock-handle{
-    position:relative; overflow:hidden;
-    display:inline-flex; align-items:center; gap:8px;
-    background:var(--bg2); color:var(--txt-1);
-    border:1px solid var(--br-hi); border-radius:var(--r-pill);
-    padding:9px 14px; min-height:44px;
-    font:inherit; font-size:.78rem; font-weight:800;
-    box-shadow:0 1px 2px rgba(11,26,22,.07), 0 14px 26px -18px rgba(11,26,22,.55);
-    cursor:pointer;
-  }
-  .fg-dock-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
-  .fg-dock-chev{width:14px;height:14px;color:var(--txt-3);flex-shrink:0}
-  .fg-dock-list{
-    display:flex; flex-direction:column; gap:4px;
-    background:var(--bg2); border:1px solid var(--br-hi);
-    border-radius:var(--r-xl); padding:6px;
-    box-shadow:0 2px 4px rgba(11,26,22,.06), 0 24px 44px -26px rgba(11,26,22,.6);
-    transform-origin:bottom right;
-  }
-  .fg-dock[data-open="0"] .fg-dock-list{display:none}
-  .fg-dock-item{
-    display:flex; align-items:center; gap:9px;
-    background:transparent; border:0; border-radius:var(--r-md);
-    padding:9px 12px; min-height:44px; min-width:170px;
-    font:inherit; font-size:.8rem; font-weight:800; color:var(--txt-1);
-    text-align:start; cursor:pointer;
-  }
-  .fg-dock-item .ico{width:18px;height:18px;color:var(--ink-l);flex-shrink:0}
-  .fg-dock-item:active{background:var(--sand-g)}
   .fg-dock.fg-dock-hidden{display:none}
+
+  /* الميل + السحق + الطفو */
+  .fg-orb-tilt{
+    position:absolute; inset:0; transform-style:preserve-3d;
+    transform:
+      rotateX(var(--fg-hx,0deg)) rotateY(var(--fg-hy,0deg))
+      scale(var(--fg-sx,1),var(--fg-sy,1))
+      translate3d(0,var(--fg-float,0px),0);
+    will-change:transform;
+  }
+  .fg-orb-flip{
+    position:absolute; inset:0; transform-style:preserve-3d;
+    transform:rotateY(var(--fg-flip,0deg));
+    transition:transform .62s cubic-bezier(.34,1.42,.64,1);
+  }
+  .fg-dock[data-open="1"] .fg-orb-flip{--fg-flip:180deg}
+
+  .fg-orb-face{
+    position:absolute; top:0; left:0;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  }
+
+  /* الوش الأمامي: الكورة */
+  .fg-orb-front{
+    width:60px; height:60px; border-radius:50%;
+    border:0; padding:0; background:transparent;
+    cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent;
+    display:grid; place-items:center;
+  }
+  .fg-orb-front:active{cursor:grabbing}
+  .fg-orb-body{
+    position:absolute; inset:0; border-radius:50%;
+    background:
+      radial-gradient(circle at 32% 24%, #FFF6EA 0%, #FFDDB6 7%, #F0B077 22%, #D48C4E 44%, #A25D2C 70%, #552C11 100%);
+    box-shadow:
+      inset 0 -13px 16px -9px rgba(255,206,150,1),
+      inset 0 3px 4px -1px rgba(255,255,255,.72),
+      inset 0 -3px 4px -1px rgba(40,18,4,.85),
+      inset -6px -8px 14px -10px rgba(60,26,6,.75),
+      0 1px 1px rgba(42,20,6,.42),
+      0 7px 15px -6px rgba(42,20,6,.48),
+      0 20px 34px -14px rgba(6,59,54,.5);
+  }
+  .fg-orb-spec{
+    position:absolute; left:7px; top:6px; width:22px; height:15px; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(255,255,255,1), rgba(255,255,255,.55) 38%, rgba(255,255,255,0) 76%);
+    transform:translate3d(var(--fg-lsx,0px),var(--fg-lsy,0px),0);
+    pointer-events:none;
+  }
+  .fg-orb-gloss{
+    position:absolute; left:6px; right:6px; top:3px; height:24px;
+    border-radius:50%;
+    background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.14) 58%, rgba(255,255,255,0) 100%);
+    transform:translate3d(calc(var(--fg-lsx,0px) * .5),calc(var(--fg-lsy,0px) * .5),0);
+    pointer-events:none; mix-blend-mode:screen;
+  }
+  .fg-orb-rim{
+    position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    box-shadow:inset 0 -5px 9px -4px rgba(255,192,132,.95);
+    transform:translate3d(calc(var(--fg-lsx,0px) * -.7),calc(var(--fg-lsy,0px) * -.7),0);
+  }
+  .fg-orb-ico{position:relative; width:24px; height:24px; color:#2B1405; opacity:.9}
+
+  .fg-orb-shadow{
+    position:absolute; left:8px; right:8px; top:52px; height:14px;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(closest-side, rgba(10,40,36,.42), rgba(10,40,36,0) 78%);
+    transform:translate3d(0,var(--fg-shadow-y,0px),0) scale(var(--fg-shadow-s,1));
+    opacity:var(--fg-shadow-o,.55);
+  }
+
+  /* الوش الخلفي: الإجراءات كشرائح مرفوعة */
+  .fg-orb-back{
+    width:196px; top:0; left:0;
+    transform:rotateY(180deg);
+    display:flex; flex-direction:column; gap:7px; padding:9px;
+    border-radius:20px;
+    background:linear-gradient(180deg, #0F6357 0%, #0A4F47 58%, #063B36 100%);
+    border:1px solid rgba(208,138,78,.55);
+    box-shadow:0 2px 4px rgba(6,59,54,.32), 0 18px 32px -16px rgba(6,59,54,.62),
+               inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .fg-dock[data-side="right"] .fg-orb-back{left:0}
+  .fg-dock[data-side="left"] .fg-orb-back{left:auto; right:0}
+  .fg-dock[data-v="up"] .fg-orb-back{top:auto; bottom:0}
+  .fg-orb-back .fg-dock-item{
+    display:flex; align-items:center; gap:9px; min-height:44px;
+    border-radius:13px; padding:0 12px;
+    background:linear-gradient(180deg, #16806F 0%, #0C5A50 100%);
+    border:1px solid rgba(208,138,78,.45);
+    color:#FBF7EE; font:inherit; font-size:.8rem; font-weight:800;
+    text-align:start; cursor:pointer;
+    box-shadow:0 2px 3px rgba(6,59,54,.4), 0 10px 18px -10px rgba(6,59,54,.75),
+               inset 0 1px 0 rgba(255,255,255,.18);
+    opacity:0; transform:translate3d(0,10px,-24px) scale(.94);
+    transition:transform .3s cubic-bezier(.2,.9,.25,1), opacity .2s linear;
+  }
+  .fg-orb-back .fg-dock-item .ico{width:18px;height:18px;color:#F0B27E;flex-shrink:0}
+  .fg-dock[data-open="1"] .fg-orb-back .fg-dock-item{opacity:1; transform:none}
+  .fg-dock[data-open="1"] .fg-orb-back .fg-dock-item:nth-child(1){transition-delay:.16s}
+  .fg-dock[data-open="1"] .fg-orb-back .fg-dock-item:nth-child(2){transition-delay:.22s}
+  .fg-dock[data-open="1"] .fg-orb-back .fg-dock-item:nth-child(3){transition-delay:.28s}
+  .fg-orb-close{
+    position:absolute; top:-9px; inset-inline-end:-9px;
+    width:30px; height:30px; border-radius:50%; padding:0;
+    display:grid; place-items:center;
+    background:linear-gradient(180deg,#F3B57C,#C67C3F); border:1px solid rgba(42,20,6,.35);
+    color:#2B1405; cursor:pointer;
+    box-shadow:0 2px 5px rgba(42,20,6,.4), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .fg-orb-close .ico{width:15px;height:15px}
 }
 
-/* الدوك في وضع سهولة الوصول: نفس لغة الأبيض والأسود */
-html.a11y-mode .fg-dock-handle,
-html.a11y-mode .fg-dock-list{background:#FBFAF7; border:2px solid #1A2024; box-shadow:none}
-html.a11y-mode .fg-dock-item,
-html.a11y-mode .fg-dock-chev{color:#0B1A16}
-html.a11y-contrast .fg-dock-handle,
-html.a11y-contrast .fg-dock-list{background:#fff !important; border:2px solid #000 !important; box-shadow:none !important}
-html.a11y-contrast .fg-dock-item,
-html.a11y-contrast .fg-dock-chev{color:#000 !important}
-html.a11y-contrast .fg-dock-dot{background:#000 !important}
-
-/* ── كل الحركة تحت مظلة "مفيش تقليل حركة" ───────────────────── */
-@media (prefers-reduced-motion: reduce){
-  .fg-dock{display:none !important}
+/* وضع سهولة الوصول */
+html.a11y-mode .fg-orb-body{
+  background:#FBFAF7 !important;
+  box-shadow:0 0 0 2px #1A2024 inset, 0 2px 6px rgba(0,0,0,.25) !important;
 }
-html.a11y-reduce-motion .fg-dock{display:none !important}
+html.a11y-mode .fg-orb-spec,
+html.a11y-mode .fg-orb-gloss,
+html.a11y-mode .fg-orb-rim,
+html.a11y-mode .fg-orb-shadow{display:none !important}
+html.a11y-mode .fg-orb-ico{color:#0B1A16}
+html.a11y-mode .fg-orb-back{background:#FBFAF7; border:2px solid #1A2024; box-shadow:none}
+html.a11y-mode .fg-orb-back .fg-dock-item{background:#FBFAF7; border:2px solid #1A2024; color:#0B1A16; box-shadow:none}
+html.a11y-mode .fg-orb-back .fg-dock-item .ico{color:#0B1A16}
+html.a11y-mode .fg-orb-close{background:#FBFAF7; border:2px solid #1A2024; color:#0B1A16}
 
+html.a11y-contrast .fg-orb-body{background:#fff !important; box-shadow:0 0 0 3px #000 inset !important}
+html.a11y-contrast .fg-orb-back{background:#fff !important; border:3px solid #000 !important}
+html.a11y-contrast .fg-orb-back .fg-dock-item{background:#fff !important; border:3px solid #000 !important; color:#000 !important}
+html.a11y-contrast .fg-orb-back .fg-dock-item .ico,
+html.a11y-contrast .fg-orb-ico,
+html.a11y-contrast .fg-orb-close{color:#000 !important}
+html.a11y-contrast .fg-orb-close{background:#fff !important; border:3px solid #000 !important}
+
+/* ── النور الواحد ──────────────────────────────────────────── */
+html.fg-lit .fg-depth::after{
+  content:''; position:absolute; inset:-30%; border-radius:inherit;
+  pointer-events:none; z-index:0;
+  background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), rgba(255,255,255,0) 56%);
+  transform:translate3d(var(--fg-shx,0px),var(--fg-shy,0px),0);
+  opacity:.34;
+}
+html.fg-lit .fg-depth::before{
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  pointer-events:none; z-index:0;
+  background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 22%);
+  opacity:calc(.18 + var(--fg-lit-k,0) * .3);
+}
+
+/* ── الدخول المتدرّج ────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference){
-
-  /* ── ٢. دخول الهيرو: رفعة قصيرة بتتابع في ترتيب القراية ─── */
   html:not(.a11y-reduce-motion) .hero-badge,
   html:not(.a11y-reduce-motion) .hero-title,
   html:not(.a11y-reduce-motion) .hero-desc,
@@ -86,120 +188,70 @@ html.a11y-reduce-motion .fg-dock{display:none !important}
     from{opacity:0; transform:translate3d(0,16px,0)}
     to{opacity:1; transform:none}
   }
-
-  /* ── ٦أ. الهيرو مشهد بطبقات على z مختلفة ──────────────── */
-  html.fg-3d .hero{
-    transform:perspective(1200px) rotateX(var(--fg-hx,0deg)) rotateY(var(--fg-hy,0deg));
-    transform-style:preserve-3d;
-    perspective:900px;
-    /* المحور فوق شوية عشان الميل ما يدفعش المحتوى ناحية الهيدر */
-    transform-origin:50% 6%;
-    perspective-origin:50% 6%;
-    transition:transform .38s cubic-bezier(.16,1,.3,1);
-  }
-  html.fg-3d .hero-badge{transform:translate3d(0,0,30px)}
-  html.fg-3d .hero-title{transform:translate3d(0,0,54px)}
-  html.fg-3d .hero-desc{transform:translate3d(0,0,24px)}
-  html.fg-3d .hero-stats{transform:translate3d(0,0,42px)}
-  /* الموبايل: طبقات أقرب لبعضها عشان النص ما يخرجش من اللوحة */
-  @media (max-width:600px){
-    html.fg-3d .hero-badge{transform:translate3d(0,0,14px)}
-    html.fg-3d .hero-title{transform:translate3d(0,0,26px)}
-    html.fg-3d .hero-desc{transform:translate3d(0,0,10px)}
-    html.fg-3d .hero-stats{transform:translate3d(0,0,18px)}
-    html.fg-3d .hero{perspective:1100px}
-  }
-
-  /* ── ٦ب + ٤. الكروت: ميل بسيط تحت الصباع + عمق مع السكرول ── */
-  html.fg-3d .fg-depth{
-    transform:
-      perspective(1000px)
-      rotateX(var(--fg-rx,0deg))
-      rotateY(var(--fg-ry,0deg))
-      translate3d(0,var(--fg-y,0px),var(--fg-z,0px))
-      scale(calc(var(--fg-s,1) * var(--fg-press,1)));
-    transform-style:preserve-3d;
-    will-change:transform;
-  }
-  /* اللمعة بتتبع نفس نقطة اللمس، ونفس مصدر النور (فوق شمال) */
-  html.fg-3d .fg-depth::after{
-    content:''; position:absolute; inset:0; border-radius:inherit;
-    pointer-events:none; z-index:0;
-    opacity:var(--fg-sheen,0);
-    transition:opacity .28s var(--ease);
-    background:radial-gradient(300px circle at var(--fg-mx,50%) var(--fg-my,0%),
-      rgba(255,255,255,.42), rgba(255,255,255,0) 62%);
-  }
-
-  /* الدوك نفسه جسم ليه عمق: بيطلع لفوق لما يتفتح */
-  html.fg-3d .fg-dock{transform:translate3d(0,0,0); transition:transform .3s cubic-bezier(.16,1,.3,1)}
-  html.fg-3d .fg-dock[data-open="1"]{transform:translate3d(0,0,26px) rotateX(-4deg)}
-  html.fg-3d .fg-dock-handle::after{
-    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    opacity:var(--fg-sheen,0); transition:opacity .28s var(--ease);
-    background:radial-gradient(140px circle at var(--fg-mx,50%) var(--fg-my,0%),
-      rgba(255,255,255,.5), rgba(255,255,255,0) 64%);
-  }
-  .fg-dock-list{animation:fg-pop .26s cubic-bezier(.16,1,.3,1) both}
-  @keyframes fg-pop{
-    from{opacity:0; transform:translate3d(0,10px,0) scale(.97)}
-    to{opacity:1; transform:none}
-  }
-
-  /* الدوك بيلف مع حركة الجهاز بنفس منطق الهيرو */
-  html.fg-3d .fg-dock{transform:rotateX(var(--fg-dhx,0deg)) rotateY(var(--fg-dhy,0deg))}
-  html.fg-3d .fg-dock[data-open="1"]{transform:translate3d(0,0,26px) rotateX(calc(-4deg + var(--fg-dhx,0deg))) rotateY(var(--fg-dhy,0deg))}
-
-  /* ── ٤. الفلوتيرز بتتحرك مع السكرول مش لوحدها ───────────── */
-  html.fg-3d .floaters{transform:translate3d(0,var(--fg-scroll,0px),0); will-change:transform}
-
-  /* ── ٥. ضغطة: تنضغط ترجع بحركة زنبرك خفيفة ─────────────── */
-  html:not(.a11y-reduce-motion) .card,
-  html:not(.a11y-reduce-motion) .lesson-grid-card,
-  html:not(.a11y-reduce-motion) .dstat-card,
-  html:not(.a11y-reduce-motion) .badge-card,
-  html:not(.a11y-reduce-motion) .my-rank-card{
-    transition:box-shadow .3s var(--ease), translate .3s var(--ease),
-               rotate .3s var(--ease), border-color .3s var(--ease);
-  }
-  html:not(.a11y-reduce-motion) .action-btn,
-  html:not(.a11y-reduce-motion) .btn-primary,
-  html:not(.a11y-reduce-motion) .ask-btn,
-  html:not(.a11y-reduce-motion) .voice-entry-btn,
-  html:not(.a11y-reduce-motion) .lgc-use-btn,
-  html:not(.a11y-reduce-motion) .tabbar-btn,
-  html:not(.a11y-reduce-motion) .nav-pill,
-  html:not(.a11y-reduce-motion) .fg-dock-item,
-  html:not(.a11y-reduce-motion) .fg-dock-handle,
-  html:not(.a11y-reduce-motion) .empty-chip{
-    transition:all .2s var(--ease), transform .3s cubic-bezier(.34,1.56,.64,1);
-  }
-  html:not(.a11y-reduce-motion) .fg-depth:active{--fg-press:.968}
-  html:not(.a11y-reduce-motion) .action-btn:active,
-  html:not(.a11y-reduce-motion) .btn-primary:active,
-  html:not(.a11y-reduce-motion) .ask-btn:active,
-  html:not(.a11y-reduce-motion) .voice-entry-btn:active,
-  html:not(.a11y-reduce-motion) .lgc-use-btn:active,
-  html:not(.a11y-reduce-motion) .tabbar-btn:active,
-  html:not(.a11y-reduce-motion) .nav-pill:active,
-  html:not(.a11y-reduce-motion) .fg-dock-item:active,
-  html:not(.a11y-reduce-motion) .fg-dock-handle:active,
-  html:not(.a11y-reduce-motion) .empty-chip:active{
-    transform:scale(.968);
-  }
-
-  /* كارت جديد لسه طالع: بيدخل من ورا شوية وبيقف مكانه */
-  html.fg-3d .fg-enter{opacity:0}
-  html.fg-3d .fg-enter.fg-enter-in{opacity:1; transition:opacity .45s var(--ease)}
 }
 
-@media (prefers-reduced-motion: no-preference){
-  /* الكارت بياخد حركته بنعومة، وباقي خصائصه زي ما هي */
-  html.fg-3d .fg-depth{
-    transition:transform .18s ease-out,
-               box-shadow .3s var(--ease), translate .3s var(--ease),
-               rotate .3s var(--ease), border-color .3s var(--ease);
-  }
-  html.fg-3d .fg-dock[data-open="1"] .fg-dock-chev{rotate:180deg}
-  html.fg-3d .fg-dock-chev{transition:rotate .22s var(--ease)}
+/* ── الديوراما: ٦ مستويات على z مختلفة ─────────────────────── */
+html.fg-3d .hero{
+  transform:perspective(1200px) rotateX(var(--fg-hx,0deg)) rotateY(var(--fg-hy,0deg));
+  transform-style:preserve-3d;
+  perspective:900px;
+  transform-origin:50% 6%;
+  perspective-origin:50% 6%;
+  transition:transform .38s cubic-bezier(.16,1,.3,1);
 }
+html.fg-3d .hero-badge{transform:translate3d(0,0,30px)}
+html.fg-3d .hero-title{transform:translate3d(0,0,54px)}
+html.fg-3d .hero-desc{transform:translate3d(0,0,24px)}
+html.fg-3d .hero-stats{transform:translate3d(0,0,42px)}
+html.fg-3d .hero::before{translate:0 0 -70px}
+html.fg-3d .hero::after{translate:0 0 -130px}
+@media (max-width:600px){
+  html.fg-3d .hero-badge{transform:translate3d(0,0,16px)}
+  html.fg-3d .hero-title{transform:translate3d(0,0,30px)}
+  html.fg-3d .hero-desc{transform:translate3d(0,0,12px)}
+  html.fg-3d .hero-stats{transform:translate3d(0,0,22px)}
+  html.fg-3d .hero::before{translate:0 0 -50px}
+  html.fg-3d .hero::after{translate:0 0 -100px}
+  html.fg-3d .hero{perspective:1000px}
+}
+
+/* ── الكروت ────────────────────────────────────────────────── */
+html.fg-3d .fg-depth{
+  transform:
+    perspective(1000px)
+    rotateX(var(--fg-rx,0deg))
+    rotateY(var(--fg-ry,0deg))
+    translate3d(0,var(--fg-y,0px),var(--fg-z,0px))
+    scale(calc(var(--fg-s,1) * var(--fg-press,1)));
+  transform-style:preserve-3d;
+  will-change:transform;
+  transition:transform .18s ease-out, box-shadow .3s var(--ease), border-color .3s var(--ease);
+}
+html.fg-3d .floaters{transform:translate3d(0,var(--fg-scroll,0px),0); will-change:transform}
+
+/* ── ضغطة ──────────────────────────────────────────────────── */
+html:not(.a11y-reduce-motion) .fg-depth:active{--fg-press:.968}
+html:not(.a11y-reduce-motion) .action-btn:active,
+html:not(.a11y-reduce-motion) .btn-primary:active,
+html:not(.a11y-reduce-motion) .ask-btn:active,
+html:not(.a11y-reduce-motion) .voice-entry-btn:active,
+html:not(.a11y-reduce-motion) .lgc-use-btn:active,
+html:not(.a11y-reduce-motion) .tabbar-btn:active,
+html:not(.a11y-reduce-motion) .nav-pill:active,
+html:not(.a11y-reduce-motion) .fg-dock-item:active,
+html:not(.a11y-reduce-motion) .empty-chip:active{
+  transform:scale(.968);
+}
+
+html.fg-3d .fg-enter{opacity:0}
+html.fg-3d .fg-enter.fg-enter-in{opacity:1; transition:opacity .45s var(--ease)}
+
+/* تقليل الحركة: الكورة موجودة وبتتسحب، من غير ميل ولا طفو ولا لمعان */
+@media (prefers-reduced-motion: reduce){
+  .fg-orb-tilt{transform:none !important}
+  .fg-orb-flip{transition:none !important}
+  .fg-orb-back .fg-dock-item{transition:none !important}
+}
+html.a11y-reduce-motion .fg-orb-tilt{transform:none !important}
+html.a11y-reduce-motion .fg-orb-flip{transition:none !important}
+html.a11y-reduce-motion .fg-orb-back .fg-dock-item{transition:none !important}

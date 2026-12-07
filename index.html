@@ -1915,17 +1915,25 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <script src="floaters.js" defer></script>
  <script src="motion-fg.js" defer></script>
 
-<div class="fg-dock" id="fgDock" data-open="0" aria-label="أدوات سريعة">
- <div class="fg-dock-list" id="fgDockList" role="group" aria-label="إجراءات سريعة">
-  <button type="button" class="fg-dock-item" data-fg="voice"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg><span>اتكلم صوتيًا</span></button>
-  <button type="button" class="fg-dock-item" data-fg="ask"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-chat"/></svg><span>اسأل سؤالك</span></button>
-  <button type="button" class="fg-dock-item" data-fg="help"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg><span>مساحة المساعدة</span></button>
+<div class="fg-dock" id="fgDock" data-open="0" data-side="left" aria-label="أدوات سريعة">
+ <div class="fg-orb-tilt" id="fgOrbTilt">
+  <div class="fg-orb-flip" id="fgOrbFlip">
+   <button type="button" class="fg-orb-face fg-orb-front" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList" aria-label="أدوات سريعة">
+    <span class="fg-orb-body" aria-hidden="true"></span>
+    <span class="fg-orb-rim" aria-hidden="true"></span>
+    <span class="fg-orb-gloss" aria-hidden="true"></span>
+    <span class="fg-orb-spec" aria-hidden="true"></span>
+    <svg class="ico fg-orb-ico" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg>
+   </button>
+   <div class="fg-orb-face fg-orb-back" id="fgDockList" role="group" aria-label="إجراءات سريعة">
+    <button type="button" class="fg-dock-item" data-fg="voice"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg><span>اتكلم صوتيًا</span></button>
+    <button type="button" class="fg-dock-item" data-fg="ask"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-chat"/></svg><span>اسأل سؤالك</span></button>
+    <button type="button" class="fg-dock-item" data-fg="help"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg><span>مساحة المساعدة</span></button>
+    <button type="button" class="fg-orb-close" aria-label="اقفل الأدوات"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
+   </div>
+  </div>
  </div>
- <button type="button" class="fg-dock-handle" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList">
-  <span class="fg-dock-dot" aria-hidden="true"></span>
-  <span>أدوات سريعة</span>
-  <svg class="ico fg-dock-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg>
- </button>
+ <div class="fg-orb-shadow" aria-hidden="true"></div>
 </div>
 
 <nav class="tabbar" id="tabBar" aria-label="التنقل السريع">

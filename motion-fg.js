@@ -1,53 +1,188 @@
 /* ============================================================
-   motion-fg.js — الحركة الأمامية والعمق.
-   دوك عايم، دخول متدرّج، أرقام بتعد، عمق مع السكرول، ميل 3D
-   باللمس أو بحركة الجهاز، وضغطة. كله rAF و transform/opacity بس،
-   وكله بيقف مع تقليل الحركة.
+   motion-fg.js — كورة نحاسية بتتسحب وبتلف، ونور واحد على الصفحة،
+   وهيرو ديوراما. rAF واحدة، transform/opacity بس، وكل حاجة بتقف
+   مع تقليل الحركة (الكورة نفسها بتفضل شغالة وبتتسحب).
    ============================================================ */
 (function () {
   'use strict';
 
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var MAX_HERO = 3;     /* أقصى ميل للهيرو بالدرجات */
-  var MAX_CARD = 6;     /* أقصى ميل للكارت بالدرجات */
+  var MAX_HERO = 5;      /* أقصى ميل للهيرو */
+  var MAX_CARD = 6;      /* أقصى ميل للكارت */
+  var MAX_ORB = 6;       /* أقصى ميل للكورة */
+  var TAP_SLOP = 8;      /* أقل مسافة تعتبر سحب مش لمسة (بكسل) */
 
   function allowed() {
     return !(mq && mq.matches) && !root.classList.contains('a11y-reduce-motion');
   }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
 
-  /* ───────────── الدوك العايم ───────────── */
+  /* ───────────── ١. الكورة ───────────── */
   var dock = document.getElementById('fgDock');
   var handle = document.getElementById('fgDockHandle');
+  var tiltEl = document.getElementById('fgOrbTilt');
+  var back = document.getElementById('fgDockList');
 
-  function setDock(open, save) {
-    if (!dock) return;
+  var SIZE = 60, EDGE = 14, GAP = 10;
+  var orb = {
+    x: 0, y: 0, vx: 0, vy: 0, sx: 0, sy: 0,
+    drag: false, id: null, moved: 0, gx: 0, gy: 0,
+    lx: 0, ly: 0, lt: 0, spring: false, open: false, ready: false
+  };
+  var hx = 0, hy = 0;          /* الميل الحالي (متدرّج) */
+  var gx = 0, gy = 0;          /* ميل الجيروسكوب */
+  var light = { x: 0.5, y: 0.35, dirty: false };
+
+  function vw() { return window.innerWidth || 360; }
+  function vh() { return window.innerHeight || 780; }
+  /* التاب بار ثابت، فبنقيسه مرة ونخزّنه — مفيش layout reads جوه الحلقة */
+  var tabTopCache = 0, tabTopAt = 0;
+  function tabTop() {
+    var now = Date.now();
+    if (tabTopCache && now - tabTopAt < 250) return tabTopCache;
+    var t = document.getElementById('tabBar');
+    var r = t ? t.getBoundingClientRect() : null;
+    tabTopCache = r && r.height ? r.top : vh();
+    tabTopAt = now;
+    return tabTopCache;
+  }
+  function limits() {
+    return {
+      minX: EDGE,
+      maxX: Math.max(EDGE, vw() - SIZE - EDGE),
+      minY: 62,
+      maxY: Math.max(62, tabTop() - SIZE - GAP)
+    };
+  }
+  function place(x, y) {
+    orb.x = x; orb.y = y;
+    dock.style.setProperty('--fg-ox', x.toFixed(1) + 'px');
+    dock.style.setProperty('--fg-oy', y.toFixed(1) + 'px');
+  }
+  function savePos() {
+    try { sessionStorage.setItem('fgOrb', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y) })); } catch (e) {}
+  }
+
+  function setOpen(open, save) {
+    orb.open = open;
     dock.setAttribute('data-open', open ? '1' : '0');
+    dock.setAttribute('data-side', orb.x + SIZE / 2 < vw() / 2 ? 'left' : 'right');
     if (handle) handle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var b = limits();
+      var PANEL_H = 168;
+      dock.setAttribute('data-v', orb.y + PANEL_H > tabTop() - 6 ? 'up' : 'down');
+      if (dock.getAttribute('data-v') === 'up' && orb.y - PANEL_H + SIZE < 62) {
+        place(orb.x, Math.min(b.maxY, 62 + PANEL_H - SIZE));
+      }
+      if (orb.x + SIZE / 2 < vw() / 2 && orb.x + 196 + EDGE > vw()) place(vw() - 196 - EDGE, orb.y);
+      if (orb.x + SIZE / 2 >= vw() / 2 && orb.x - 196 + SIZE - EDGE < 0) place(196 + EDGE - SIZE, orb.y);
+      if (orb.y < 62) place(orb.x, b.minY);
+    }
     if (save) { try { sessionStorage.setItem('fgDock', open ? '1' : '0'); } catch (e) {} }
   }
 
-  if (dock && handle) {
-    var saved = '0';
-    try { saved = sessionStorage.getItem('fgDock') || '0'; } catch (e) {}
-    setDock(saved === '1', false);
+  /* مكان قانوني: مش فوق خانة كتابة ولا التاب بار ولا صندوق السؤال */
+  function legalAt(x, y) {
+    var pts = [[x + SIZE / 2, y + SIZE / 2], [x + 6, y + SIZE - 6], [x + SIZE - 6, y + 6]];
+    for (var i = 0; i < pts.length; i++) {
+      var el = document.elementFromPoint(pts[i][0], pts[i][1]);
+      if (!el) continue;
+      if (el.closest && el.closest('#fgDock')) continue;
+      if (el.closest && el.closest('#tabBar')) return false;
+      if (el.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
+      if (el.closest && el.closest('[contenteditable="true"]')) return false;
+    }
+    return true;
+  }
+  function settleLegal() {
+    var b = limits(), y = orb.y, tries = 0;
+    while (!legalAt(orb.x, y) && tries < 8) { y -= 22; tries++; if (y < b.minY) break; }
+    if (tries && tries < 8) { place(orb.x, clamp(y, b.minY, b.maxY)); return; }
+    if (!legalAt(orb.x, orb.y)) {
+      var otherX = orb.x + SIZE / 2 < vw() / 2 ? b.maxX : b.minX;
+      place(otherX, b.maxY);
+    }
+  }
 
-    handle.addEventListener('click', function () {
-      setDock(dock.getAttribute('data-open') !== '1', true);
-    });
+  function onDown(e) {
+    if (e.button != null && e.button !== 0) return;
+    orb.drag = true; orb.id = e.pointerId; orb.moved = 0; orb.spring = false;
+    orb.gx = e.clientX; orb.gy = e.clientY;
+    orb.sx = orb.x; orb.sy = orb.y;
+    orb.lx = e.clientX; orb.ly = e.clientY; orb.lt = performance.now();
+    orb.vx = orb.vy = 0;
+    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    dock.classList.add('is-dragging');
+    armOrientation();
+  }
+  function onMove(e) {
+    if (!orb.drag || e.pointerId !== orb.id) return;
+    var dx = e.clientX - orb.gx, dy = e.clientY - orb.gy;
+    orb.moved = Math.max(orb.moved, Math.sqrt(dx * dx + dy * dy));
+    if (orb.moved > TAP_SLOP && orb.open) setOpen(false, true);
+    var b = limits();
+    var nx = clamp(orb.sx + dx, b.minX, b.maxX);
+    var ny = clamp(orb.sy + dy, b.minY, b.maxY);
+    var now = performance.now(), dt = Math.max(12, now - orb.lt);
+    orb.vx = (e.clientX - orb.lx) / dt * 1000;
+    orb.vy = (e.clientY - orb.ly) / dt * 1000;
+    orb.lx = e.clientX; orb.ly = e.clientY; orb.lt = now;
+    place(nx, ny);
+    if (e.cancelable) e.preventDefault();
+  }
+  function onUp(e) {
+    if (!orb.drag || (e.pointerId != null && e.pointerId !== orb.id)) return;
+    orb.drag = false;
+    dock.classList.remove('is-dragging');
+    if (orb.moved < TAP_SLOP) {
+      orb.vx = orb.vy = 0;
+      setOpen(!orb.open, true);
+    } else {
+      orb.spring = true;
+    }
+  }
+
+  if (dock && handle) {
+    /* البداية: تحت على الشمال، فوق التاب بار، والذاكرة بتفوز */
+    var b0 = limits();
+    var savedPos = null;
+    try { savedPos = JSON.parse(sessionStorage.getItem('fgOrb') || 'null'); } catch (e) {}
+    if (savedPos && typeof savedPos.x === 'number') {
+      place(clamp(savedPos.x, b0.minX, b0.maxX), clamp(savedPos.y, b0.minY, b0.maxY));
+    } else {
+      place(b0.minX, b0.maxY);
+    }
+    orb.ready = true;
+
+    var savedOpen = '0';
+    try { savedOpen = sessionStorage.getItem('fgDock') || '0'; } catch (e) {}
+    setOpen(savedOpen === '1', false);
+    setTimeout(settleLegal, 400);
+
+    handle.addEventListener('pointerdown', onDown);
+    handle.addEventListener('pointermove', onMove, { passive: false });
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
 
     dock.addEventListener('click', function (e) {
       var item = e.target.closest ? e.target.closest('.fg-dock-item') : null;
+      var closer = e.target.closest ? e.target.closest('.fg-orb-close') : null;
+      if (closer) { setOpen(false, true); return; }
       if (!item) return;
       var kind = item.getAttribute('data-fg');
-      setDock(false, true);
+      setOpen(false, true);
       if (kind === 'voice') {
         var v = document.getElementById('voiceEntryBtn');
         if (v) v.click();
       } else if (kind === 'ask') {
         var q = document.getElementById('questionInput');
-        if (q) { q.scrollIntoView({ behavior: allowed() ? 'smooth' : 'auto', block: 'center' }); setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (err) { q.focus(); } }, allowed() ? 320 : 0); }
+        if (q) {
+          q.scrollIntoView({ behavior: allowed() ? 'smooth' : 'auto', block: 'center' });
+          setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (err) { q.focus(); } }, allowed() ? 320 : 0);
+        }
       } else if (kind === 'help') {
         var r = document.getElementById('responseCard');
         if (r) r.scrollIntoView({ behavior: allowed() ? 'smooth' : 'auto', block: 'center' });
@@ -55,10 +190,9 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && dock.getAttribute('data-open') === '1') setDock(false, true);
+      if (e.key === 'Escape' && orb.open) setOpen(false, true);
     });
 
-    /* مش بيغطّي خانة السؤال: بيختفي أول ما أي حقل يتفعّل */
     document.addEventListener('focusin', function (e) {
       var t = e.target;
       if (t && t.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) dock.classList.add('fg-dock-hidden');
@@ -68,21 +202,129 @@
       if (t && t.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) dock.classList.remove('fg-dock-hidden');
     });
 
-    /* لمعة المقبض بتتبع الصباع */
-    function dockSheen(e) {
-      if (!allowed()) return;
-      var r = handle.getBoundingClientRect();
-      dock.style.setProperty('--fg-mx', clamp((e.clientX - r.left) / r.width, 0, 1) * 100 + '%');
-      dock.style.setProperty('--fg-my', clamp((e.clientY - r.top) / r.height, 0, 1) * 100 + '%');
-      dock.style.setProperty('--fg-sheen', '1');
-    }
-    dock.addEventListener('pointermove', dockSheen, { passive: true });
-    dock.addEventListener('pointerdown', dockSheen, { passive: true });
-    dock.addEventListener('pointerleave', function () { dock.style.setProperty('--fg-sheen', '0'); }, { passive: true });
-    dock.addEventListener('pointerup', function () { dock.style.setProperty('--fg-sheen', '0'); }, { passive: true });
+    window.addEventListener('resize', function () {
+      if (!orb.ready) return;
+      var b = limits();
+      place(clamp(orb.x, b.minX, b.maxX), clamp(orb.y, b.minY, b.maxY));
+    }, { passive: true });
   }
 
-  /* ───────────── ٣. أرقام بتعد ───────────── */
+  /* ───────────── حلقة واحدة للكورة والنور ───────────── */
+  var last = 0, t0 = 0;
+  function loop(now) {
+    if (!t0) t0 = now;
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    if (!dock || !tiltEl) return;
+
+    var speed = Math.sqrt(orb.vx * orb.vx + orb.vy * orb.vy);
+
+    if (!orb.drag) {
+      var b = limits();
+      if (speed > 40) {
+        /* قذفة بتخف بالاحتكاك */
+        orb.x += orb.vx * dt; orb.y += orb.vy * dt;
+        var f = Math.pow(0.05, dt);
+        orb.vx *= f; orb.vy *= f;
+        if (orb.x < b.minX || orb.x > b.maxX) { orb.vx *= -0.32; orb.x = clamp(orb.x, b.minX, b.maxX); }
+        if (orb.y < b.minY || orb.y > b.maxY) { orb.vy *= -0.32; orb.y = clamp(orb.y, b.minY, b.maxY); }
+        place(orb.x, orb.y);
+        speed = Math.sqrt(orb.vx * orb.vx + orb.vy * orb.vy);
+      } else if (orb.spring) {
+        /* زنبرك مخمّد ناحية أقرب حرف */
+        var targetX = orb.x + SIZE / 2 < vw() / 2 ? b.minX : b.maxX;
+        var targetY = clamp(orb.y, b.minY, b.maxY);
+        var k = 140, c = 2 * Math.sqrt(k) * 0.95;
+        orb.vx += (k * (targetX - orb.x) - c * orb.vx) * dt;
+        orb.vy += (k * (targetY - orb.y) - c * orb.vy) * dt;
+        orb.x += orb.vx * dt; orb.y += orb.vy * dt;
+        place(orb.x, orb.y);
+        if (Math.abs(targetX - orb.x) < 1.2 && Math.abs(orb.vx) < 12) {
+          place(targetX, targetY); orb.vx = orb.vy = 0; orb.spring = false;
+          settleLegal(); savePos();
+        }
+      }
+    }
+
+    /* ميل الكورة: من السحب، أو الجيروسكوب، أو الواي المايل وقت السكون */
+    var thx = 0, thy = 0;
+    if (orb.drag) {
+      thx = clamp(-orb.vy * 0.02, -MAX_ORB, MAX_ORB);
+      thy = clamp(orb.vx * 0.02, -MAX_ORB, MAX_ORB);
+    } else if (speed > 40) {
+      thx = clamp(-orb.vy * 0.012, -MAX_ORB, MAX_ORB);
+      thy = clamp(orb.vx * 0.012, -MAX_ORB, MAX_ORB);
+    } else {
+      thx = gx + Math.sin(now * 0.00085) * 2;          /* تنفّس ±٢ درجة */
+      thy = gy + Math.sin(now * 0.00112 + 1.3) * 2;
+    }
+    if (allowed()) {
+      hx = lerp(hx, thx, 0.18);
+      hy = lerp(hy, thy, 0.18);
+    } else { hx = 0; hy = 0; }
+
+    /* سحق بسيط في اتجاه الحركة، ٦٪ كحد أقصى */
+    var sq = Math.min(0.06, speed / 2200);
+    var nx = speed ? Math.abs(orb.vx) / speed : 0;
+    var ny = speed ? Math.abs(orb.vy) / speed : 0;
+    var sx = 1, sy = 1;
+    if (nx >= ny) { sx = 1 + sq * nx; sy = 1 - sq * nx; }
+    else { sx = 1 - sq * ny; sy = 1 + sq * ny; }
+
+    /* طفو ٢ بكسل وقت السكون، وظل التلامس بيبعد ويلين مع الطفو */
+    var idle = !orb.drag && speed < 40;
+    var fl = allowed() && idle ? -Math.sin(now * 0.0009) * 2 : 0;
+
+    tiltEl.style.setProperty('--fg-hx', hx.toFixed(2) + 'deg');
+    tiltEl.style.setProperty('--fg-hy', hy.toFixed(2) + 'deg');
+    tiltEl.style.setProperty('--fg-sx', sx.toFixed(3));
+    tiltEl.style.setProperty('--fg-sy', sy.toFixed(3));
+    tiltEl.style.setProperty('--fg-float', fl.toFixed(2) + 'px');
+
+    /* النور على الجسم بيتحرك ضد الميل */
+    var lx = clamp(-hy * 0.9, -7, 7);
+    var ly = clamp(-hx * 0.9, -6, 6);
+    dock.style.setProperty('--fg-lsx', lx.toFixed(2) + 'px');
+    dock.style.setProperty('--fg-lsy', ly.toFixed(2) + 'px');
+    var lift = Math.abs(fl);
+    dock.style.setProperty('--fg-shadow-y', (lift * 1.4).toFixed(2) + 'px');
+    dock.style.setProperty('--fg-shadow-s', (1 - lift * 0.09).toFixed(3));
+    dock.style.setProperty('--fg-shadow-o', (0.55 - lift * 0.09).toFixed(3));
+
+    /* النور العام على الصفحة */
+    if (light.dirty) {
+      light.dirty = false;
+      var shx = (light.x - 0.5) * 260, shy = (light.y - 0.4) * 260;
+      root.style.setProperty('--fg-shx', shx.toFixed(0) + 'px');
+      root.style.setProperty('--fg-shy', shy.toFixed(0) + 'px');
+      root.style.setProperty('--fg-lit-k', (1 - Math.abs(light.x - 0.5) * 2).toFixed(2));
+    }
+    requestAnimationFrame(loop);
+  }
+  if (dock && tiltEl) requestAnimationFrame(loop);
+
+  /* ───────────── النور الواحد بيتبع الصباع ───────────── */
+  function moveLight(x, y) {
+    light.x = clamp(x / vw(), 0, 1);
+    light.y = clamp(y / vh(), 0, 1);
+    light.dirty = true;
+  }
+  if (dock && window.matchMedia && window.matchMedia('(max-width:900px)').matches) {
+    document.addEventListener('pointermove', function (e) { moveLight(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches[0]) moveLight(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    /* لو مفيش لمس، النور بيهدى ويدور ببطء */
+    if (allowed()) {
+      var drift = 0;
+      setInterval(function () {
+        drift += 0.012;
+        moveLight(vw() * (0.5 + Math.sin(drift) * 0.28), vh() * (0.34 + Math.cos(drift * 0.8) * 0.12));
+      }, 260);
+    }
+  }
+
+  /* ───────────── أرقام بتعد ───────────── */
   function countUp(el) {
     if (!el || el.getAttribute('data-fg-counted') === '1') return;
     var raw = (el.textContent || '').trim();
@@ -94,10 +336,10 @@
     var post = raw.slice(m.index + m[0].length);
     el.setAttribute('data-fg-counted', '1');
     if (!allowed()) { el.textContent = pre + target + post; return; }
-    var dur = 600, t0 = 0;
+    var dur = 600, t0c = 0;
     function step(t) {
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / dur);
+      if (!t0c) t0c = t;
+      var p = Math.min(1, (t - t0c) / dur);
       var e = 1 - Math.pow(1 - p, 3);
       el.textContent = pre + Math.round(target * e) + post;
       if (p < 1) requestAnimationFrame(step);
@@ -105,8 +347,6 @@
     }
     requestAnimationFrame(step);
   }
-
-  /* الرقم ممكن يوصل من السيرفر بعدين (السلسلة)، فبنستنى لحد ٤ ثواني */
   function countWhenReady(el, deadline) {
     var limit = deadline || Date.now() + 4000;
     function tryIt() {
@@ -146,33 +386,29 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
   }
-
   heroNums.forEach(function (el) { el.setAttribute('data-fg-num', ''); io && io.observe(el); });
   streakNums.forEach(function (el) { el.setAttribute('data-fg-num', ''); io && io.observe(el); });
 
-  /* الكروت اللي تحت الشاشة بس هي اللي بتدخل من ورا، والباقي ملامس */
-  var vh = window.innerHeight || 800;
+  var vhNow = window.innerHeight || 800;
   cards.forEach(function (c) {
     c.classList.add('fg-depth');
-    if (c.getBoundingClientRect().top > vh * 0.92) {
+    if (c.getBoundingClientRect().top > vhNow * 0.92) {
       c.classList.add('fg-enter');
       io && io.observe(c);
     }
   });
 
-  /* ───────────── ٤. عمق مع السكرول ───────────── */
-  var tracked = cards;
+  /* ───────────── عمق مع السكرول ───────────── */
   var ticking = false;
-
   function depth() {
-    var vhNow = window.innerHeight || 800;
+    var h = window.innerHeight || 800;
     var y = window.pageYOffset || 0;
     root.style.setProperty('--fg-scroll', clamp(y * -0.06, -34, 34).toFixed(1) + 'px');
-    for (var i = 0; i < tracked.length; i++) {
-      var c = tracked[i];
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
       var r = c.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > vhNow + 120) continue;
-      var p = clamp((vhNow - r.top) / (vhNow * 0.85), 0, 1);
+      if (r.bottom < -120 || r.top > h + 120) continue;
+      var p = clamp((h - r.top) / (h * 0.85), 0, 1);
       if (p >= 1 && c.getAttribute('data-fg-done') === '1') continue;
       if (p >= 1) c.setAttribute('data-fg-done', '1');
       c.style.setProperty('--fg-z', (-70 + 70 * p).toFixed(1) + 'px');
@@ -180,19 +416,18 @@
       c.style.setProperty('--fg-y', (26 - 26 * p).toFixed(1) + 'px');
     }
   }
-
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () { ticking = false; if (allowed()) depth(); });
   }
 
-  /* ───────────── ٦أ. ميل الهيرو ───────────── */
+  /* ───────────── ميل الهيرو (ديوراما) ───────────── */
   var hero = document.querySelector('.hero');
-  function setHeroTilt(hx, hy) {
+  function setHeroTilt(x, y) {
     if (!hero || !allowed()) return;
-    hero.style.setProperty('--fg-hx', clamp(hx, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
-    hero.style.setProperty('--fg-hy', clamp(hy, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
+    hero.style.setProperty('--fg-hx', clamp(x, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
+    hero.style.setProperty('--fg-hy', clamp(y, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
   }
 
   var orientArmed = false;
@@ -201,18 +436,14 @@
     if (onOrient.b == null && e.beta != null) { onOrient.b = e.beta; onOrient.g = e.gamma || 0; }
     var db = (e.beta || 0) - onOrient.b;
     var dg = (e.gamma || 0) - onOrient.g;
-    setHeroTilt(db * 0.55, dg * 0.55);
-    if (dock && allowed()) {
-      dock.style.setProperty('--fg-dhx', clamp(db * 0.3, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
-      dock.style.setProperty('--fg-dhy', clamp(dg * 0.3, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
-    }
+    setHeroTilt(db * 0.6, dg * 0.6);
+    gx = clamp(db * 0.28, -MAX_ORB, MAX_ORB);
+    gy = clamp(dg * 0.28, -MAX_ORB, MAX_ORB);
   }
-
   function armOrientation() {
     if (orientArmed || !window.DeviceOrientationEvent) return;
     orientArmed = true;
     if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
-      /* iOS: لازم من لمسة المستخدم، ومش بنمنع الصفحة لو رفض */
       try {
         window.DeviceOrientationEvent.requestPermission().then(function (res) {
           if (res === 'granted') window.addEventListener('deviceorientation', onOrient, { passive: true });
@@ -225,7 +456,6 @@
   document.addEventListener('pointerdown', armOrientation, { passive: true });
   document.addEventListener('touchend', armOrientation, { passive: true });
 
-  /* الفأرة/الصباع على الشاشة الكبيرة */
   var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
   if (!coarse) {
     document.addEventListener('pointermove', function (e) {
@@ -236,7 +466,7 @@
     }, { passive: true });
   }
 
-  /* ───────────── ٦ب. ميل الكارت تحت الصباع ───────────── */
+  /* ───────────── ميل الكارت تحت الصباع ───────────── */
   var tilting = null;
   function tiltTo(el, e) {
     var r = el.getBoundingClientRect();
@@ -244,15 +474,11 @@
     var ny = clamp((e.clientY - r.top) / r.height, 0, 1);
     el.style.setProperty('--fg-rx', ((0.5 - ny) * 2 * MAX_CARD).toFixed(2) + 'deg');
     el.style.setProperty('--fg-ry', ((nx - 0.5) * 2 * MAX_CARD).toFixed(2) + 'deg');
-    el.style.setProperty('--fg-mx', (nx * 100).toFixed(1) + '%');
-    el.style.setProperty('--fg-my', (ny * 100).toFixed(1) + '%');
-    el.style.setProperty('--fg-sheen', '0.9');
   }
   function settle(el) {
     if (!el) return;
     el.style.setProperty('--fg-rx', '0deg');
     el.style.setProperty('--fg-ry', '0deg');
-    el.style.setProperty('--fg-sheen', '0');
   }
   document.addEventListener('pointerdown', function (e) {
     if (!allowed() || !e.target.closest) return;
@@ -272,6 +498,7 @@
   function sync() {
     var on = allowed();
     root.classList.toggle('fg-3d', on);
+    root.classList.toggle('fg-lit', on);
     if (!on) {
       cards.forEach(function (c) {
         c.style.removeProperty('--fg-z');
@@ -279,23 +506,22 @@
         c.style.removeProperty('--fg-y');
         c.style.removeProperty('--fg-rx');
         c.style.removeProperty('--fg-ry');
-        c.style.removeProperty('--fg-sheen');
         c.classList.add('fg-enter-in');
       });
       if (hero) { hero.style.removeProperty('--fg-hx'); hero.style.removeProperty('--fg-hy'); }
       root.style.setProperty('--fg-scroll', '0px');
+      if (dock) { dock.style.setProperty('--fg-lsx', '0px'); dock.style.setProperty('--fg-lsy', '0px'); }
     }
   }
 
   sync();
   if (mq && mq.addEventListener) mq.addEventListener('change', sync);
   else if (mq && mq.addListener) mq.addListener(sync);
-
   if (window.MutationObserver) {
     new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { vh = window.innerHeight || 800; onScroll(); }, { passive: true });
+  window.addEventListener('resize', function () { vhNow = window.innerHeight || 800; onScroll(); }, { passive: true });
   if (allowed()) requestAnimationFrame(depth);
 })();
