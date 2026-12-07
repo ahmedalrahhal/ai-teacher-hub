@@ -979,7 +979,12 @@ async function renderDashboard() {
       <div class="badge-card ${b.earned ? 'earned' : 'locked'}" title="${escapeHtml(b.desc)}">
         <span class="badge-icon">${b.icon}</span>
         <span class="badge-title">${escapeHtml(b.title)}</span>
-        ${b.earned ? '' : `<span class="badge-progress">${Math.min(b.current,b.threshold)}/${b.threshold}</span>`}
+        ${b.earned ? '' : (() => {
+          const thr = Number(b.threshold) || 0;
+          const cur = Math.min(Number(b.current) || 0, thr);
+          const pct = thr ? Math.round((cur / thr) * 100) : 0;
+          return `<span class="badge-progress" style="--p:${pct}%">${cur}/${thr}</span>`;
+        })()}
       </div>`).join('');
 
     // احتفال بأوسمة جديدة اتفتحت من أول ما فتحنا الصفحة في الجلسة دي
@@ -2375,3 +2380,14 @@ function initTabBar() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTabBar);
 else initTabBar();
+
+/* هيكل عظمي في مكان الرد بدل السبينر: نفس شكل الإجابة النهائية */
+(function () {
+  var host = document.getElementById('loadingState');
+  if (!host || host.querySelector('.skel')) return;
+  var skel = document.createElement('div');
+  skel.className = 'skel';
+  skel.setAttribute('aria-hidden', 'true');
+  skel.innerHTML = '<span></span><span></span><span></span><span></span><span></span>';
+  host.insertBefore(skel, host.firstChild);
+})();

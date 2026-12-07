@@ -1,0 +1,199 @@
+/* ============================================================
+   screens.css — نفس لغة تصميم الصفحة الرئيسية على كل الشاشات.
+   الجزء الأول: لوحة الطالب، صفحة السؤال والرد، هيكل التحميل.
+   ============================================================ */
+
+/* ══════════ لوحة الطالب ══════════ */
+.dashboard-welcome{
+  margin:20px 0 12px !important;
+  font-size:1.18rem !important; font-weight:900 !important;
+  color:var(--txt-1) !important; letter-spacing:-.2px;
+  line-height:1.5; padding-inline-start:12px;
+  border-inline-start:3px solid var(--accent);
+}
+.dashboard-stats-grid{
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px; margin:0 0 14px;
+}
+.dstat-card{
+  padding:15px 10px 12px !important;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  position:relative; overflow:hidden;
+}
+.dstat-num{font-size:1.6rem; font-weight:900; letter-spacing:-.8px; line-height:1.1; color:var(--txt-1)}
+.dstat-label{font-size:.7rem; font-weight:700; color:var(--txt-3); text-align:center}
+/* السلسلة هي الرقم اللي يهم في النص العلوي */
+.dashboard-stats-grid .dstat-card:first-child{
+  background:linear-gradient(165deg, rgba(14,110,103,.10), rgba(14,110,103,.03)) !important;
+  border-color:rgba(14,110,103,.28) !important;
+}
+.dashboard-stats-grid .dstat-card:first-child .dstat-num{color:var(--accent-deep)}
+.dashboard-stats-grid .dstat-card:first-child .dstat-label{color:var(--accent-deep); opacity:.85}
+
+/* الأزرار اللي بتودّي لمكان تاني = الخطوة الجاية، فلازم تبان */
+#dashGoToPlannerBtn{
+  background:var(--accent) !important; color:#fff !important;
+  border-color:transparent !important; box-shadow:0 4px 12px rgba(14,110,103,.22) !important;
+  font-weight:800 !important;
+}
+#dashGoToPlannerBtn:hover{background:var(--accent-deep) !important; transform:translateY(-1px)}
+.badges-count-chip{
+  margin-inline-start:auto; font-size:.72rem; font-weight:800;
+  color:var(--accent-deep); background:rgba(14,110,103,.10);
+  border:1px solid rgba(14,110,103,.18); border-radius:999px; padding:3px 10px;
+}
+
+/* حالة فاضية مفهومة، مش سطر رمادي تايه */
+.dash-plan-empty, .dash-activity-empty, .school-list-empty{
+  font-size:.87rem; color:var(--txt-3); line-height:1.8; margin:0;
+  background:#F7FAFA; border:1px dashed var(--hair-2); border-radius:12px;
+  padding:16px 14px; text-align:center;
+}
+.dash-plan-preview p{margin:0 0 8px}
+.dash-plan-preview p:last-child{margin:0}
+.dash-activity-item{
+  display:flex; align-items:flex-start; gap:10px; padding:11px 0;
+  border-top:1px solid var(--hair);
+}
+.dash-activity-item:first-child{border-top:0; padding-top:0}
+.dash-activity-icon{
+  flex:0 0 auto; width:32px; height:32px; border-radius:10px;
+  display:grid; place-items:center; font-size:.95rem;
+  background:rgba(14,110,103,.08); color:var(--accent-deep);
+}
+.dash-activity-body{min-width:0}
+.dash-activity-snippet{font-size:.88rem; font-weight:700; color:var(--txt-1); line-height:1.6}
+.dash-activity-time{font-size:.72rem; color:var(--txt-3); margin-top:2px}
+
+/* الأوسمة: بلاطات واضحة، والمقفول بيبان كهدف مش كعطل */
+.badges-grid{gap:8px !important}
+.badge-card{
+  padding:14px 8px 12px !important; gap:6px !important;
+  background:#fff !important; border:1px solid var(--hair) !important;
+  border-radius:14px !important;
+}
+.badge-card.locked{opacity:1 !important; filter:none !important}
+.badge-icon{
+  width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  font-size:1.15rem; background:rgba(14,110,103,.08);
+}
+.badge-card.locked .badge-icon{background:rgba(16,38,60,.05); filter:grayscale(.55); opacity:.75}
+.badge-title{font-size:.76rem !important; font-weight:800; color:var(--txt-1); line-height:1.35}
+.badge-card.locked .badge-title{color:var(--txt-2)}
+.badge-progress{
+  display:block; width:100%; max-width:70px; height:16px; margin-top:2px;
+  border-radius:999px; font-size:.6rem; font-weight:800; line-height:16px;
+  color:var(--accent-deep); text-align:center;
+  background-color:rgba(16,38,60,.06);
+  background-image:linear-gradient(rgba(14,110,103,.30), rgba(14,110,103,.30));
+  background-repeat:no-repeat;
+  background-size:var(--p,0%) 100%;
+  background-position:right center;
+}
+.badge-card.earned{
+  background:linear-gradient(165deg, rgba(14,110,103,.10), rgba(231,180,75,.08)) !important;
+  border-color:rgba(14,110,103,.26) !important;
+}
+.badge-card.earned .badge-icon{background:rgba(231,180,75,.22)}
+
+@media (max-width:600px){
+  .dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
+  .dstat-num{font-size:1.4rem}
+  .dashboard-welcome{font-size:1.08rem !important; margin:16px 0 12px !important}
+}
+
+/* ══════════ صفحة السؤال والرد ══════════ */
+.response-card{padding:0 !important; overflow:hidden}
+.response-header{
+  display:flex !important; align-items:center; justify-content:space-between; gap:10px;
+  padding:11px 14px !important; margin:0 0 0 !important;
+  border-bottom:1px solid var(--hair); background:#FBFDFD;
+}
+.response-badge{
+  font-size:.74rem !important; font-weight:800 !important;
+  border-radius:999px !important; padding:5px 13px !important;
+  background:rgba(14,110,103,.10) !important; color:var(--accent-deep) !important;
+  border:1px solid rgba(14,110,103,.20) !important;
+}
+.response-badge.badge-summarize{background:rgba(67,99,126,.10) !important; color:#3B5A72 !important; border-color:rgba(67,99,126,.22) !important}
+.response-badge.badge-questions{background:rgba(231,180,75,.18) !important; color:#8A5A08 !important; border-color:rgba(231,180,75,.35) !important}
+.response-badge.badge-homework{background:rgba(199,84,84,.10) !important; color:#9B3B3B !important; border-color:rgba(199,84,84,.22) !important}
+.response-badge.badge-quiz{background:rgba(120,86,180,.10) !important; color:#5B3E96 !important; border-color:rgba(120,86,180,.22) !important}
+.response-actions{display:flex !important; gap:8px; align-items:center}
+.icon-btn{
+  width:36px !important; height:36px !important; border-radius:11px !important;
+  border:1px solid var(--hair) !important; background:#fff !important;
+  color:var(--txt-2) !important;
+  display:inline-flex !important; align-items:center; justify-content:center;
+  transition:transform .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+}
+.icon-btn:hover{border-color:var(--accent) !important; color:var(--accent) !important; transform:translateY(-1px)}
+.icon-btn:active{transform:translateY(0) scale(.97)}
+.icon-btn svg{width:18px !important; height:18px !important}
+.icon-btn.active{border-color:var(--accent) !important; color:var(--accent) !important; background:rgba(14,110,103,.07) !important}
+
+/* نص الرد: عرض مريح للقراية وإيقاع أقسام واضح */
+.response-body{
+  padding:24px 22px 26px !important;
+  max-width:70ch; margin-inline:auto;
+  font-size:1rem; line-height:1.95; color:var(--txt-1);
+  text-align:start;
+}
+.response-body > h3{
+  font-size:1.08rem !important; font-weight:900 !important; letter-spacing:-.2px;
+  margin:1.7em 0 .5em !important; line-height:1.45;
+  padding-inline-start:12px !important; padding-inline-end:0 !important;
+  border-inline-start:3px solid var(--accent) !important;
+  border-inline-end:0 !important; border-radius:0 !important;
+  color:var(--txt-1) !important;
+}
+.response-body > h3:first-child{margin-top:0 !important}
+.response-body > p{margin:0 0 .85em !important}
+.response-body > ul, .response-body > ol{margin:.2em 0 1em !important; padding-inline-start:1.5em !important}
+.response-body > ul{list-style:disc outside !important}
+.response-body > ol{list-style:decimal outside !important}
+.response-body li{
+  margin:.34em 0 !important; padding:0 !important; line-height:1.85;
+  border:0 !important; position:static !important;
+}
+.response-body li::before{content:none !important; display:none !important}
+.response-body li::marker{color:var(--accent); font-weight:800}
+.response-body strong{font-weight:800; color:var(--txt-1)}
+.response-body > blockquote{
+  margin:.9em 0 1.1em !important; padding:12px 15px !important;
+  background:#F5FAFA !important; border:0 !important;
+  border-inline-start:3px solid rgba(14,110,103,.45) !important;
+  border-radius:10px !important;
+  color:var(--txt-2) !important; font-weight:600 !important; line-height:1.85;
+}
+.response-body > hr{margin:1.15em 0 !important}
+.response-body code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size:.88em !important; direction:ltr; display:inline-block;
+  background:rgba(16,38,60,.06) !important; border:1px solid var(--hair) !important;
+  border-radius:6px !important; padding:1px 6px !important;
+}
+@media (max-width:600px){
+  .response-body{padding:18px 16px 20px !important; font-size:.97rem; line-height:1.9}
+  .response-body > h3{font-size:1.02rem !important}
+  .response-header{padding:10px 12px !important}
+}
+
+/* ══════════ الهيكل العظمي مكان السبينر ══════════ */
+.loading-state{
+  display:flex; flex-direction:column; align-items:center; gap:16px;
+  padding:26px 22px !important; justify-content:flex-start !important;
+}
+.ai-spinner{display:none !important}
+.loading-text{font-size:.82rem; font-weight:700; color:var(--txt-3); margin:0}
+.skel{display:flex; flex-direction:column; gap:12px; width:100%; max-width:56ch; margin:0 auto}
+.skel span{display:block; height:12px; border-radius:7px; background:#E9EFF0; animation:skelpulse 1.6s ease-in-out infinite}
+.skel span:nth-child(1){height:17px; width:48%; background:#DCE7E8}
+.skel span:nth-child(2){width:100%}
+.skel span:nth-child(3){width:93%; animation-delay:.12s}
+.skel span:nth-child(4){width:86%; animation-delay:.24s}
+.skel span:nth-child(5){height:58px; width:100%; border-radius:12px; background:#E3EDEE; animation-delay:.36s}
+@keyframes skelpulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){ .skel span{animation:none; opacity:.85} }
+html.a11y-mode .skel span, html.a11y-reduce-motion .skel span{animation:none !important; opacity:.9}
+html.a11y-mode .response-body{max-width:none}
