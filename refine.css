@@ -247,4 +247,4 @@ body{color:var(--txt-1)}
 
 /* ── شريط "اسأل سؤال النهاردة" مايخرجش بره كارت السلسلة ── */
 .streak-widget{ flex-wrap:wrap !important; }
-.streak-today{ flex:1 1 auto !important; min-width:0 !important; max-width:100% !important; white-space:normal !important; text-align:center !important; }
+.streak-today{ flex:0 0 auto !important; min-width:0 !important; max-width:100% !important; white-space:normal !important; text-align:center !important; }
