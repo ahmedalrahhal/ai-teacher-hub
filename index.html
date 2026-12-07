@@ -803,6 +803,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 <link rel="stylesheet" href="surfaces.css" />
 <link rel="stylesheet" href="palette-emerald.css" />
 <link rel="stylesheet" href="motion-fg.css" />
+<link rel="stylesheet" href="first-minute.css" />
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -892,24 +893,12 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <header class="header">
  <div class="header-inner">
  <div class="logos-bar">
- <div class="org-logo-img su-img">
- <img src="logo-su.png" alt="قادة مدارس الجمهورية" loading="eager" />
- <span class="logo-label">قادة مدارس الجمهورية</span>
- </div>
  <div class="header-brand">
  <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13.4 1.5 4.2 13.4c-.4.5 0 1.3.7 1.3h5.2l-1 7.6c-.1.8.9 1.2 1.4.5l9.3-12c.4-.5 0-1.3-.7-1.3h-5.3l.9-7.4c.1-.8-.9-1.2-1.3-.6Z" fill="#E8A97A"/></svg></div>
  <div class="brand-text">
  <span class="brand-main">AI Teacher</span>
  <span class="brand-sub">الانطلاقة الرقمية</span>
  </div>
- </div>
- <div class="org-logo-img csu-img">
- <img src="logo-csu.png" alt="اتحاد طلاب القاهرة" loading="eager" />
- <span class="logo-label">اتحاد طلاب القاهرة</span>
- </div>
- <div class="org-logo-img ylf-img">
- <img src="logo-ylf.png" alt="مؤسسة شباب القادة" loading="eager" />
- <span class="logo-label">مؤسسة شباب القادة</span>
  </div>
  </div>
  <nav class="header-nav">
@@ -943,13 +932,14 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <div class="hero-badge"><span class="badge-dot"></span>اتحاد طلاب مدارس محافظة القاهرة · CSU</div>
  <h1 class="hero-title">مدرّسك الذكي <span class="gradient-text">بين إيديك</span></h1>
  <p class="hero-desc">تعلّم أي مادة، في أي وقت، بأسلوب المعلم المصري الشاطر</p>
- <div class="hero-stats">
+ <button type="button" class="fm-hero-cta" id="fmHeroCta">اختر درسك</button>
+ </div>
+ <div class="fm-stats-strip">
  <div class="stat"><span class="stat-num">10+</span><span class="stat-lbl">دروس</span></div>
  <div class="stat-divider"></div>
  <div class="stat"><span class="stat-num">12</span><span class="stat-lbl">صف دراسي</span></div>
  <div class="stat-divider"></div>
  <div class="stat"><span class="stat-num">5</span><span class="stat-lbl">أسئلة الاختبار</span></div>
- </div>
  </div>
 
  <div class="streak-widget" id="streakWidget">
@@ -1001,7 +991,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  </div>
  <div class="select-wrap">
  <select id="lessonSelect" class="selector">
- <option value="">اختر الدرس</option>
+ <option value="">اختر الدرس (اختياري)</option>
  </select>
  <span class="select-arrow">▾</span>
  </div>
@@ -1910,6 +1900,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  
  
  <script src="script.js"></script>
+ <script src="first-minute.js"></script>
  <script src="depth.js" defer></script>
  <script src="motion.js" defer></script>
  <script src="floaters.js" defer></script>
@@ -1948,7 +1939,6 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <button class="tabbar-btn" data-goto="planner"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-planner"/></svg><span>جدولي</span></button>
  <button class="tabbar-btn" data-goto="dashboard"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-dash"/></svg><span>لوحتي</span></button>
  <button class="tabbar-btn" data-goto="leaderboard"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-trophy"/></svg><span>الصدارة</span></button>
- <button class="tabbar-btn" id="tabBarA11y"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span>سهولة الوصول</span></button>
  <button class="tabbar-btn" id="tabBarMore"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-more"/></svg><span>المزيد</span></button>
 </nav>
 <div class="more-sheet hidden" id="moreSheet" role="dialog" aria-modal="true" aria-label="باقي أقسام الموقع">
@@ -1962,6 +1952,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <button class="tabbar-btn" data-goto="ministry"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ministry"/></svg><span>الوزارة</span></button>
  <button class="tabbar-btn" data-goto="lessons"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lessons"/></svg><span>الدروس</span></button>
  <button class="tabbar-btn" data-goto="about"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg><span>المبادرة</span></button>
+ <button class="tabbar-btn" id="moreSheetA11y" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span>سهولة الوصول</span></button>
  <button class="more-sheet-item" id="moreSheetAuth"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg><span>دخول / حسابي</span></button>
  </div>
  </div>

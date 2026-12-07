@@ -1,0 +1,97 @@
+/* ═══ الشاشة الأولى: أول دقيقة للطالب ═══ */
+
+/* 1 · الهيرو: 200px ونص، وفيه الفعل الأساسي */
+.hero{padding:8px 0 10px}
+.hero-badge{margin-bottom:6px;font-size:.68rem;padding:4px 12px}
+.hero-title{font-size:1.22rem;line-height:1.45;margin-bottom:5px}
+.hero-desc{font-size:.85rem;line-height:1.8;margin-bottom:12px}
+.fm-hero-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 24px;border:0;border-radius:var(--r-pill);
+  background:linear-gradient(180deg,#12776A,#0A4F47);color:#fff;
+  font-family:var(--font);font-size:.95rem;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 18px -10px rgba(11,59,54,.85),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease);
+}
+.fm-hero-cta:hover{transform:translateY(-1px);box-shadow:0 12px 22px -12px rgba(11,59,54,.9)}
+.fm-hero-cta:active{transform:translateY(0) scale(.99)}
+
+/* 2 · الأرقام تحت الهيرو كشريط رفيع */
+.fm-stats-strip{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:9px 14px;margin-bottom:14px;
+  background:var(--bg-card);border:1.5px solid var(--br);border-radius:var(--r-pill);
+  box-shadow:var(--sh);
+}
+.fm-stats-strip .stat{display:flex;flex-direction:column;align-items:center;gap:1px}
+.fm-stats-strip .stat-num{font-size:.92rem;font-weight:900;color:var(--txt-1)}
+.fm-stats-strip .stat-lbl{font-size:.64rem;font-weight:700;color:var(--txt-3);white-space:nowrap}
+.fm-stats-strip .stat-divider{width:1px;height:20px;background:var(--br)}
+
+/* 3 · السلسلة: صفر يعني مفيش كارت */
+.streak-widget.fm-zero{display:none}
+.fm-nudge{
+  display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;
+  background:rgba(198,124,63,.09);border:1px dashed rgba(198,124,63,.5);
+  border-radius:var(--r-md,12px);font-size:.78rem;font-weight:700;color:#8A4A1C;line-height:1.7;
+}
+.fm-nudge b{font-weight:900}
+
+/* 4 · المختارات كتسلسل 1 2 3 */
+.selectors{position:relative}
+.select-wrap{position:relative}
+.select-wrap::before{
+  content:"1";position:absolute;inset-inline-end:9px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;border-radius:50%;background:rgba(198,124,63,.16);
+  color:#8A4A1C;font:800 11px/20px var(--font);text-align:center;pointer-events:none;
+}
+.select-wrap:nth-child(2)::before{content:"2"}
+.select-wrap:nth-child(3)::before{content:"3"}
+.select-wrap .selector{padding-inline-end:36px}
+
+.card-label em{display:none}
+.selector:disabled{opacity:.5;cursor:not-allowed;background:rgba(16,38,60,.035)}
+.fm-lock{
+  display:none;margin:8px 2px 0;font-size:.72rem;font-weight:700;color:var(--txt-3);line-height:1.7;
+}
+.selectors.fm-locked .fm-lock{display:block}
+
+/* 5 · شريط التنقل: خمسة عناصر بحالة واضحة */
+.tabbar .tabbar-btn{flex:1 1 0;min-width:0;position:relative}
+.tabbar-btn.active::before{
+  content:"";position:absolute;top:0;inset-inline:22%;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--copper,#C67C3F),#D08A4E);
+}
+.tabbar-btn.active .ico{transform:translateY(-1px)}
+
+/* 6 · كارت السؤال: فعل واحد أساسي + إرفاق صغير */
+.char-count{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.image-attach-prompt{
+  display:inline-grid;place-items:center;width:38px;height:38px;min-height:0;padding:0;
+  border-radius:12px;border:1px dashed rgba(198,124,63,.55);background:rgba(198,124,63,.06);
+  margin-top:8px;cursor:pointer;
+}
+.image-attach-prompt .iap-text{display:none}
+.image-attach-prompt .iap-icon{width:20px;height:20px}
+.voice-entry-arrow{display:none}
+
+/* 7 · الخط: نص 15px/1.9 وعنوان كارت 22px */
+body{font-size:15px;line-height:1.9}
+.card-label{font-size:22px;line-height:1.5;font-weight:800}
+.card p,.card li,.hero-desc,.streak-sub,.voice-entry-sub{line-height:1.9}
+
+/* 8 · الكتاب مبيغطيش أي عنصر */
+.fg-dock.fm-dim{opacity:.35;transition:opacity .18s linear}
+
+@media (max-width:600px){
+  .hero{padding:10px 0 10px}
+  .hero-title{font-size:1.34rem}
+  .fm-stats-strip{gap:12px;padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fm-hero-cta{transition:none}
+  .fg-dock.fm-dim{transition:none}
+}
+
+.logos-bar{justify-content:center;gap:0}
+@media (max-width:600px){.hero-title{font-size:1.18rem}}
