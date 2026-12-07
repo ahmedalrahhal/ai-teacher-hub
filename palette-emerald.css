@@ -340,3 +340,8 @@ html.a11y-mode .more-sheet .tabbar-btn{background:#fff !important; border:2px so
 html.a11y-mode .more-sheet .tabbar-btn span{color:#0B1A16 !important}
 html.a11y-contrast .more-sheet .tabbar-btn{background:#fff !important; border:2px solid #000 !important}
 html.a11y-contrast .more-sheet .tabbar-btn span{color:#000 !important}
+
+/* ── 16. علامة × بين لوجوهات بانر المبادرة كانت عاجي على أرضية فاتحة ── */
+.banner-x{color:var(--gold-deep) !important}
+html.a11y-mode .banner-x{color:#0B1A16 !important}
+html.a11y-contrast .banner-x{color:#000 !important}

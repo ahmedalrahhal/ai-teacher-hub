@@ -1,0 +1,205 @@
+/* ============================================================
+   motion-fg.css — حركة أمامية بعمق حقيقي.
+   ١) دوك عايم على الموبايل  ٢) دخول متدرّج للهيرو  ٣) أرقام بتعد
+   ٤) عمق مع السكرول  ٥) ضغطة  ٦) مشهد 3D للهيرو والميل باللمس.
+   كل حاجة transform / opacity بس. وكلها بتتقفل مع تقليل الحركة
+   (إعداد النظام أو مفتاح الموقع في لوحة سهولة الوصول).
+   ============================================================ */
+
+/* ── ١. الدوك العايم: موبايل بس ─────────────────────────────── */
+.fg-dock{display:none}
+
+@media (max-width:900px){
+  .fg-dock{
+    position:fixed; z-index:880;
+    inset-inline-end:14px;
+    bottom:calc(84px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+    font-family:var(--font);
+    perspective:760px;
+    pointer-events:none;
+  }
+  .fg-dock > *{pointer-events:auto}
+  .fg-dock-handle{
+    position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--bg2); color:var(--txt-1);
+    border:1px solid var(--br-hi); border-radius:var(--r-pill);
+    padding:9px 14px; min-height:44px;
+    font:inherit; font-size:.78rem; font-weight:800;
+    box-shadow:0 1px 2px rgba(11,26,22,.07), 0 14px 26px -18px rgba(11,26,22,.55);
+    cursor:pointer;
+  }
+  .fg-dock-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+  .fg-dock-chev{width:14px;height:14px;color:var(--txt-3);flex-shrink:0}
+  .fg-dock-list{
+    display:flex; flex-direction:column; gap:4px;
+    background:var(--bg2); border:1px solid var(--br-hi);
+    border-radius:var(--r-xl); padding:6px;
+    box-shadow:0 2px 4px rgba(11,26,22,.06), 0 24px 44px -26px rgba(11,26,22,.6);
+    transform-origin:bottom right;
+  }
+  .fg-dock[data-open="0"] .fg-dock-list{display:none}
+  .fg-dock-item{
+    display:flex; align-items:center; gap:9px;
+    background:transparent; border:0; border-radius:var(--r-md);
+    padding:9px 12px; min-height:44px; min-width:170px;
+    font:inherit; font-size:.8rem; font-weight:800; color:var(--txt-1);
+    text-align:start; cursor:pointer;
+  }
+  .fg-dock-item .ico{width:18px;height:18px;color:var(--ink-l);flex-shrink:0}
+  .fg-dock-item:active{background:var(--sand-g)}
+  .fg-dock.fg-dock-hidden{display:none}
+}
+
+/* الدوك في وضع سهولة الوصول: نفس لغة الأبيض والأسود */
+html.a11y-mode .fg-dock-handle,
+html.a11y-mode .fg-dock-list{background:#FBFAF7; border:2px solid #1A2024; box-shadow:none}
+html.a11y-mode .fg-dock-item,
+html.a11y-mode .fg-dock-chev{color:#0B1A16}
+html.a11y-contrast .fg-dock-handle,
+html.a11y-contrast .fg-dock-list{background:#fff !important; border:2px solid #000 !important; box-shadow:none !important}
+html.a11y-contrast .fg-dock-item,
+html.a11y-contrast .fg-dock-chev{color:#000 !important}
+html.a11y-contrast .fg-dock-dot{background:#000 !important}
+
+/* ── كل الحركة تحت مظلة "مفيش تقليل حركة" ───────────────────── */
+@media (prefers-reduced-motion: reduce){
+  .fg-dock{display:none !important}
+}
+html.a11y-reduce-motion .fg-dock{display:none !important}
+
+@media (prefers-reduced-motion: no-preference){
+
+  /* ── ٢. دخول الهيرو: رفعة قصيرة بتتابع في ترتيب القراية ─── */
+  html:not(.a11y-reduce-motion) .hero-badge,
+  html:not(.a11y-reduce-motion) .hero-title,
+  html:not(.a11y-reduce-motion) .hero-desc,
+  html:not(.a11y-reduce-motion) .hero-stats{
+    animation:fg-rise .62s cubic-bezier(.16,1,.3,1) backwards;
+  }
+  html:not(.a11y-reduce-motion) .hero-badge{animation-delay:.05s}
+  html:not(.a11y-reduce-motion) .hero-title{animation-delay:.13s}
+  html:not(.a11y-reduce-motion) .hero-desc{animation-delay:.21s}
+  html:not(.a11y-reduce-motion) .hero-stats{animation-delay:.29s}
+  @keyframes fg-rise{
+    from{opacity:0; transform:translate3d(0,16px,0)}
+    to{opacity:1; transform:none}
+  }
+
+  /* ── ٦أ. الهيرو مشهد بطبقات على z مختلفة ──────────────── */
+  html.fg-3d .hero{
+    transform:perspective(1200px) rotateX(var(--fg-hx,0deg)) rotateY(var(--fg-hy,0deg));
+    transform-style:preserve-3d;
+    perspective:900px;
+    /* المحور فوق شوية عشان الميل ما يدفعش المحتوى ناحية الهيدر */
+    transform-origin:50% 6%;
+    perspective-origin:50% 6%;
+    transition:transform .38s cubic-bezier(.16,1,.3,1);
+  }
+  html.fg-3d .hero-badge{transform:translate3d(0,0,30px)}
+  html.fg-3d .hero-title{transform:translate3d(0,0,54px)}
+  html.fg-3d .hero-desc{transform:translate3d(0,0,24px)}
+  html.fg-3d .hero-stats{transform:translate3d(0,0,42px)}
+  /* الموبايل: طبقات أقرب لبعضها عشان النص ما يخرجش من اللوحة */
+  @media (max-width:600px){
+    html.fg-3d .hero-badge{transform:translate3d(0,0,14px)}
+    html.fg-3d .hero-title{transform:translate3d(0,0,26px)}
+    html.fg-3d .hero-desc{transform:translate3d(0,0,10px)}
+    html.fg-3d .hero-stats{transform:translate3d(0,0,18px)}
+    html.fg-3d .hero{perspective:1100px}
+  }
+
+  /* ── ٦ب + ٤. الكروت: ميل بسيط تحت الصباع + عمق مع السكرول ── */
+  html.fg-3d .fg-depth{
+    transform:
+      perspective(1000px)
+      rotateX(var(--fg-rx,0deg))
+      rotateY(var(--fg-ry,0deg))
+      translate3d(0,var(--fg-y,0px),var(--fg-z,0px))
+      scale(calc(var(--fg-s,1) * var(--fg-press,1)));
+    transform-style:preserve-3d;
+    will-change:transform;
+  }
+  /* اللمعة بتتبع نفس نقطة اللمس، ونفس مصدر النور (فوق شمال) */
+  html.fg-3d .fg-depth::after{
+    content:''; position:absolute; inset:0; border-radius:inherit;
+    pointer-events:none; z-index:0;
+    opacity:var(--fg-sheen,0);
+    transition:opacity .28s var(--ease);
+    background:radial-gradient(300px circle at var(--fg-mx,50%) var(--fg-my,0%),
+      rgba(255,255,255,.42), rgba(255,255,255,0) 62%);
+  }
+
+  /* الدوك نفسه جسم ليه عمق: بيطلع لفوق لما يتفتح */
+  html.fg-3d .fg-dock{transform:translate3d(0,0,0); transition:transform .3s cubic-bezier(.16,1,.3,1)}
+  html.fg-3d .fg-dock[data-open="1"]{transform:translate3d(0,0,26px) rotateX(-4deg)}
+  html.fg-3d .fg-dock-handle::after{
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    opacity:var(--fg-sheen,0); transition:opacity .28s var(--ease);
+    background:radial-gradient(140px circle at var(--fg-mx,50%) var(--fg-my,0%),
+      rgba(255,255,255,.5), rgba(255,255,255,0) 64%);
+  }
+  .fg-dock-list{animation:fg-pop .26s cubic-bezier(.16,1,.3,1) both}
+  @keyframes fg-pop{
+    from{opacity:0; transform:translate3d(0,10px,0) scale(.97)}
+    to{opacity:1; transform:none}
+  }
+
+  /* الدوك بيلف مع حركة الجهاز بنفس منطق الهيرو */
+  html.fg-3d .fg-dock{transform:rotateX(var(--fg-dhx,0deg)) rotateY(var(--fg-dhy,0deg))}
+  html.fg-3d .fg-dock[data-open="1"]{transform:translate3d(0,0,26px) rotateX(calc(-4deg + var(--fg-dhx,0deg))) rotateY(var(--fg-dhy,0deg))}
+
+  /* ── ٤. الفلوتيرز بتتحرك مع السكرول مش لوحدها ───────────── */
+  html.fg-3d .floaters{transform:translate3d(0,var(--fg-scroll,0px),0); will-change:transform}
+
+  /* ── ٥. ضغطة: تنضغط ترجع بحركة زنبرك خفيفة ─────────────── */
+  html:not(.a11y-reduce-motion) .card,
+  html:not(.a11y-reduce-motion) .lesson-grid-card,
+  html:not(.a11y-reduce-motion) .dstat-card,
+  html:not(.a11y-reduce-motion) .badge-card,
+  html:not(.a11y-reduce-motion) .my-rank-card{
+    transition:box-shadow .3s var(--ease), translate .3s var(--ease),
+               rotate .3s var(--ease), border-color .3s var(--ease);
+  }
+  html:not(.a11y-reduce-motion) .action-btn,
+  html:not(.a11y-reduce-motion) .btn-primary,
+  html:not(.a11y-reduce-motion) .ask-btn,
+  html:not(.a11y-reduce-motion) .voice-entry-btn,
+  html:not(.a11y-reduce-motion) .lgc-use-btn,
+  html:not(.a11y-reduce-motion) .tabbar-btn,
+  html:not(.a11y-reduce-motion) .nav-pill,
+  html:not(.a11y-reduce-motion) .fg-dock-item,
+  html:not(.a11y-reduce-motion) .fg-dock-handle,
+  html:not(.a11y-reduce-motion) .empty-chip{
+    transition:all .2s var(--ease), transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  html:not(.a11y-reduce-motion) .fg-depth:active{--fg-press:.968}
+  html:not(.a11y-reduce-motion) .action-btn:active,
+  html:not(.a11y-reduce-motion) .btn-primary:active,
+  html:not(.a11y-reduce-motion) .ask-btn:active,
+  html:not(.a11y-reduce-motion) .voice-entry-btn:active,
+  html:not(.a11y-reduce-motion) .lgc-use-btn:active,
+  html:not(.a11y-reduce-motion) .tabbar-btn:active,
+  html:not(.a11y-reduce-motion) .nav-pill:active,
+  html:not(.a11y-reduce-motion) .fg-dock-item:active,
+  html:not(.a11y-reduce-motion) .fg-dock-handle:active,
+  html:not(.a11y-reduce-motion) .empty-chip:active{
+    transform:scale(.968);
+  }
+
+  /* كارت جديد لسه طالع: بيدخل من ورا شوية وبيقف مكانه */
+  html.fg-3d .fg-enter{opacity:0}
+  html.fg-3d .fg-enter.fg-enter-in{opacity:1; transition:opacity .45s var(--ease)}
+}
+
+@media (prefers-reduced-motion: no-preference){
+  /* الكارت بياخد حركته بنعومة، وباقي خصائصه زي ما هي */
+  html.fg-3d .fg-depth{
+    transition:transform .18s ease-out,
+               box-shadow .3s var(--ease), translate .3s var(--ease),
+               rotate .3s var(--ease), border-color .3s var(--ease);
+  }
+  html.fg-3d .fg-dock[data-open="1"] .fg-dock-chev{rotate:180deg}
+  html.fg-3d .fg-dock-chev{transition:rotate .22s var(--ease)}
+}
