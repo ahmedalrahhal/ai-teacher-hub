@@ -8,8 +8,6 @@
 
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var MAX_HERO = 5;      /* أقصى ميل للهيرو */
-  var MAX_CARD = 6;      /* أقصى ميل للكارت */
   var MAX_ORB = 6;       /* أقصى ميل للكورة */
   var TAP_SLOP = 8;      /* أقل مسافة تعتبر سحب مش لمسة (بكسل) */
 
@@ -477,19 +475,12 @@
 
   /* ───────────── ميل الهيرو (ديوراما) ───────────── */
   var hero = document.querySelector('.hero');
-  function setHeroTilt(x, y) {
-    if (!hero || !allowed()) return;
-    hero.style.setProperty('--fg-hx', clamp(x, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
-    hero.style.setProperty('--fg-hy', clamp(y, -MAX_HERO, MAX_HERO).toFixed(2) + 'deg');
-  }
-
   var orientArmed = false;
   function onOrient(e) {
     if (e.beta == null && e.gamma == null) return;
     if (onOrient.b == null && e.beta != null) { onOrient.b = e.beta; onOrient.g = e.gamma || 0; }
     var db = (e.beta || 0) - onOrient.b;
     var dg = (e.gamma || 0) - onOrient.g;
-    setHeroTilt(db * 0.6, dg * 0.6);
     gx = clamp(db * 0.28, -MAX_ORB, MAX_ORB);
     gy = clamp(dg * 0.28, -MAX_ORB, MAX_ORB);
   }
@@ -509,47 +500,7 @@
   document.addEventListener('pointerdown', armOrientation, { passive: true });
   document.addEventListener('touchend', armOrientation, { passive: true });
 
-  var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
-  if (!coarse) {
-    document.addEventListener('pointermove', function (e) {
-      if (!allowed()) return;
-      var nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      var ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      setHeroTilt(-ny * MAX_HERO, nx * MAX_HERO);
-    }, { passive: true });
-  }
-
-  /* ───────────── ميل الكارت تحت الصباع ───────────── */
-  var tilting = null;
-  function tiltTo(el, e) {
-    var r = el.getBoundingClientRect();
-    var nx = clamp((e.clientX - r.left) / r.width, 0, 1);
-    var ny = clamp((e.clientY - r.top) / r.height, 0, 1);
-    el.style.setProperty('--fg-rx', ((0.5 - ny) * 2 * MAX_CARD).toFixed(2) + 'deg');
-    el.style.setProperty('--fg-ry', ((nx - 0.5) * 2 * MAX_CARD).toFixed(2) + 'deg');
-    el.style.setProperty('--fg-cx', ((nx - 0.5) * -14).toFixed(2) + 'px');
-    el.style.setProperty('--fg-cy', ((ny - 0.5) * -14).toFixed(2) + 'px');
-  }
-  function settle(el) {
-    if (!el) return;
-    el.style.setProperty('--fg-rx', '0deg');
-    el.style.setProperty('--fg-ry', '0deg');
-    el.style.setProperty('--fg-cx', '0px');
-    el.style.setProperty('--fg-cy', '0px');
-  }
-  document.addEventListener('pointerdown', function (e) {
-    if (!allowed() || !e.target.closest) return;
-    var c = e.target.closest('.fg-depth');
-    if (!c) return;
-    tilting = c;
-    tiltTo(c, e);
-  }, { passive: true });
-  document.addEventListener('pointermove', function (e) {
-    if (tilting && allowed()) tiltTo(tilting, e);
-  }, { passive: true });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-    document.addEventListener(ev, function () { if (tilting) { settle(tilting); tilting = null; } }, { passive: true });
-  });
+  /* الكروت ثابتة: مفيش أي ميل بالصباع ولا بالإصبع */
 
   /* ───────────── تشغيل/إيقاف حسب تقليل الحركة ───────────── */
   function sync() {
@@ -561,13 +512,8 @@
         c.style.removeProperty('--fg-z');
         c.style.removeProperty('--fg-s');
         c.style.removeProperty('--fg-y');
-        c.style.removeProperty('--fg-rx');
-        c.style.removeProperty('--fg-ry');
-        c.style.removeProperty('--fg-cx');
-        c.style.removeProperty('--fg-cy');
         c.classList.add('fg-enter-in');
       });
-      if (hero) { hero.style.removeProperty('--fg-hx'); hero.style.removeProperty('--fg-hy'); }
       root.style.setProperty('--fg-scroll', '0px');
       if (dock) { dock.style.setProperty('--fg-lsx', '0px'); dock.style.setProperty('--fg-lsy', '0px'); }
     }

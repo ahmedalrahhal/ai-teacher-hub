@@ -246,13 +246,9 @@ html.fg-3d .tab-panel{perspective:1600px; transform-style:preserve-3d}
 @media (min-width:601px){
   html.fg-3d .fg-depth{translate:0 0 14px}
 }
-/* المحتوى بيتزح جوه الكارت عكس الميل: بيبان مرفوع فوق وشه */
-html.fg-3d .fg-depth > *{transform:translate3d(var(--fg-cx,0px),var(--fg-cy,0px),0)}
-
 /* ── الديوراما: ٦ مستويات في الهيرو ───────────────────────── */
 html.fg-3d .hero{
-  transform:perspective(1200px) translate3d(0,var(--fg-py,0px),0)
-            rotateX(var(--fg-hx,0deg)) rotateY(var(--fg-hy,0deg));
+  transform:perspective(1200px) translate3d(0,var(--fg-py,0px),0);
   transform-style:preserve-3d;
   perspective:900px;
   transform-origin:50% 6%;
@@ -275,14 +271,12 @@ html.fg-3d .hero::after{translate:0 0 -130px}
   html.fg-3d .hero{perspective:1000px}
 }
 
-/* ── الكروت: ميل حقيقي + المحتوى مرفوع فوق وش الكارت ───────── */
+/* ── الكروت: مفيش ميل، العمق جاي من الطبقات والظل والسكرول ───── */
 html.fg-3d .fg-depth{
   transform:
     perspective(900px)
-    rotateX(var(--fg-rx,0deg))
-    rotateY(var(--fg-ry,0deg))
     translate3d(0,var(--fg-y,0px),var(--fg-z,0px))
-    scale(calc(var(--fg-s,1) * var(--fg-press,1)));
+    scale(var(--fg-s,1));
   transform-style:preserve-3d;
   will-change:transform;
   transition:transform .18s ease-out, box-shadow .3s var(--ease), border-color .3s var(--ease);
@@ -290,7 +284,6 @@ html.fg-3d .fg-depth{
 html.fg-3d .floaters{transform:translate3d(0,var(--fg-scroll,0px),0); will-change:transform}
 
 /* ── ضغطة ──────────────────────────────────────────────────── */
-html:not(.a11y-reduce-motion) .fg-depth:active{--fg-press:.968}
 html:not(.a11y-reduce-motion) .action-btn:active,
 html:not(.a11y-reduce-motion) .btn-primary:active,
 html:not(.a11y-reduce-motion) .ask-btn:active,
