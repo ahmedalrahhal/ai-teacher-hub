@@ -795,6 +795,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 <link rel="stylesheet" href="design.css" />
 <link rel="stylesheet" href="refine.css" />
 <link rel="stylesheet" href="motion.css" />
+<link rel="stylesheet" href="floaters.css" />
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -844,6 +845,23 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <!-- 2D Background -->
  <div class="bg-base"></div>
  <div class="aurora" aria-hidden="true"><span class="aurora-l aurora-1"></span><span class="aurora-l aurora-2"></span><span class="aurora-l aurora-3"></span></div>
+ <div class="floaters" aria-hidden="true">
+  <div class="fl-plane fl-p1">
+   <span class="fl-obj fl-o-sphere"><span class="fl-in"><svg viewBox="0 0 100 100"><defs><radialGradient id="fl-g-sph" cx="34%" cy="28%" r="74%"><stop offset="0" stop-color="#9FF0E7"/><stop offset="50%" stop-color="#12857C"/><stop offset="100%" stop-color="#07302F"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#fl-g-sph)"/></svg></span></span>
+   <span class="fl-obj fl-o-poly fl-drift-b"><span class="fl-in"><svg viewBox="0 0 100 100"><polygon points="50,4 90,36 50,96" fill="#0B2A31"/><polygon points="50,4 10,36 50,96" fill="#1A5F6B"/><polygon points="10,36 90,36 50,96" fill="#2E8A8F"/><polygon points="50,4 90,36 50,44" fill="#7FE3DA" opacity=".75"/></svg></span></span>
+  </div>
+  <div class="fl-plane fl-p2">
+   <span class="fl-obj fl-o-torus fl-drift-c"><span class="fl-in"><svg viewBox="0 0 120 120"><defs><linearGradient id="fl-g-tor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE3DA"/><stop offset="52%" stop-color="#0E6E67"/><stop offset="100%" stop-color="#123448"/></linearGradient></defs><ellipse cx="60" cy="60" rx="43" ry="26" fill="none" stroke="url(#fl-g-tor)" stroke-width="15"/></svg></span></span>
+   <span class="fl-obj fl-o-book fl-drift-b"><svg viewBox="0 0 120 90"><path d="M60 20C50 13 36 11 22 12v56c14-1 28 1 38 8z" fill="#F5EEE3"/><path d="M60 20c10-7 24-9 38-8v56c-14-1-28 1-38 8z" fill="#E4D8C6"/><path d="M60 20c-10-7-24-9-38-8v56c14-1 28 1 38 8 10-7 24-9 38-8V12c-14-1-28 1-38 8z" fill="none" stroke="#123448" stroke-width="3" stroke-linejoin="round"/><path d="M60 20v56" stroke="#123448" stroke-width="3"/></svg></span>
+  </div>
+  <div class="fl-plane fl-p3">
+   <span class="fl-obj fl-o-pencil fl-drift-c"><svg viewBox="0 0 120 44"><g transform="rotate(-14 60 22)"><rect x="16" y="13" width="70" height="18" rx="3" fill="#E7B44B"/><rect x="16" y="13" width="70" height="7" rx="3" fill="#F3CE7C"/><polygon points="86,13 108,22 86,31" fill="#F5EEE3"/><polygon points="101,18.5 108,22 101,25.5" fill="#123448"/><rect x="8" y="13" width="9" height="18" rx="2" fill="#0E6E67"/></g></svg></span>
+   <span class="fl-obj fl-o-cap fl-drift-b"><span class="fl-in"><svg viewBox="0 0 120 90"><path d="M34 46v16c0 6 12 11 26 11s26-5 26-11V46" fill="#0A2A32"/><polygon points="60,12 110,36 60,60 10,36" fill="#123448"/><polygon points="60,12 110,36 60,44 10,36" fill="#1D4551"/><path d="M98 39v22" stroke="#E7B44B" stroke-width="3.5"/><circle cx="98" cy="64" r="5.5" fill="#E7B44B"/></svg></span></span>
+  </div>
+  <div class="fl-plane fl-p4">
+   <span class="fl-obj fl-o-pi fl-drift-b"><svg viewBox="0 0 100 100"><text x="50" y="76" text-anchor="middle" font-family="Georgia,Times,serif" font-size="78" fill="#0F3B44">&#960;</text></svg></span>
+  </div>
+ </div>
  <div class="blob blob-1"></div>
  <div class="blob blob-2"></div>
  <div class="blob blob-3"></div>
@@ -1880,6 +1898,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <script src="script.js"></script>
  <script src="depth.js" defer></script>
  <script src="motion.js" defer></script>
+ <script src="floaters.js" defer></script>
 
 <nav class="tabbar" id="tabBar" aria-label="التنقل السريع">
  <button class="tabbar-btn active" data-goto="ask"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ask"/></svg><span>اسأل</span></button>

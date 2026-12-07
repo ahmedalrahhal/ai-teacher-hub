@@ -1,0 +1,82 @@
+/* ============================================================
+   floaters.css — أجسام عايمة في الفراغ ورا المحتوى.
+   أربع طبقات عمق، كل واحدة بتتحرك بسرعة مختلفة مع المؤشر أو التمرير.
+   كله transform/opacity بس، مفيش فلتر ولا canvas.
+   ============================================================ */
+
+.floaters{
+  position:fixed; inset:0; z-index:0; overflow:hidden;
+  pointer-events:none; contain:strict;
+}
+.fl-plane{
+  position:absolute; inset:0; will-change:transform;
+  transform:translate3d(0,0,0);
+}
+.fl-p1{transform:translate3d(calc(var(--fx,0) * 5px), calc(var(--fy,0) * 4px + min(60px, var(--fs,0px) * .10)),0)}
+.fl-p2{transform:translate3d(calc(var(--fx,0) * 12px), calc(var(--fy,0) * 9px + min(90px, var(--fs,0px) * .20)),0)}
+.fl-p3{transform:translate3d(calc(var(--fx,0) * 22px), calc(var(--fy,0) * 16px + min(120px, var(--fs,0px) * .34)),0)}
+.fl-p4{transform:translate3d(calc(var(--fx,0) * 34px), calc(var(--fy,0) * 24px + min(150px, var(--fs,0px) * .50)),0)}
+
+.fl-obj{
+  position:absolute; display:block; will-change:transform;
+  transform:translate3d(0,0,0);
+  animation:fl-drift-a 23s ease-in-out infinite alternate;
+}
+.fl-obj svg{display:block; width:100%; height:100%; overflow:visible}
+.fl-in{display:block; width:100%; height:100%; animation:fl-spin 26s ease-in-out infinite alternate}
+
+.fl-p1 .fl-obj{opacity:.30}
+.fl-p2 .fl-obj{opacity:.42}
+.fl-p3 .fl-obj{opacity:.55}
+.fl-p4 .fl-obj{opacity:.66}
+
+@keyframes fl-drift-a{
+  from{transform:translate3d(0,0,0) rotate(-3deg)}
+  to{transform:translate3d(12px,-18px,0) rotate(4deg)}
+}
+@keyframes fl-drift-b{
+  from{transform:translate3d(0,0,0) rotate(2deg)}
+  to{transform:translate3d(-14px,12px,0) rotate(-5deg)}
+}
+@keyframes fl-drift-c{
+  from{transform:translate3d(0,0,0) rotate(0deg)}
+  to{transform:translate3d(9px,16px,0) rotate(-4deg)}
+}
+@keyframes fl-spin{
+  from{transform:perspective(800px) rotateY(-18deg)}
+  to{transform:perspective(800px) rotateY(18deg)}
+}
+.fl-drift-b{animation-name:fl-drift-b; animation-duration:29s}
+.fl-drift-c{animation-name:fl-drift-c; animation-duration:35s; animation-delay:-6s}
+
+/* ── أماكن الأجسام على الشاشة الكبيرة: في الهوامش حوالين المحتوى ── */
+.fl-o-sphere{right:-46px; top:150px; width:206px; height:206px}
+.fl-o-torus{left:36px; top:212px; width:120px; height:120px}
+.fl-o-poly{left:-34px; top:430px; width:164px; height:164px}
+.fl-o-book{right:44px; top:520px; width:132px; height:100px}
+.fl-o-pencil{left:26px; top:660px; width:124px; height:44px; animation-delay:-9s}
+.fl-o-pi{right:110px; top:700px; width:72px; height:72px; animation-delay:-13s}
+.fl-o-cap{left:60px; top:770px; width:112px; height:84px; animation-delay:-4s}
+
+/* ── الموبايل والتابلت: أجسام أكبر على الأطراف، تبان وهي متقطوعة ── */
+@media (max-width:900px){
+  .fl-o-sphere{right:-78px; top:96px; width:196px; height:196px}
+  .fl-o-torus{left:-52px; top:auto; bottom:230px; width:150px; height:150px}
+  .fl-o-poly{left:auto; right:-44px; top:auto; bottom:96px; width:146px; height:146px}
+  .fl-o-book,.fl-o-pencil,.fl-o-cap,.fl-o-pi{display:none}
+  .fl-p1 .fl-obj{opacity:.34}
+  .fl-p2 .fl-obj{opacity:.46}
+}
+
+/* ── الإيقاف: التاب مخفي أو الهيرو بره الشاشة ─────────────── */
+html.motion-hidden .fl-obj,
+html.motion-hidden .fl-in,
+html.motion-offscreen .fl-obj,
+html.motion-offscreen .fl-in{animation-play-state:paused !important}
+
+/* ── تقليل الحركة ووضع سهولة الوصول: الطبقة كلها بتختفي ───── */
+@media (prefers-reduced-motion: reduce){
+  .floaters{display:none !important}
+}
+html.a11y-mode .floaters,
+html.a11y-reduce-motion .floaters{display:none !important}
