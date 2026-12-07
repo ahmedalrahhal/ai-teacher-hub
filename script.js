@@ -1875,10 +1875,10 @@ function mathEsc(s) {
 // x^2 → <sup>2</sup> ، H_2O → <sub>2</sub>
 function mathScripts(html) {
   return String(html)
-    .replace(/\^\{([^{}]{1,14})\}/g, '<sup>$1</sup>')
-    .replace(/\^([0-9A-Za-z+\-]{1,6})/g, '<sup>$1</sup>')
-    .replace(/_\{([^{}]{1,14})\}/g, '<sub>$1</sub>')
-    .replace(/_([0-9A-Za-z]{1,4})(?![A-Za-z])/g, '<sub>$1</sub>');
+    .replace(/\^\{([^{}]{1,20})\}/g, '<sup>$1</sup>')
+    .replace(/\^(-?[0-9A-Za-z+\-]{1,6})/g, '<sup>$1</sup>')
+    .replace(/_\{([^{}]{1,20})\}/g, '<sub>$1</sub>')
+    .replace(/_([0-9]{1,3})(?![0-9])/g, '<sub>$1</sub>');
 }
 
 // سطر كامل معادلة؟ (من غير عربي، وفيه عملية رياضية، ومفيهوش كلام إنجليزي)
@@ -1897,14 +1897,19 @@ function looksLikeFormula(line) {
 }
 
 // معادلة جوه سطر عربي: بنلف الجزء اللاتيني/الرياضي بس
-const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30})/g;
+const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF(])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30})/g;
 function mathInline(html) {
   return String(html)
     .split(/(<code>[\s\S]*?<\/code>)/g)
     .map((chunk, i) => {
       if (i % 2 === 1) return chunk;
-      return chunk.replace(MATH_RUN, (m, pre, run) =>
-        pre + '<span class="math-inline" dir="ltr">' + mathScripts(mathEsc(run.trim())) + '</span>');
+      return chunk
+        .replace(MATH_RUN, (m, pre, run) => {
+          const trail = (run.match(/\s+$/) || [''])[0];
+          return pre + '<span class="math-inline" dir="ltr">' + mathScripts(mathEsc(run.trim())) + '</span>' + trail;
+        })
+        .replace(/(^|[^A-Za-z0-9\u0600-\u06FF(])((?:\([A-Za-z0-9+*/.\- ]{1,18}\)|[A-Za-z0-9{}]{1,24})[\^_][A-Za-z0-9{}()\-]{1,12})/g,
+          (m, pre, tok) => pre + '<span class="math-inline" dir="ltr">' + mathScripts(tok) + '</span>');
     })
     .join('');
 }
