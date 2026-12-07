@@ -1915,15 +1915,22 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <script src="floaters.js" defer></script>
  <script src="motion-fg.js" defer></script>
 
-<div class="fg-dock" id="fgDock" data-open="0" data-side="left" aria-label="أدوات سريعة">
+<div class="fg-dock" id="fgDock" data-open="0" data-side="left" data-v="down" aria-label="أدوات سريعة">
  <div class="fg-orb-tilt" id="fgOrbTilt">
   <div class="fg-orb-flip" id="fgOrbFlip">
-   <button type="button" class="fg-orb-face fg-orb-front" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList" aria-label="أدوات سريعة">
-    <span class="fg-orb-body" aria-hidden="true"></span>
-    <span class="fg-orb-rim" aria-hidden="true"></span>
-    <span class="fg-orb-gloss" aria-hidden="true"></span>
-    <span class="fg-orb-spec" aria-hidden="true"></span>
-    <svg class="ico fg-orb-ico" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg>
+   <button type="button" class="fg-book-hit" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList" aria-label="أدوات سريعة — كتاب">
+    <span class="fg-book" aria-hidden="true">
+     <span class="fg-book-back"></span>
+     <span class="fg-book-edge"></span>
+     <span class="fg-book-spine"></span>
+     <span class="fg-book-pages"></span>
+     <span class="fg-book-leaf"></span>
+     <span class="fg-book-cover">
+      <span class="fg-book-band"></span>
+      <span class="fg-book-seal"></span>
+      <span class="fg-book-sweep"></span>
+     </span>
+    </span>
    </button>
    <div class="fg-orb-face fg-orb-back" id="fgDockList" role="group" aria-label="إجراءات سريعة">
     <button type="button" class="fg-dock-item" data-fg="voice"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg><span>اتكلم صوتيًا</span></button>

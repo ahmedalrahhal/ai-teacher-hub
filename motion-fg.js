@@ -451,10 +451,12 @@
 
   /* ───────────── عمق مع السكرول ───────────── */
   var ticking = false;
+  var heroParallax = document.querySelector('.hero');
   function depth() {
     var h = window.innerHeight || 800;
     var y = window.pageYOffset || 0;
     root.style.setProperty('--fg-scroll', clamp(y * -0.06, -34, 34).toFixed(1) + 'px');
+    if (heroParallax) heroParallax.style.setProperty('--fg-py', clamp(y * 0.045, -30, 30).toFixed(1) + 'px');
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
       var r = c.getBoundingClientRect();
@@ -525,11 +527,15 @@
     var ny = clamp((e.clientY - r.top) / r.height, 0, 1);
     el.style.setProperty('--fg-rx', ((0.5 - ny) * 2 * MAX_CARD).toFixed(2) + 'deg');
     el.style.setProperty('--fg-ry', ((nx - 0.5) * 2 * MAX_CARD).toFixed(2) + 'deg');
+    el.style.setProperty('--fg-cx', ((nx - 0.5) * -14).toFixed(2) + 'px');
+    el.style.setProperty('--fg-cy', ((ny - 0.5) * -14).toFixed(2) + 'px');
   }
   function settle(el) {
     if (!el) return;
     el.style.setProperty('--fg-rx', '0deg');
     el.style.setProperty('--fg-ry', '0deg');
+    el.style.setProperty('--fg-cx', '0px');
+    el.style.setProperty('--fg-cy', '0px');
   }
   document.addEventListener('pointerdown', function (e) {
     if (!allowed() || !e.target.closest) return;
@@ -557,6 +563,8 @@
         c.style.removeProperty('--fg-y');
         c.style.removeProperty('--fg-rx');
         c.style.removeProperty('--fg-ry');
+        c.style.removeProperty('--fg-cx');
+        c.style.removeProperty('--fg-cy');
         c.classList.add('fg-enter-in');
       });
       if (hero) { hero.style.removeProperty('--fg-hx'); hero.style.removeProperty('--fg-hy'); }
