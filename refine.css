@@ -194,7 +194,7 @@ body{color:var(--txt-1)}
 /* شعلة السلسلة: باينة حتى وهي مش مولّعة */
 .streak-flame{background:#F7F1E4 !important; border:1px solid var(--hair)}
 .ico-flame{width:22px; height:22px}
-.streak-widget:not(.active) .ico-flame{fill:#C9A227}
+.streak-widget:not(.active) .ico-flame{fill:#D08A4E}
 
 /* ── الأيقونات اللي كانت إيموجي: مربعات فاضية تتشال، والباقي SVG ── */
 .dstat-icon,.soon-feature-icon,.streak-celebrate-emoji{display:none !important}

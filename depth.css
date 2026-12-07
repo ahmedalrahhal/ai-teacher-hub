@@ -212,7 +212,7 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:#fff}
     radial-gradient(900px 520px at 8% 8%, rgba(27,93,107,.20), transparent 60%),
     linear-gradient(180deg,#DCEAEC 0%,#D2E3E6 34%,#C9DCE0 62%,#D7E7E9 100%) !important;
 }
-.brand-icon svg{width:58%;height:58%;display:block;filter:drop-shadow(0 0 6px rgba(227,197,102,.6))}
+.brand-icon svg{width:58%;height:58%;display:block;filter:drop-shadow(0 0 6px rgba(232,169,122,.6))}
 .hero-title{
   font-size:clamp(1.75rem,5.2vw,3rem) !important;
   letter-spacing:-.5px;

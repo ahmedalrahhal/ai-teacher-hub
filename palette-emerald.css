@@ -18,7 +18,7 @@
   --sand-d:#0A4F47; --sand-m:#0E6E63; --sand-l:#0E6E63;
   --sand-xl:#F6EFE2; --sand-g:rgba(14,110,99,.16);
   /* الذهب */
-  --gold:#C9A227; --gold-deep:#8A6A0A; --gold-soft:#E3C566; --gold-g:rgba(201,162,39,.18);
+  --gold:#D08A4E; --gold-deep:#8A4A1C; --gold-soft:#E8A97A; --gold-g:rgba(208, 138, 78,.18);
   /* الحدود: دافية، مش رمادية */
   --br:#E4DAC6; --br-hi:#CFC2A6; --br-g:rgba(11,26,22,.05);
   --hair:#E4DAC6; --hair-2:#CFC2A6;
@@ -27,7 +27,7 @@
   --sh:0 1px 3px rgba(11,26,22,.09), 0 0 0 1px var(--br);
   --sh-h:0 16px 36px -26px rgba(11,26,22,.55), 0 0 0 1px var(--br-hi);
   --sh-teal:0 3px 10px rgba(6,59,54,.22), 0 1px 3px rgba(11,26,22,.07);
-  --sh-terra:0 3px 10px rgba(201,162,39,.26), 0 1px 3px rgba(11,26,22,.07);
+  --sh-terra:0 3px 10px rgba(208, 138, 78,.26), 0 1px 3px rgba(11,26,22,.07);
   --sh-f:0 0 0 3px rgba(14,110,99,.26);
 }
 
@@ -36,11 +36,11 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 .bg-base{
   background:
     radial-gradient(ellipse 58% 38% at 82% -12%, rgba(10,79,71,.16) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 34% at 8% -2%, rgba(201,162,39,.14) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 34% at 8% -2%, rgba(208, 138, 78,.14) 0%, transparent 64%),
     linear-gradient(180deg,#FBF7EE 0%,#FDFAF3 46%,#F6EFE0 100%) !important;
 }
 .aurora-1{background:radial-gradient(circle at 50% 50%, rgba(10,79,71,.50), rgba(10,79,71,.14) 46%, transparent 70%) !important}
-.aurora-2{background:radial-gradient(circle at 50% 50%, rgba(201,162,39,.24), rgba(201,162,39,.07) 48%, transparent 72%) !important}
+.aurora-2{background:radial-gradient(circle at 50% 50%, rgba(208, 138, 78,.24), rgba(208, 138, 78,.07) 48%, transparent 72%) !important}
 .aurora-3{background:radial-gradient(circle at 50% 50%, rgba(14,110,99,.34), transparent 68%) !important}
 .blob{opacity:.35}
 .depth-field .df-grid{opacity:.22}
@@ -49,7 +49,7 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 .header{background:#fff !important; border-bottom:1px solid var(--br) !important}
 .header-nav{
   background:linear-gradient(180deg,#0A4F47 0%,#063B36 100%) !important;
-  border:1px solid rgba(201,162,39,.28) !important;
+  border:1px solid rgba(208, 138, 78,.28) !important;
   border-radius:var(--r-pill) !important;
   padding:6px 8px !important;
   box-shadow:0 18px 34px -26px rgba(6,59,54,.95), inset 0 1px 0 rgba(255,255,255,.10) !important;
@@ -61,25 +61,25 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 }
 .nav-pill:hover{background:rgba(255,255,255,.10) !important; color:#FBF7EE !important}
 .nav-pill.active{
-  background:var(--gold) !important; color:#2B1F00 !important;
-  box-shadow:0 10px 20px -14px rgba(201,162,39,.95) !important;
+  background:var(--gold) !important; color:#2B1200 !important;
+  box-shadow:0 10px 20px -14px rgba(208, 138, 78,.95) !important;
   font-weight:900 !important;
 }
-.nav-pill.active .ico{color:#2B1F00 !important}
+.nav-pill.active .ico{color:#2B1200 !important}
 
 /* شريط التابات على الموبايل: نفس السطح الزمردي، والتاب النشط ذهبي */
 .tabbar{
   background:linear-gradient(180deg,#0A4F47 0%,#063B36 100%) !important;
-  border-top:1px solid rgba(201,162,39,.28) !important;
+  border-top:1px solid rgba(208, 138, 78,.28) !important;
   box-shadow:0 -14px 30px -24px rgba(6,59,54,.95) !important;
 }
 .tabbar-btn{color:rgba(251,247,238,.80) !important}
-.tabbar-btn.active{background:var(--gold) !important; color:#2B1F00 !important; font-weight:900 !important}
+.tabbar-btn.active{background:var(--gold) !important; color:#2B1200 !important; font-weight:900 !important}
 
 /* ── 4. الهيرو: لوحة زمردية غامقة كبيرة على كل شاشة ─────────── */
 .hero::before{
   background:linear-gradient(158deg,#0A4F47 0%,#063B36 62%,#083F3A 100%) !important;
-  border:1px solid rgba(201,162,39,.30) !important;
+  border:1px solid rgba(208, 138, 78,.30) !important;
   box-shadow:0 34px 70px -46px rgba(6,59,54,.95), 0 2px 4px rgba(6,59,54,.16), inset 0 1px 0 rgba(255,255,255,.09) !important;
 }
 .hero::after{display:none !important}
@@ -94,12 +94,12 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 .hero-desc,.hero-sub{color:rgba(251,247,238,.86) !important; font-weight:600 !important}
 .hero-badge{
   background:rgba(251,247,238,.10) !important;
-  border:1px solid rgba(201,162,39,.45) !important;
-  color:#F3E4B8 !important;
+  border:1px solid rgba(208, 138, 78,.45) !important;
+  color:#F2C9A6 !important;
   box-shadow:none !important;
   font-weight:800 !important;
 }
-.hero-badge .badge-dot{background:var(--gold) !important; box-shadow:0 0 0 3px rgba(201,162,39,.24) !important}
+.hero-badge .badge-dot{background:var(--gold) !important; box-shadow:0 0 0 3px rgba(208, 138, 78,.24) !important}
 .hero-stats{
   background:rgba(251,247,238,.08) !important;
   border:1px solid rgba(251,247,238,.20) !important;
@@ -125,7 +125,7 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
   letter-spacing:0 !important;
 }
 .card-label,.section-label{color:var(--gold-deep) !important; font-weight:800 !important}
-.card-header{border-bottom:1px solid rgba(201,162,39,.30) !important}
+.card-header{border-bottom:1px solid rgba(208, 138, 78,.30) !important}
 
 /* الأزرار الأساسية: زمردي غامق صريح */
 .btn-primary,.ask-btn,.planner-generate-btn,.lgc-use-btn{
@@ -142,32 +142,32 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 /* ── 6. لحظات الذهب: السلسلة والأوسمة وأول ثلاثة ───────────── */
 .streak-widget{
   background:linear-gradient(158deg,#0A4F47 0%,#063B36 100%) !important;
-  border:1px solid rgba(201,162,39,.34) !important;
+  border:1px solid rgba(208, 138, 78,.34) !important;
   box-shadow:0 20px 44px -32px rgba(6,59,54,.95) !important;
 }
 .streak-widget .streak-count{color:var(--gold) !important; font-weight:900 !important; font-variant-numeric:tabular-nums}
 .streak-widget,.streak-widget *{color:#FBF7EE}
 .streak-widget .streak-count{color:var(--gold) !important}
-.streak-flame{background:rgba(201,162,39,.16) !important; border:1px solid rgba(201,162,39,.45) !important}
-.streak-widget:not(.active) .ico-flame{fill:#C9A227 !important}
-.streak-widget.active .ico-flame{fill:#E3C566 !important}
+.streak-flame{background:rgba(208, 138, 78,.16) !important; border:1px solid rgba(208, 138, 78,.45) !important}
+.streak-widget:not(.active) .ico-flame{fill:#D08A4E !important}
+.streak-widget.active .ico-flame{fill:#E8A97A !important}
 .streak-today{
   background:#FBF7EE !important; color:#0A4F47 !important;
-  border:1px solid rgba(201,162,39,.5) !important; font-weight:800 !important;
+  border:1px solid rgba(208, 138, 78,.5) !important; font-weight:800 !important;
 }
 
-.badge-card{border-color:rgba(201,162,39,.35) !important}
-.badge-card.earned{background:linear-gradient(180deg,#FFFDF6,#FBF4E2) !important; border-color:rgba(201,162,39,.5) !important}
-.badge-card .badge-title{color:#5A4A0C !important}
-.badge-icon{background:rgba(201,162,39,.14) !important; border:1px solid rgba(201,162,39,.42) !important}
+.badge-card{border-color:rgba(208, 138, 78,.35) !important}
+.badge-card.earned{background:linear-gradient(180deg,#FFFDF6,#FBF4E2) !important; border-color:rgba(208, 138, 78,.5) !important}
+.badge-card .badge-title{color:#5A2A0C !important}
+.badge-icon{background:rgba(208, 138, 78,.14) !important; border:1px solid rgba(208, 138, 78,.42) !important}
 
 /* الترتيب: الذهب للاول، والفضة والبرونز لسه موجودين */
 .leaderboard-row:nth-child(1) .leaderboard-rank,
 .my-rank-card{background:linear-gradient(180deg,#0A4F47,#063B36) !important}
 .leaderboard-rank{
-  background:rgba(201,162,39,.16) !important;
-  border:1px solid rgba(201,162,39,.42) !important;
-  color:#5A4A0C !important; font-weight:900 !important;
+  background:rgba(208, 138, 78,.16) !important;
+  border:1px solid rgba(208, 138, 78,.42) !important;
+  color:#5A2A0C !important; font-weight:900 !important;
 }
 
 /* ── 7. الوزن الطباعي: عناوين أتقل، أرقام جدولية ────────────── */
@@ -185,7 +185,7 @@ h1,h2,h3{font-weight:900; letter-spacing:0}
 .plan-table thead th{
   background:linear-gradient(180deg,#0A4F47,#063B36) !important;
   color:#FBF7EE !important; font-weight:800 !important;
-  border-color:rgba(201,162,39,.30) !important;
+  border-color:rgba(208, 138, 78,.30) !important;
 }
 .plan-table tbody tr:nth-child(even){background:#FDFAF2 !important}
 .plan-table tbody td{border-top:1px solid var(--br) !important}
@@ -203,9 +203,9 @@ html.a11y-mode .hero-stats .stat-num{color:var(--a11y-ink) !important; -webkit-t
 .card-label em,
 .card-label .opt,
 .opt-chip{
-  background:rgba(201,162,39,.16) !important;
-  border:1px solid rgba(201,162,39,.42) !important;
-  color:#5A4A0C !important;
+  background:rgba(208, 138, 78,.16) !important;
+  border:1px solid rgba(208, 138, 78,.42) !important;
+  color:#5A2A0C !important;
   font-style:normal !important; font-weight:800 !important;
   padding:1px 7px !important; border-radius:999px !important;
 }
@@ -245,8 +245,8 @@ html.a11y-contrast .planner-generate-btn{background:#000 !important; color:#fff 
 /* ── 12. إكمال: أسطح زمردية لازم ترجع أبيض بنص أسود في الوضعين ──
    كارت الإحصائيات وكارت الترتيب وبطاقة السلسلة بيحملوا خلفية زمردية
    في الوضع العادي، فكان النص الأبيض بيختفي لما السطح يرجع أبيض.
-   ملاحظة: متغيرات --a11y-* معرّفة جوه html.a11y-mode بس، فبنكتب
-   لون الحد صريح في وضع التباين بدل المتغير. */
+   متغيرات --a11y-* معرّفة جوه html.a11y-mode بس، فبنكتب لون الحد
+   صريح في وضع التباين بدل المتغير. */
 html.a11y-mode .dstat-card,
 html.a11y-mode .my-rank-card,
 html.a11y-mode .streak-widget{
@@ -273,9 +273,6 @@ html.a11y-mode .tabbar-btn{color:var(--a11y-ink) !important}
 html.a11y-contrast .tabbar-btn{color:#000 !important}
 html.a11y-mode .tabbar-btn.active{background:var(--a11y-ink) !important; color:#fff !important}
 html.a11y-contrast .tabbar-btn.active{background:#000 !important; color:#fff !important}
-
-/* كارت السلسلة الأول في شبكة الإحصائيات عنده قاعدة أخصب في surfaces.css،
-   فلازم نفس الأخصوبة هنا عشان يرجع أبيض في الوضعين. */
 html.a11y-mode .dashboard-stats-grid .dstat-card:first-child{
   background:#fff !important; background-image:none !important;
   border:2px solid #1A2024 !important; box-shadow:none !important;
@@ -290,6 +287,15 @@ html.a11y-mode .dashboard-stats-grid .dstat-card:first-child *{
 html.a11y-contrast .dashboard-stats-grid .dstat-card:first-child *{
   color:#000 !important; -webkit-text-fill-color:#000 !important;
 }
-/* شريبة "سجّلت النهاردة" كانت سودا والنص جواها بقى أسود كمان */
 html.a11y-mode .streak-today{background:#fff !important; border:2px solid #1A2024 !important}
 html.a11y-contrast .streak-today{background:#fff !important; border:2px solid #000 !important}
+
+/* ── 13. الموبايل: مفيش شريط فوق الهيدر ───────────────────────
+   شريط "نسخة تجريبية للعرض" بيفضل على الديسكتوب زي ما هو، وبيتشال
+   على الموبايل عشان الهيدر يبقى ملزوق في أول الصفحة من غير أي فراغ. */
+@media (max-width:640px){
+  .demo-strip{display:none !important; height:0 !important; padding:0 !important}
+  html,body{padding-top:0 !important; margin-top:0 !important}
+  .header{top:0 !important; margin-top:0 !important}
+  main{padding-top:0 !important; margin-top:0 !important}
+}

@@ -175,7 +175,7 @@ html.a11y-mode .a11y-panel-overlay{background:rgba(11,26,22,.86) !important}
 .card-icon-badge .ico{width:22px;height:22px}
 .btn-icon-wrap .ico{width:24px;height:24px}
 .ico-flame{width:1.6rem;height:1.6rem;stroke:none;fill:#E8894A}
-.streak-widget:not(.active) .ico-flame{fill:#C9A227}
+.streak-widget:not(.active) .ico-flame{fill:#D08A4E}
 @media (max-width:600px){
   .header-nav{flex-wrap:wrap; justify-content:center; overflow:visible; gap:6px; padding-bottom:6px}
   .nav-pill{flex:0 0 auto}

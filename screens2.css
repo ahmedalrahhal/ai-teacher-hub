@@ -93,7 +93,7 @@
 .leaderboard-row.top1 .school-person-avatar,
 .leaderboard-row.top2 .school-person-avatar,
 .leaderboard-row.top3 .school-person-avatar{width:42px;height:42px;font-size:1rem}
-.leaderboard-row.top1 .school-person-avatar{background:rgba(246,196,69,.22);color:#8A6A0A}
+.leaderboard-row.top1 .school-person-avatar{background:rgba(246,196,69,.22);color:#8A4A1C}
 .leaderboard-row.top2 .school-person-avatar{background:rgba(154,167,180,.22);color:#4C5865}
 .leaderboard-row.top3 .school-person-avatar{background:rgba(181,122,69,.2);color:#7A4A22}
 
@@ -143,7 +143,7 @@
   color:#0A4F47;
   font-variant-numeric:tabular-nums;
 }
-.leaderboard-row.top1 .leaderboard-points b{color:#8A6A0A}
+.leaderboard-row.top1 .leaderboard-points b{color:#8A4A1C}
 
 @media (max-width:480px){
   .leaderboard-row{

@@ -91,10 +91,10 @@
   background-position:right center;
 }
 .badge-card.earned{
-  background:linear-gradient(165deg, rgba(14,110,99,.10), rgba(201,162,39,.08)) !important;
+  background:linear-gradient(165deg, rgba(14,110,99,.10), rgba(208, 138, 78,.08)) !important;
   border-color:rgba(14,110,99,.26) !important;
 }
-.badge-card.earned .badge-icon{background:rgba(201,162,39,.22)}
+.badge-card.earned .badge-icon{background:rgba(208, 138, 78,.22)}
 
 @media (max-width:600px){
   .dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
@@ -116,7 +116,7 @@
   border:1px solid rgba(14,110,99,.20) !important;
 }
 .response-badge.badge-summarize{background:rgba(23,51,47,.10) !important; color:#3B5A72 !important; border-color:rgba(23,51,47,.22) !important}
-.response-badge.badge-questions{background:rgba(201,162,39,.18) !important; color:#8A6A0A !important; border-color:rgba(201,162,39,.35) !important}
+.response-badge.badge-questions{background:rgba(208, 138, 78,.18) !important; color:#8A4A1C !important; border-color:rgba(208, 138, 78,.35) !important}
 .response-badge.badge-homework{background:rgba(199,84,84,.10) !important; color:#9B3B3B !important; border-color:rgba(199,84,84,.22) !important}
 .response-badge.badge-quiz{background:rgba(120,86,180,.10) !important; color:#5B3E96 !important; border-color:rgba(120,86,180,.22) !important}
 .response-actions{display:flex !important; gap:8px; align-items:center}

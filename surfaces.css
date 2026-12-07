@@ -91,9 +91,9 @@
 }
 .card-icon-badge .ico{width:19px !important; height:19px !important; stroke-width:2 !important}
 .card-icon-badge.terra{
-  background:rgba(201,162,39,.2) !important;
-  border-color:rgba(201,162,39,.46) !important;
-  color:#8A6A0A !important;
+  background:rgba(208, 138, 78,.2) !important;
+  border-color:rgba(208, 138, 78,.46) !important;
+  color:#8A4A1C !important;
 }
 .btn-icon-wrap{
   width:42px !important; height:42px !important;
@@ -119,8 +119,8 @@
   font-size:1.3rem !important;
 }
 .badge-card.earned .badge-icon{
-  background:rgba(201,162,39,.26) !important;
-  border-color:rgba(201,162,39,.5) !important;
+  background:rgba(208, 138, 78,.26) !important;
+  border-color:rgba(208, 138, 78,.5) !important;
 }
 
 /* ── 4. الترتيب الطباعي: عنوان، تسمية، نص — كل واحد ليه وزنه ── */
