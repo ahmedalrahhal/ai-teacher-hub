@@ -80,3 +80,64 @@ html.motion-offscreen .fl-in{animation-play-state:paused !important}
 }
 html.a11y-mode .floaters,
 html.a11y-reduce-motion .floaters{display:none !important}
+
+/* ── الموبايل: أجسام جوه كارت الهيرو نفسه، في الأركان الفاضية ── */
+.fl-hero-obj{display:none}
+
+@media (max-width:900px){
+  .fl-hero-obj{display:none !important}
+  .fl-hero-obj svg{display:block; width:100%; height:100%}
+  .hero > *:not(.fl-hero-obj){position:relative; z-index:1}
+
+  .fl-hero-sphere{width:58px; height:58px; top:14px; right:12px; opacity:.62; animation-duration:21s}
+  .fl-hero-torus{width:54px; height:54px; bottom:14px; left:14px; opacity:.55; animation-name:fl-drift-c; animation-duration:27s}
+  .fl-hero-cap{width:52px; height:40px; top:50%; left:10px; opacity:.42; animation-name:fl-drift-b; animation-duration:33s; display:none}
+}
+
+@media (max-width:600px){
+  /* هامش حقيقي على الجانبين، والكارت مابيمتدش عليه */
+  .main{padding-left:26px; padding-right:26px}
+  .hero{padding-left:16px !important; padding-right:16px !important}
+  .hero::before{inset:-6px 0 -4px !important}
+
+  /* جسمين في الهامش: واحد فوق وواحد تحت، بيتلاشوا ناحية حرف الشاشة */
+  .fl-o-sphere{
+    width:74px; height:74px; top:30%; right:-26px; opacity:.72;
+    -webkit-mask-image:linear-gradient(to left, transparent 0%, #000 42%);
+    mask-image:linear-gradient(to left, transparent 0%, #000 42%);
+  }
+  .fl-o-torus{
+    width:76px; height:76px; top:auto; bottom:20%; left:-28px; opacity:.66;
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 42%);
+    mask-image:linear-gradient(to right, transparent 0%, #000 42%);
+  }
+  .fl-o-poly{
+    width:58px; height:58px; top:8%; left:-20px; opacity:.5;
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 45%);
+    mask-image:linear-gradient(to right, transparent 0%, #000 45%);
+  }
+  /* الكروت ضاقت شوية، فنصغّر عناوين كارت الصوت عشان ما تتكسرش */
+  .voice-entry-title{font-size:.94rem !important}
+  .voice-entry-sub{font-size:.78rem !important}
+  .voice-entry-icon{width:42px; height:42px}
+  .voice-entry-arrow{width:28px; height:28px}
+  .fl-p1{transform:translate3d(calc(var(--fx,0) * 3px), calc(var(--fy,0) * 3px + min(26px, var(--fs,0px) * .05)),0)}
+  .fl-p2{transform:translate3d(calc(var(--fx,0) * 6px), calc(var(--fy,0) * 5px + min(34px, var(--fs,0px) * .07)),0)}
+  .fl-p3{transform:translate3d(calc(var(--fx,0) * 9px), calc(var(--fy,0) * 7px + min(42px, var(--fs,0px) * .09)),0)}
+  .fl-p4{transform:translate3d(calc(var(--fx,0) * 12px), calc(var(--fy,0) * 9px + min(50px, var(--fs,0px) * .11)),0)}
+}
+
+html.a11y-mode .fl-hero-obj,
+html.a11y-reduce-motion .fl-hero-obj{display:none !important}
+@media (prefers-reduced-motion: reduce){ .fl-hero-obj{display:none !important} }
+
+/* الهيدر على الموبايل: الشريط يفضل بعرض الشاشة كله، والشعارات الأربعة تدخل بمساحة */
+@media (max-width:600px){
+  .header-inner{padding-left:8px; padding-right:8px}
+  .logos-bar{gap:4px; padding:6px 0 5px}
+  .org-logo-img img{height:28px; padding:3px}
+  .header-brand{gap:6px}
+  .brand-icon{width:28px; height:28px}
+  .brand-main{font-size:.88rem}
+  .brand-sub{font-size:.44rem}
+}
