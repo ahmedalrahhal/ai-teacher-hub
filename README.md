@@ -38,6 +38,7 @@ cp env.example .env
 | المتغير | إجباري؟ | الوصف |
 |---|---|---|
 | `OPENROUTER_API_KEY` | ✅ إجباري | مفتاح API من [openrouter.ai/keys](https://openrouter.ai/keys) |
+| `AI_MODEL` | اختياري | موديل OpenRouter المستخدم. الافتراضي `google/gemma-4-31b-it:free` — موديل مجاني، عشان النسخة التجريبية متصرفش رصيد |
 | `JWT_SECRET` | ✅ إجباري | قيمة عشوائية طويلة وسرية لتشفير جلسات الدخول. ولّدها بالأمر: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `PORT` | اختياري | البورت المحلي (افتراضي 3000) |
 | `NODE_ENV` | اختياري | `development` أو `production` |

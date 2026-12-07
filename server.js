@@ -37,7 +37,9 @@ if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === 'PUT_YOUR_API_KEY_HERE') {
 }
 
 // Model (OpenRouter supports many models)
-const AI_MODEL = 'openai/gpt-4o-mini';
+// الموديل الافتراضي موديل مجاني على OpenRouter (بيدعم الصور كمان)، عشان النسخة التجريبية
+// متصرفش فلوس من رصيد صاحب المفتاح. لو عايز تغيّره، حدّد AI_MODEL في متغيرات البيئة.
+const AI_MODEL = process.env.AI_MODEL || 'google/gemma-4-31b-it:free';
 const AI_MAX_TOKENS = 1500;
 
 // ──────────────────────────────────────────────────────────────
