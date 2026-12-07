@@ -282,9 +282,9 @@ async function isExhausted(provider) {
 const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
 
 // ── كاش الإجابات ──
-function cacheKeyFor(mode, question, lesson) {
+function cacheKeyFor(mode, question, lesson, lang) {
   const lessonKey = lesson ? `${lesson.grade || ''}|${lesson.subject || ''}|${lesson.lesson || ''}|${String(lesson.content || '').slice(0, 120)}` : '';
-  const raw = `${mode}|${question}|${lessonKey}`;
+  const raw = `${mode}|${lang || 'ar'}|${question}|${lessonKey}`;
   let h = 5381;
   for (let i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
   return 'a' + h.toString(36) + raw.length.toString(36);
@@ -1321,7 +1321,7 @@ app.post('/ask-ai', async (req, res) => {
     { role: 'user', content: userContent }
   ];
 
-  const cacheKey = cleanMode === 'quiz' ? null : cacheKeyFor(cleanMode, cleanQuestion, lesson);
+  const cacheKey = (cleanMode === 'quiz' || cleanMode === 'voice' || parsedImage) ? null : cacheKeyFor(cleanMode, cleanQuestion, lesson, cleanLang);
   if (cacheKey) {
     const hit = await readCache(cacheKey);
     if (hit) return res.json({ answer: hit.answer, cached: true, model: hit.model });
@@ -1563,8 +1563,8 @@ app.post('/ask-ai/stream', async (req, res) => {
   res.setHeader('X-Accel-Buffering', 'no');
   if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
-  const cacheKey = cacheKeyFor(cleanMode, cleanQuestion, lesson);
-  const cached = await readCache(cacheKey);
+  const cacheKey = (cleanMode === 'quiz' || cleanMode === 'voice') ? null : cacheKeyFor(cleanMode, cleanQuestion, lesson, 'ar');
+  const cached = cacheKey ? await readCache(cacheKey) : null;
   if (cached) {
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -1597,7 +1597,7 @@ app.post('/ask-ai/stream', async (req, res) => {
       const exhausted = allOut.length && allOut.every(Boolean);
       send({ error: exhausted ? QUOTA_MESSAGE : 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.', quota_exhausted: exhausted });
     } else {
-      if (acc.trim()) writeCache(cacheKey, acc, ai.model);
+      if (cacheKey && acc.trim()) writeCache(cacheKey, acc, ai.model);
       send({ done: true, model: ai.model });
       if (req.user) {
         try {
