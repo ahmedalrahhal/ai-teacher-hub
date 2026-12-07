@@ -1566,9 +1566,6 @@ app.post('/ask-ai/stream', async (req, res) => {
   const cacheKey = (cleanMode === 'quiz' || cleanMode === 'voice') ? null : cacheKeyFor(cleanMode, cleanQuestion, lesson, 'ar');
   const cached = cacheKey ? await readCache(cacheKey) : null;
   if (cached) {
-    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    if (typeof res.flushHeaders === 'function') res.flushHeaders();
     try {
       res.write('data: ' + JSON.stringify({ d: cached.answer }) + '\n\n');
       res.write('data: ' + JSON.stringify({ done: true, cached: true, model: cached.model }) + '\n\n');
