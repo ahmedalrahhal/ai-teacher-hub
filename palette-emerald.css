@@ -244,15 +244,20 @@ html.a11y-contrast .planner-generate-btn{background:#000 !important; color:#fff 
 
 /* ── 12. إكمال: أسطح زمردية لازم ترجع أبيض بنص أسود في الوضعين ──
    كارت الإحصائيات وكارت الترتيب وبطاقة السلسلة بيحملوا خلفية زمردية
-   في الوضع العادي، فكان النص الأبيض بيختفي لما السطح يرجع أبيض. */
+   في الوضع العادي، فكان النص الأبيض بيختفي لما السطح يرجع أبيض.
+   ملاحظة: متغيرات --a11y-* معرّفة جوه html.a11y-mode بس، فبنكتب
+   لون الحد صريح في وضع التباين بدل المتغير. */
 html.a11y-mode .dstat-card,
 html.a11y-mode .my-rank-card,
-html.a11y-mode .streak-widget,
+html.a11y-mode .streak-widget{
+  background:#fff !important; background-image:none !important;
+  border:2px solid #1A2024 !important; box-shadow:none !important;
+}
 html.a11y-contrast .dstat-card,
 html.a11y-contrast .my-rank-card,
 html.a11y-contrast .streak-widget{
   background:#fff !important; background-image:none !important;
-  border:2px solid var(--a11y-rule) !important; box-shadow:none !important;
+  border:2px solid #000 !important; box-shadow:none !important;
 }
 html.a11y-mode .dstat-card *,
 html.a11y-mode .my-rank-card *,
@@ -271,12 +276,14 @@ html.a11y-contrast .tabbar-btn.active{background:#000 !important; color:#fff !im
 
 /* كارت السلسلة الأول في شبكة الإحصائيات عنده قاعدة أخصب في surfaces.css،
    فلازم نفس الأخصوبة هنا عشان يرجع أبيض في الوضعين. */
-html.a11y-mode .dashboard-stats-grid .dstat-card:first-child,
+html.a11y-mode .dashboard-stats-grid .dstat-card:first-child{
+  background:#fff !important; background-image:none !important;
+  border:2px solid #1A2024 !important; box-shadow:none !important;
+}
 html.a11y-contrast .dashboard-stats-grid .dstat-card:first-child{
   background:#fff !important; background-image:none !important;
-  border:2px solid var(--a11y-rule) !important; box-shadow:none !important;
+  border:2px solid #000 !important; box-shadow:none !important;
 }
-html.a11y-contrast .dashboard-stats-grid .dstat-card:first-child{border-color:#000 !important}
 html.a11y-mode .dashboard-stats-grid .dstat-card:first-child *{
   color:var(--a11y-ink) !important; -webkit-text-fill-color:var(--a11y-ink) !important;
 }
@@ -284,8 +291,5 @@ html.a11y-contrast .dashboard-stats-grid .dstat-card:first-child *{
   color:#000 !important; -webkit-text-fill-color:#000 !important;
 }
 /* شريبة "سجّلت النهاردة" كانت سودا والنص جواها بقى أسود كمان */
-html.a11y-mode .streak-today,
-html.a11y-contrast .streak-today{
-  background:#fff !important; border:2px solid var(--a11y-rule) !important;
-}
-html.a11y-contrast .streak-today{border-color:#000 !important}
+html.a11y-mode .streak-today{background:#fff !important; border:2px solid #1A2024 !important}
+html.a11y-contrast .streak-today{background:#fff !important; border:2px solid #000 !important}
