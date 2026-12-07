@@ -358,7 +358,7 @@ loginForm.addEventListener('submit', async (e) => {
     if (!res.ok) throw new Error(data.error || 'حصل خطأ، حاول تاني');
     showLoggedInHeader(data.user);
     closeAuthModal();
-    showToast(`أهلاً بيك يا ${data.user.full_name} 👋`, 'success');
+    showToast(`أهلاً بيك يا ${data.user.full_name} `, 'success');
     loginForm.reset();
   } catch (err) {
     loginError.textContent = err.message;
@@ -386,7 +386,7 @@ registerForm.addEventListener('submit', async (e) => {
     if (!res.ok) throw new Error(data.error || 'حصل خطأ، حاول تاني');
     showLoggedInHeader(data.user);
     closeAuthModal();
-    showToast(`تم إنشاء الحساب بنجاح، أهلاً بيك يا ${data.user.full_name} 🎉`, 'success');
+    showToast(`تم إنشاء الحساب بنجاح، أهلاً بيك يا ${data.user.full_name} `, 'success');
     registerForm.reset();
     updateRegFieldsVisibility();
   } catch (err) {
@@ -421,7 +421,7 @@ subjectSelect.addEventListener('change', populateLessons);
 lessonSelect.addEventListener('change', () => {
   const id=parseInt(lessonSelect.value); if(!id){lessonPreview.classList.add('hidden');return;}
   const lesson=LESSONS_DB.find(l=>l.id===id);
-  if(lesson){lessonPreview.innerHTML=`<strong>📖 ${lesson.lesson}</strong>${lesson.content}`;lessonPreview.classList.remove('hidden');}
+  if(lesson){lessonPreview.innerHTML=`<strong> ${lesson.lesson}</strong>${lesson.content}`;lessonPreview.classList.remove('hidden');}
 });
 
 // ── 5. CHAR COUNT ──────────────────────────────────────────────
@@ -436,12 +436,12 @@ function initVoice() {
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){voiceBtn.style.opacity='0.4';voiceBtn.style.cursor='not-allowed';return;}
   recognition=new SR(); recognition.lang='ar-EG'; recognition.continuous=false; recognition.interimResults=false;
-  recognition.onresult=e=>{questionInput.value=e.results[0][0].transcript;questionInput.dispatchEvent(new Event('input'));showToast('✅ تم التعرف على صوتك','success');};
-  recognition.onerror=()=>{voiceBtn.classList.remove('recording');showToast('❌ لم يتم التعرف على الصوت','error');};
+  recognition.onresult=e=>{questionInput.value=e.results[0][0].transcript;questionInput.dispatchEvent(new Event('input'));showToast(' تم التعرف على صوتك','success');};
+  recognition.onerror=()=>{voiceBtn.classList.remove('recording');showToast(' لم يتم التعرف على الصوت','error');};
   recognition.onend=()=>voiceBtn.classList.remove('recording');
   voiceBtn.addEventListener('click',()=>{
     if(voiceBtn.classList.contains('recording')){recognition.stop();voiceBtn.classList.remove('recording');}
-    else{recognition.start();voiceBtn.classList.add('recording');showToast('🎤 استمر في الكلام…','');}
+    else{recognition.start();voiceBtn.classList.add('recording');showToast(' استمر في الكلام…','');}
   });
 }
 initVoice();
@@ -460,12 +460,12 @@ imageInput.addEventListener('change', async () => {
   if (!file) { pendingAutoSubmitMode = null; return; }
 
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) {
-    showToast('❌ الصورة لازم تكون PNG أو JPG أو WEBP', 'error');
+    showToast(' الصورة لازم تكون PNG أو JPG أو WEBP', 'error');
     pendingAutoSubmitMode = null;
     return;
   }
   if (file.size > MAX_RAW_IMAGE_MB * 1024 * 1024) {
-    showToast(`❌ حجم الصورة كبير جداً (الحد الأقصى ${MAX_RAW_IMAGE_MB}MB)`, 'error');
+    showToast(` حجم الصورة كبير جداً (الحد الأقصى ${MAX_RAW_IMAGE_MB}MB)`, 'error');
     pendingAutoSubmitMode = null;
     return;
   }
@@ -476,7 +476,7 @@ imageInput.addEventListener('change', async () => {
     imagePreviewThumb.src = resizedDataUrl;
     imageAttachPrompt.classList.add('hidden');
     imagePreview.classList.remove('hidden');
-    showToast('🖼️ تم إرفاق الصورة', 'success');
+    showToast(' تم إرفاق الصورة', 'success');
 
     if (pendingAutoSubmitMode) {
       const modeToRun = pendingAutoSubmitMode;
@@ -564,7 +564,7 @@ function renderStreak(data, didToday) {
   streakPointsEl.textContent = data.points;
   streakWidget.classList.toggle('active', data.currentStreak > 0);
   streakTodayEl.textContent = didToday
-    ? '✅ سجّلت النهاردة'
+    ? ' سجّلت النهاردة'
     : (data.currentStreak > 0 ? 'اسأل سؤال النهاردة عشان متكسرش السلسلة' : 'اسأل سؤال النهاردة وابدأ سلسلتك');
 }
 
@@ -604,7 +604,7 @@ async function recordStreakActivity() {
       const data = await res.json();
       renderStreak({ currentStreak: data.currentStreak, longestStreak: data.longestStreak, points: data.points }, true);
       if (data.milestone) showStreakCelebration(data.milestone);
-      else if (!data.alreadyToday) showToast(`🔥 يوم ${data.currentStreak} متتالي! استمر`, 'success');
+      else if (!data.alreadyToday) showToast(` يوم ${data.currentStreak} متتالي! استمر`, 'success');
     } catch {}
     return;
   }
@@ -637,20 +637,20 @@ async function recordStreakActivity() {
   if (STREAK_MILESTONES.includes(data.currentStreak)) {
     showStreakCelebration(data.currentStreak);
   } else if (data.currentStreak > wasStreakBefore) {
-    showToast(`🔥 يوم ${data.currentStreak} متتالي! استمر`, 'success');
+    showToast(` يوم ${data.currentStreak} متتالي! استمر`, 'success');
   }
 }
 
 function showStreakCelebration(streakDays) {
   const messages = {
-    3:  { emoji:'🔥', title:'سلسلة 3 أيام!', desc:'بداية قوية! الاستمرارية هي سر التفوق، كمّل كده' },
-    7:  { emoji:'🌟', title:'أسبوع كامل!', desc:'أسبوع متواصل من المذاكرة، أنت فعلاً مجتهد' },
-    14: { emoji:'💎', title:'أسبوعين متتاليين!', desc:'الانضباط ده هيوصلك بعيد، افتخر بنفسك' },
-    30: { emoji:'👑', title:'شهر كامل بدون انقطاع!', desc:'ده إنجاز حقيقي — أنت بقيت من نجوم المذاكرة' },
-    60: { emoji:'🏆', title:'شهرين متتاليين!', desc:'استمراريتك أصبحت عادة، استمر في التميّز' },
-    100:{ emoji:'🎖️', title:'100 يوم متتالي!!', desc:'إنجاز أسطوري — إنت قدوة لأي طالب تاني' }
+    3:  { emoji:'', title:'سلسلة 3 أيام!', desc:'بداية قوية! الاستمرارية هي سر التفوق، كمّل كده' },
+    7:  { emoji:'', title:'أسبوع كامل!', desc:'أسبوع متواصل من المذاكرة، أنت فعلاً مجتهد' },
+    14: { emoji:'', title:'أسبوعين متتاليين!', desc:'الانضباط ده هيوصلك بعيد، افتخر بنفسك' },
+    30: { emoji:'', title:'شهر كامل بدون انقطاع!', desc:'ده إنجاز حقيقي — أنت بقيت من نجوم المذاكرة' },
+    60: { emoji:'', title:'شهرين متتاليين!', desc:'استمراريتك أصبحت عادة، استمر في التميّز' },
+    100:{ emoji:'', title:'100 يوم متتالي!!', desc:'إنجاز أسطوري — إنت قدوة لأي طالب تاني' }
   };
-  const m = messages[streakDays] || { emoji:'🔥', title:`سلسلة ${streakDays} يوم!`, desc:'استمر كده' };
+  const m = messages[streakDays] || { emoji:'', title:`سلسلة ${streakDays} يوم!`, desc:'استمر كده' };
   streakCelebrateEmoji.textContent = m.emoji;
   streakCelebrateTitle.textContent = m.title;
   streakCelebrateDesc.textContent  = m.desc;
@@ -700,8 +700,8 @@ async function generateStudyPlan() {
   const hoursPerDay = hoursPerDaySelect.value;
   const examDate = (selectedGoal === 'exam' && examDateInput.value) ? examDateInput.value : null;
 
-  if (availableDays.length === 0) { showToast('⚠️ اختار يوم واحد على الأقل', 'error'); return; }
-  if (subjects.length === 0) { showToast('⚠️ اختار مادة واحدة على الأقل', 'error'); return; }
+  if (availableDays.length === 0) { showToast(' اختار يوم واحد على الأقل', 'error'); return; }
+  if (subjects.length === 0) { showToast(' اختار مادة واحدة على الأقل', 'error'); return; }
 
   generatePlanBtn.disabled = true;
   plannerResultCard.classList.remove('hidden');
@@ -721,9 +721,9 @@ async function generateStudyPlan() {
     await saveStudyPlan(data.plan);
     renderStudyPlan(data.plan);
     recordStreakActivity();
-    showToast('📅 جدولك جاهز!', 'success');
+    showToast(' جدولك جاهز!', 'success');
   } catch (err) {
-    plannerSummary.innerHTML = `<p style="color:var(--terra-l)">❌ ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
+    plannerSummary.innerHTML = `<p style="color:var(--terra-l)"> ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
   } finally {
     plannerLoadingState.classList.add('hidden');
     generatePlanBtn.disabled = false;
@@ -782,19 +782,79 @@ async function syncStudyPlanForLoggedInUser() {
 function renderStudyPlan(plan) {
   plannerSummary.textContent = plan.summary || '';
 
-  plannerWeekGrid.innerHTML = (plan.days || []).map(day => {
-    const blocksHtml = (day.blocks && day.blocks.length)
-      ? day.blocks.map(b => `
-          <div class="day-plan-block">
-            <span class="block-time">${escapeHtml(b.time||'')}</span>
-            <div class="block-body">
-              <div class="block-subject">${escapeHtml(b.subject||'')}</div>
-              <div class="block-task">${escapeHtml(b.task||'')}</div>
-            </div>
-          </div>`).join('')
-      : `<p class="day-plan-empty">يوم راحة 🌿</p>`;
-    return `<div class="day-plan-card"><div class="day-plan-title">📆 ${escapeHtml(day.day||'')}</div>${blocksHtml}</div>`;
+  // الجدول بيترسم كجدول HTML حقيقي: أعمدة اليوم والوقت والمادة والمهمة
+  const planRows = (plan.days || []).map(day => {
+    const dayName = escapeHtml(day.day || '');
+    const blocks = (day.blocks || []).filter(b => b && (b.time || b.subject || b.task));
+    if (!blocks.length) {
+      return `<tr class="plan-rest">
+        <td class="plan-day" data-label="اليوم">${dayName}</td>
+        <td class="plan-time" data-label="الوقت">—</td>
+        <td class="plan-subject" data-label="المادة">راحة</td>
+        <td class="plan-task" data-label="المهمة">يوم راحة، مفيش مهام</td>
+      </tr>`;
+    }
+    return blocks.map(b => `<tr>
+        <td class="plan-day" data-label="اليوم">${dayName}</td>
+        <td class="plan-time" data-label="الوقت">${escapeHtml(b.time||'—')}</td>
+        <td class="plan-subject" data-label="المادة">${escapeHtml(b.subject||'—')}</td>
+        <td class="plan-task" data-label="المهمة">${escapeHtml(b.task||'—')}</td>
+      </tr>`).join('');
   }).join('');
+
+  const printDate = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+  plannerWeekGrid.innerHTML = `
+    <div class="plan-table-wrap">
+      <div class="plan-print-head">
+        <h1>الجدول الدراسي الأسبوعي</h1>
+        <p>AI Teacher Hub — اتحاد طلاب مدارس محافظة القاهرة · ${escapeHtml(printDate)}</p>
+      </div>
+      <table class="plan-table">
+        <caption>الجدول الدراسي الأسبوعي: اليوم والوقت والمادة والمهمة</caption>
+        <thead>
+          <tr>
+            <th scope="col">اليوم</th>
+            <th scope="col">الوقت</th>
+            <th scope="col">المادة</th>
+            <th scope="col">المهمة</th>
+          </tr>
+        </thead>
+        <tbody>${planRows || '<tr><td class="plan-task" colspan="4">مفيش مهام في الجدول ده.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+
+  const pdfBtn = document.getElementById('planPdfBtn');
+  if (pdfBtn && !pdfBtn.dataset.bound) {
+    pdfBtn.dataset.bound = '1';
+    pdfBtn.addEventListener('click', () => {
+      // بنبني نسخة طباعة نضيفة فيها الجدول بس، وبعدين نفتح نافذة الطباعة
+      const wrap = plannerWeekGrid.querySelector('.plan-table-wrap');
+      if (!wrap) { showToast('مفيش جدول للطباعة', 'error'); return; }
+      const prevTitle = document.title;
+      const root = document.createElement('div');
+      root.id = 'printRoot';
+      root.setAttribute('dir', 'rtl');
+      root.appendChild(wrap.cloneNode(true));
+      document.body.appendChild(root);
+      document.title = 'الجدول الدراسي';
+      document.body.classList.add('printing-plan');
+
+      let restored = false;
+      const restore = () => {
+        if (restored) return;
+        restored = true;
+        document.body.classList.remove('printing-plan');
+        document.title = prevTitle;
+        if (root.parentNode) root.parentNode.removeChild(root);
+        window.removeEventListener('afterprint', restore);
+      };
+      window.addEventListener('afterprint', restore);
+      setTimeout(() => {
+        try { window.print(); } catch (e) { restore(); }
+        setTimeout(restore, 1500);
+      }, 60);
+    });
+  }
 
   plannerTips.innerHTML = (plan.tips && plan.tips.length)
     ? `<div class="planner-tips-title">نصايح سريعة</div>` + plan.tips.map(t => `<div class="planner-tip">${escapeHtml(t)}</div>`).join('')
@@ -831,7 +891,7 @@ function formatRelativeArabic(sqliteUtcStr) {
   return d.toLocaleDateString('ar-EG');
 }
 
-const ACTIVITY_ICONS = { explain:'🎓', summarize:'📝', questions:'❓', homework:'📸', study_plan:'📅', voice:'🎙️', quiz:'📝' };
+const ACTIVITY_ICONS = { explain:'', summarize:'', questions:'', homework:'', study_plan:'', voice:'', quiz:'' };
 const ACTIVITY_LABELS = { explain:'شرح', summarize:'تلخيص', questions:'أسئلة اختبار', homework:'حلّ واجب', study_plan:'توليد جدول', voice:'محادثة صوتية', quiz:'اختبار تفاعلي' };
 
 async function renderDashboard() {
@@ -842,7 +902,7 @@ async function renderDashboard() {
   }
   dashboardLoginCta.classList.add('hidden');
   dashboardContent.classList.remove('hidden');
-  dashboardWelcome.textContent = `أهلاً بيك يا ${currentUser.full_name} 👋`;
+  dashboardWelcome.textContent = `أهلاً بيك يا ${currentUser.full_name} `;
 
   // طلبات ربط من أولياء الأمور (بس لو الحساب طالب)
   if (currentUser.role === 'student') {
@@ -859,8 +919,8 @@ async function renderDashboard() {
             <div class="school-person-sub">${escapeHtml(r.parent_email)}</div>
           </div>
           <div class="request-actions">
-            <button class="request-approve-btn" data-link-id="${r.link_id}" data-approve="1" title="موافقة">✓</button>
-            <button class="request-reject-btn" data-link-id="${r.link_id}" data-approve="0" title="رفض">✕</button>
+            <button class="request-approve-btn" data-link-id="${r.link_id}" data-approve="1" title="موافقة"></button>
+            <button class="request-reject-btn" data-link-id="${r.link_id}" data-approve="0" title="رفض"></button>
           </div>
         </div>`).join('');
     } catch {}
@@ -885,9 +945,9 @@ async function renderDashboard() {
       const daysWithWork = (data.plan.days || []).filter(d => d.blocks && d.blocks.length).length;
       dashPlanPreview.innerHTML = `
         <p style="margin-bottom:8px">${escapeHtml(data.plan.summary || '')}</p>
-        <p style="color:var(--txt-3);font-size:.76rem">📆 ${daysWithWork} يوم مذاكرة في جدولك الحالي</p>`;
+        <p style="color:var(--txt-3);font-size:.76rem"> ${daysWithWork} يوم مذاكرة في جدولك الحالي</p>`;
     } else {
-      dashPlanPreview.innerHTML = `<p class="dash-plan-empty">لسه معملتش جدول دراسي — روح تبويب "📅 جدولي" وولّد واحد</p>`;
+      dashPlanPreview.innerHTML = `<p class="dash-plan-empty">لسه معملتش جدول دراسي — روح تبويب " جدولي" وولّد واحد</p>`;
     }
   } catch {}
 
@@ -900,7 +960,7 @@ async function renderDashboard() {
     dashActivityList.innerHTML = activity.length
       ? activity.map(a => `
           <div class="dash-activity-item">
-            <div class="dash-activity-icon">${ACTIVITY_ICONS[a.mode] || '💬'}</div>
+            <div class="dash-activity-icon">${ACTIVITY_ICONS[a.mode] || ''}</div>
             <div class="dash-activity-body">
               <div class="dash-activity-snippet">${ACTIVITY_LABELS[a.mode] || a.mode}${a.snippet ? ' · ' + escapeHtml(a.snippet) : ''}</div>
               <div class="dash-activity-time">${formatRelativeArabic(a.created_at)}</div>
@@ -927,7 +987,7 @@ async function renderDashboard() {
       const newOnes = newlyEarnedKeys.filter(k => !previouslyEarnedBadgeKeys.includes(k));
       if (newOnes.length) {
         const badge = data.badges.find(b => b.key === newOnes[0]);
-        showToast(`🏅 وسام جديد: ${badge.icon} ${badge.title}!`, 'success');
+        showToast(` وسام جديد: ${badge.icon} ${badge.title}!`, 'success');
       }
     }
     previouslyEarnedBadgeKeys = newlyEarnedKeys;
@@ -946,7 +1006,7 @@ dashParentRequestsList.addEventListener('click', async (e) => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ link_id: linkId, approve })
     });
-    showToast(approve ? '✅ تم قبول طلب المتابعة' : '❌ تم رفض الطلب', approve ? 'success' : '');
+    showToast(approve ? ' تم قبول طلب المتابعة' : ' تم رفض الطلب', approve ? 'success' : '');
     renderDashboard();
   } catch {
     showToast('حصل خطأ، حاول تاني', 'error');
@@ -963,7 +1023,7 @@ function initialsOf(name) {
 function renderSchoolPersonRow(person, isStudent) {
   const streakBadge = isStudent
     ? (person.current_streak > 0
-        ? `<span class="school-person-streak">🔥 ${person.current_streak} يوم</span>`
+        ? `<span class="school-person-streak"> ${person.current_streak} يوم</span>`
         : `<span class="school-person-streak inactive">لسه مفيش نشاط</span>`)
     : '';
   const sub = isStudent
@@ -994,7 +1054,7 @@ async function renderSchoolDashboard() {
     if (!res.ok) throw new Error(data.error || 'حصل خطأ');
 
     schoolContent.classList.remove('hidden');
-    schoolWelcome.textContent = `🏫 ${data.school.name}`;
+    schoolWelcome.textContent = ` ${data.school.name}`;
     schoolTeachersNum.textContent = data.stats.totalTeachers;
     schoolStudentsNum.textContent = data.stats.totalStudents;
     schoolActiveNum.textContent = data.stats.activeToday;
@@ -1009,7 +1069,7 @@ async function renderSchoolDashboard() {
       : `<p class="school-list-empty">لسه مفيش طلاب مسجّلين بالمدرسة دي</p>`;
   } catch (err) {
     schoolContent.classList.remove('hidden');
-    schoolWelcome.textContent = `❌ ${err.message || 'حصل خطأ، حاول تاني'}`;
+    schoolWelcome.textContent = ` ${err.message || 'حصل خطأ، حاول تاني'}`;
   }
 }
 
@@ -1030,7 +1090,7 @@ function renderTeacherStudentsList() {
   const attention = filtered.filter(s => s.needsAttention);
   teacherAttentionList.innerHTML = attention.length
     ? attention.map(s => renderTeacherStudentRow(s)).join('')
-    : `<p class="school-list-empty">كل الطلاب نشيطين، مفيش حد محتاج متابعة دلوقتي 🎉</p>`;
+    : `<p class="school-list-empty">كل الطلاب نشيطين، مفيش حد محتاج متابعة دلوقتي </p>`;
 
   teacherStudentsList.innerHTML = filtered.length
     ? filtered.map(s => renderTeacherStudentRow(s)).join('')
@@ -1041,7 +1101,7 @@ function renderTeacherStudentRow(s) {
   const lastActive = s.last_activity_at ? formatRelativeArabic(s.last_activity_at) : 'لسه مفيش نشاط';
   const badge = s.needsAttention
     ? `<span class="school-person-streak inactive">⏸ ${lastActive}</span>`
-    : `<span class="school-person-streak">🔥 ${s.current_streak} يوم</span>`;
+    : `<span class="school-person-streak"> ${s.current_streak} يوم</span>`;
   return `
     <div class="school-person-row">
       <div class="school-person-avatar">${initialsOf(s.full_name)}</div>
@@ -1070,7 +1130,7 @@ async function renderTeacherDashboard() {
     if (!data.school) { teacherNoSchoolCta.classList.remove('hidden'); return; }
 
     teacherContent.classList.remove('hidden');
-    teacherWelcome.textContent = `🧑‍🏫 ${data.school.name}`;
+    teacherWelcome.textContent = ` ${data.school.name}`;
     teacherStudentsNum.textContent = data.stats.totalStudents;
     teacherActiveWeekNum.textContent = data.stats.activeThisWeek;
     teacherAvgPointsNum.textContent = data.stats.avgPoints;
@@ -1086,7 +1146,7 @@ async function renderTeacherDashboard() {
     renderTeacherStudentsList();
   } catch (err) {
     teacherContent.classList.remove('hidden');
-    teacherWelcome.textContent = `❌ ${err.message || 'حصل خطأ، حاول تاني'}`;
+    teacherWelcome.textContent = ` ${err.message || 'حصل خطأ، حاول تاني'}`;
   }
 }
 
@@ -1107,8 +1167,8 @@ parentAddChildBtn.addEventListener('click', async () => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'حصل خطأ');
 
-    if (data.status === 'approved') showToast(`إنت متابع لـ ${data.studentName} بالفعل ✅`, 'success');
-    else showToast(`📨 اتبعت طلب لـ ${data.studentName}، مستني موافقته`, 'success');
+    if (data.status === 'approved') showToast(`إنت متابع لـ ${data.studentName} بالفعل `, 'success');
+    else showToast(` اتبعت طلب لـ ${data.studentName}، مستني موافقته`, 'success');
     parentChildEmail.value = '';
     renderParentDashboard();
   } catch (err) {
@@ -1119,12 +1179,12 @@ parentAddChildBtn.addEventListener('click', async () => {
 
 function renderParentChildCard(child) {
   const planHtml = child.planSummary
-    ? `<div class="parent-child-plan">📅 ${escapeHtml(child.planSummary)}</div>`
+    ? `<div class="parent-child-plan"> ${escapeHtml(child.planSummary)}</div>`
     : `<div class="parent-child-plan">لسه معملش جدول دراسي</div>`;
 
   const activityHtml = child.recentActivity.length
     ? child.recentActivity.map(a => `
-        <div class="parent-child-activity-item">${ACTIVITY_ICONS[a.mode] || '💬'} ${ACTIVITY_LABELS[a.mode] || a.mode}${a.snippet ? ' · ' + escapeHtml(a.snippet) : ''} · ${formatRelativeArabic(a.created_at)}</div>`).join('')
+        <div class="parent-child-activity-item">${ACTIVITY_ICONS[a.mode] || ''} ${ACTIVITY_LABELS[a.mode] || a.mode}${a.snippet ? ' · ' + escapeHtml(a.snippet) : ''} · ${formatRelativeArabic(a.created_at)}</div>`).join('')
     : `<p class="dash-activity-empty">لسه مفيش نشاط مسجّل</p>`;
 
   return `
@@ -1137,9 +1197,9 @@ function renderParentChildCard(child) {
         </div>
       </div>
       <div class="parent-child-stats">
-        <span class="parent-child-stat-chip">🔥 ${child.currentStreak} يوم متتالي</span>
-        <span class="parent-child-stat-chip">🏆 أفضل ${child.longestStreak} يوم</span>
-        <span class="parent-child-stat-chip">⭐ ${child.points} نقطة</span>
+        <span class="parent-child-stat-chip"> ${child.currentStreak} يوم متتالي</span>
+        <span class="parent-child-stat-chip"> أفضل ${child.longestStreak} يوم</span>
+        <span class="parent-child-stat-chip"> ${child.points} نقطة</span>
       </div>
       ${planHtml}
       <div class="parent-child-activity-title">آخر الأنشطة</div>
@@ -1216,18 +1276,18 @@ async function renderMinistryDashboard() {
     ministrySchoolsTable.innerHTML = data.schools.length
       ? data.schools.map(s => `
           <div class="ministry-school-row">
-            <span class="ministry-school-name">🏫 ${escapeHtml(s.name)}</span>
+            <span class="ministry-school-name"> ${escapeHtml(s.name)}</span>
             <div class="ministry-school-stats">
-              <span class="ministry-school-chip">🎓 ${s.student_count}</span>
-              <span class="ministry-school-chip">🧑‍🏫 ${s.teacher_count}</span>
-              <span class="ministry-school-chip">✅ ${s.active_today} النهاردة</span>
-              <span class="ministry-school-chip">🔥 ${s.avg_streak} متوسط</span>
+              <span class="ministry-school-chip"> ${s.student_count}</span>
+              <span class="ministry-school-chip"> ${s.teacher_count}</span>
+              <span class="ministry-school-chip"> ${s.active_today} النهاردة</span>
+              <span class="ministry-school-chip"> ${s.avg_streak} متوسط</span>
             </div>
           </div>`).join('')
       : `<p class="school-list-empty">لسه مفيش مدارس مسجّلة على المنصة</p>`;
   } catch (err) {
     ministryContent.classList.remove('hidden');
-    ministrySchoolsTable.innerHTML = `<p class="school-list-empty">❌ ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
+    ministrySchoolsTable.innerHTML = `<p class="school-list-empty"> ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
   }
 }
 
@@ -1257,7 +1317,7 @@ async function renderLeaderboard() {
 
     if (data.noSchool) {
       myRankCard.classList.add('hidden');
-      leaderboardList.innerHTML = `<p class="school-list-empty">حسابك مش مرتبط بمدرسة، فمينفعش نعرض ترتيب مدرستك. جرّب "🌍 عام" بدل كده</p>`;
+      leaderboardList.innerHTML = `<p class="school-list-empty">حسابك مش مرتبط بمدرسة، فمينفعش نعرض ترتيب مدرستك. جرّب " عام" بدل كده</p>`;
       return;
     }
 
@@ -1274,14 +1334,14 @@ async function renderLeaderboard() {
           const rank = i + 1;
           const topClass = rank <= 3 ? `top${rank}` : '';
           const isMe = currentUser.role === 'student' && s.id === currentUser.id;
-          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const medal = rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : `#${rank}`;
           return `
             <div class="leaderboard-row ${topClass} ${isMe ? 'is-me' : ''}">
               <span class="leaderboard-rank">${medal}</span>
               <div class="school-person-avatar">${initialsOf(s.full_name)}</div>
               <div class="leaderboard-body">
                 <div class="leaderboard-name">${escapeHtml(s.full_name)}${isMe ? ' (إنت)' : ''}</div>
-                <div class="leaderboard-sub">${gradeLabel(s.grade)} · 🔥 ${s.current_streak} يوم</div>
+                <div class="leaderboard-sub">${gradeLabel(s.grade)} ·  ${s.current_streak} يوم</div>
               </div>
               <div class="leaderboard-points">${s.points} نقطة</div>
             </div>`;
@@ -1320,9 +1380,20 @@ function initVoiceChat() {
     voiceHistory.push({ role: 'user', content: transcript });
     sendVoiceMessage(transcript);
   };
-  voiceRecognition.onerror = () => {
+  voiceRecognition.onerror = (e) => {
+    const code = (e && e.error) || '';
     setVoiceState('idle');
-    showToast('❌ لم يتم التعرف على الصوت، حاول تاني', 'error');
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      showToast(' لازم تسمح للموقع باستخدام المايكروفون من إعدادات المتصفح', 'error');
+    } else if (code === 'no-speech') {
+      showToast('مسمعتش حاجة — اضغط المايك وجرب تاني', '');
+    } else if (code === 'network') {
+      showToast(' مشكلة في الشبكة أثناء التعرف على الصوت', 'error');
+    } else if (code === 'audio-capture') {
+      showToast(' مفيش مايكروفون متاح على الجهاز', 'error');
+    } else {
+      showToast(' لم يتم التعرف على الصوت، حاول تاني', 'error');
+    }
   };
   voiceRecognition.onend = () => {
     if (voiceState === 'listening') setVoiceState('idle');
@@ -1334,9 +1405,9 @@ function setVoiceState(state) {
   voiceState = state;
   voiceMicBtn.classList.remove('listening', 'thinking', 'speaking');
   voiceMicBtn.disabled = false;
-  if (state === 'listening') { voiceMicBtn.classList.add('listening'); voiceStatus.textContent = '🎤 بسمعك… اتكلم دلوقتي'; voiceMicBtn.setAttribute('aria-label','جاري الاستماع، اضغط للإيقاف'); }
-  else if (state === 'thinking') { voiceMicBtn.classList.add('thinking'); voiceMicBtn.disabled = true; voiceStatus.textContent = '🤔 بيفكر…'; voiceMicBtn.setAttribute('aria-label','المعلم الذكي بيفكر في الرد'); }
-  else if (state === 'speaking') { voiceMicBtn.classList.add('speaking'); voiceStatus.textContent = '🔊 بيتكلم… اضغط للمقاطعة'; voiceMicBtn.setAttribute('aria-label','جاري الرد صوتيًا، اضغط للمقاطعة'); }
+  if (state === 'listening') { voiceMicBtn.classList.add('listening'); voiceStatus.textContent = ' بسمعك… اتكلم دلوقتي'; voiceMicBtn.setAttribute('aria-label','جاري الاستماع، اضغط للإيقاف'); }
+  else if (state === 'thinking') { voiceMicBtn.classList.add('thinking'); voiceMicBtn.disabled = true; voiceStatus.textContent = ' بيفكر…'; voiceMicBtn.setAttribute('aria-label','المعلم الذكي بيفكر في الرد'); }
+  else if (state === 'speaking') { voiceMicBtn.classList.add('speaking'); voiceStatus.textContent = ' بيتكلم… اضغط للمقاطعة'; voiceMicBtn.setAttribute('aria-label','جاري الرد صوتيًا، اضغط للمقاطعة'); }
   else { voiceStatus.textContent = 'اضغط للتكلم'; voiceMicBtn.setAttribute('aria-label','اضغط للتحدث'); }
 }
 
@@ -1373,9 +1444,20 @@ async function sendVoiceMessage(transcript) {
     speakVoiceAnswer(data.answer);
   } catch (err) {
     thinkingBubble.remove();
-    addVoiceBubble('assistant', `❌ ${err.message || 'حصل خطأ، حاول تاني'}`);
+    addVoiceBubble('assistant', ` ${err.message || 'حصل خطأ، حاول تاني'}`);
     setVoiceState('idle');
   }
+}
+
+function primeSpeech() {
+  // iOS Safari بيمنع أي كلام من غير لمسة مباشرة، فبنفتح المحرك بجملة فاضية
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+    window.speechSynthesis.cancel();
+  } catch (e) {}
 }
 
 async function speakVoiceAnswer(text) {
@@ -1391,10 +1473,34 @@ async function speakVoiceAnswer(text) {
   utter.onend = () => setVoiceState('idle');
   utter.onerror = () => setVoiceState('idle');
   window.speechSynthesis.speak(utter);
+
+  // شبكة أمان: لو المتصفح رفض يبدأ الكلام لوحده، بنعرض زرار تشغيل
+  setTimeout(() => {
+    if (voiceState !== 'speaking' && window.speechSynthesis && !window.speechSynthesis.speaking) {
+      const bubble = voiceMessages.lastElementChild;
+      if (bubble && !bubble.querySelector('.voice-play-fallback')) {
+        const b = document.createElement('button');
+        b.className = 'voice-play-fallback';
+        b.type = 'button';
+        b.textContent = 'شغّل الرد صوتيًا';
+        b.addEventListener('click', () => {
+          primeSpeech();
+          const again = new SpeechSynthesisUtterance(text);
+          if (voice) again.voice = voice;
+          again.lang = utter.lang;
+          again.rate = ttsRate;
+          again.onstart = () => setVoiceState('speaking');
+          again.onend = () => setVoiceState('idle');
+          window.speechSynthesis.speak(again);
+        });
+        bubble.appendChild(b);
+      }
+    }
+  }, 900);
 }
 
 voiceEntryBtn.addEventListener('click', () => {
-  if (!voiceSupported()) { showToast('❌ المتصفح ده مش بيدعم المحادثة الصوتية', 'error'); return; }
+  if (!voiceSupported()) { showToast(' المتصفح ده مش بيدعم المحادثة الصوتية', 'error'); return; }
   voiceOverlay.classList.remove('hidden');
 });
 voiceClose.addEventListener('click', () => {
@@ -1410,7 +1516,7 @@ voiceResetBtn.addEventListener('click', () => {
   voiceEmptyHint.style.display = 'block';
   window.speechSynthesis && window.speechSynthesis.cancel();
   setVoiceState('idle');
-  showToast('🔄 بدأنا محادثة جديدة', '');
+  showToast(' بدأنا محادثة جديدة', '');
 });
 voiceLangToggle.addEventListener('click', (e) => {
   const btn = e.target.closest('.voice-lang-btn');
@@ -1424,8 +1530,9 @@ voiceMicBtn.addEventListener('click', () => {
   if (voiceState === 'thinking') return;
   if (voiceState === 'listening') { voiceRecognition.stop(); setVoiceState('idle'); return; }
   voiceRecognition.lang = voiceLang === 'en' ? 'en-US' : 'ar-EG';
+  primeSpeech();            // على iOS لازم أول نداء للصوت يحصل من لمسة المستخدم
   try { voiceRecognition.start(); setVoiceState('listening'); }
-  catch { showToast('❌ مايكروفون الجهاز مش متاح', 'error'); }
+  catch (e) { showToast(' مايكروفون الجهاز مش متاح', 'error'); setVoiceState('idle'); }
 });
 
 // ── 6g. COMING SOON — PDF + ASSISTANT MEETING ────────────────────
@@ -1437,10 +1544,10 @@ async function renderSoonPage() {
     const data = await res.json();
     soonInterestCount.textContent = data.count;
     if (data.registered) {
-      soonNotifyBtn.textContent = '✅ هتوصلك رسالة لما الميزة تتاح';
+      soonNotifyBtn.textContent = ' هتوصلك رسالة لما الميزة تتاح';
       soonNotifyBtn.disabled = true;
     } else {
-      soonNotifyBtn.textContent = '🔔 أعلمني لما تتاح';
+      soonNotifyBtn.textContent = ' أعلمني لما تتاح';
       soonNotifyBtn.disabled = false;
     }
   } catch {}
@@ -1448,7 +1555,7 @@ async function renderSoonPage() {
 
 soonNotifyBtn.addEventListener('click', async () => {
   if (!currentUser) {
-    showToast('📝 سجّل دخول الأول عشان تتسجّل في قائمة الاهتمام', '');
+    showToast(' سجّل دخول الأول عشان تتسجّل في قائمة الاهتمام', '');
     openAuthModal('login');
     return;
   }
@@ -1459,8 +1566,8 @@ soonNotifyBtn.addEventListener('click', async () => {
       body: JSON.stringify({ feature: SOON_FEATURE_KEY })
     });
     const data = await res.json();
-    soonNotifyBtn.textContent = '✅ هتوصلك رسالة لما الميزة تتاح';
-    showToast(data.alreadyRegistered ? 'إنت مسجّل بالفعل 👍' : '🎉 تم تسجيل اهتمامك بنجاح', 'success');
+    soonNotifyBtn.textContent = ' هتوصلك رسالة لما الميزة تتاح';
+    showToast(data.alreadyRegistered ? 'إنت مسجّل بالفعل ' : ' تم تسجيل اهتمامك بنجاح', 'success');
     renderSoonPage();
   } catch {
     soonNotifyBtn.disabled = false;
@@ -1532,7 +1639,7 @@ async function speak(text, btn) {
 // فبنوريه بالظبط إزاي يظبطها بدل ما نسيبه يسمع صوت إنجليزي بيقرا عربي من غير تفسير
 let _a11yVoiceHelpShown = false;
 function showNoArabicVoiceHelp() {
-  showToast('⚠️ جهازك مفيهوش صوت عربي — هيقرا بصوت التاني المتاح', 'error');
+  showToast(' جهازك مفيهوش صوت عربي — هيقرا بصوت التاني المتاح', 'error');
   if (_a11yVoiceHelpShown) return;
   _a11yVoiceHelpShown = true;
   const ua = navigator.userAgent;
@@ -1549,7 +1656,7 @@ ttsBtn.addEventListener('click', ()=>speak(lastResponse,ttsBtn));
 // ── 8. COPY ────────────────────────────────────────────────────
 copyBtn.addEventListener('click', async ()=>{
   if(!lastResponse) return;
-  try{await navigator.clipboard.writeText(lastResponse);showToast('📋 تم النسخ','success');}
+  try{await navigator.clipboard.writeText(lastResponse);showToast(' تم النسخ','success');}
   catch{showToast('تعذّر النسخ','error');}
 });
 
@@ -1557,17 +1664,17 @@ copyBtn.addEventListener('click', async ()=>{
 async function askAI(mode) {
   const question=questionInput.value.trim();
   if(mode==='homework' && !selectedImage){
-    showToast('📸 اختار صورة الواجب دلوقتي…','');
+    showToast(' اختار صورة الواجب دلوقتي…','');
     pendingAutoSubmitMode='homework';
     imageInput.click();
     return;
   }
   if(mode==='quiz' && !question){
-    showToast('📝 اكتب الموضوع اللي عايز اختبار عليه الأول','error');
+    showToast(' اكتب الموضوع اللي عايز اختبار عليه الأول','error');
     questionInput.focus();
     return;
   }
-  if(!question && !selectedImage){showToast('⚠️ أدخل سؤالاً أو ارفق صورة أولاً','error');questionInput.focus();return;}
+  if(!question && !selectedImage){showToast(' أدخل سؤالاً أو ارفق صورة أولاً','error');questionInput.focus();return;}
   if(question.length>500){showToast('السؤال طويل جداً','error');return;}
 
   document.querySelectorAll('.action-btn').forEach(b=>b.classList.remove('active-btn'));
@@ -1655,9 +1762,9 @@ function renderQuiz(quiz) {
 
   responseBody.innerHTML = `
     <div class="quiz-wrap" id="quizWrap">
-      <div class="quiz-topic">📝 ${escapeHtml(quiz.topic || '')}</div>
+      <div class="quiz-topic"> ${escapeHtml(quiz.topic || '')}</div>
       ${questionsHtml}
-      <button class="planner-generate-btn quiz-submit-btn" id="quizSubmitBtn">✅ صحّح إجاباتي</button>
+      <button class="planner-generate-btn quiz-submit-btn" id="quizSubmitBtn"> صحّح إجاباتي</button>
       <div class="quiz-result hidden" id="quizResult"></div>
     </div>`;
 
@@ -1676,7 +1783,7 @@ function gradeQuiz(quiz) {
   });
 
   if (!allAnswered) {
-    showToast('⚠️ جاوب على كل الأسئلة الأول', 'error');
+    showToast(' جاوب على كل الأسئلة الأول', 'error');
     return;
   }
 
@@ -1691,13 +1798,13 @@ function gradeQuiz(quiz) {
     options.forEach((optEl, oi) => {
       optEl.classList.add('answered');
       const iconEl = optEl.querySelector('.quiz-option-icon');
-      if (oi === q.correctIndex) { optEl.classList.add('correct'); iconEl.textContent = '✓'; }
-      else if (oi === selectedIndex) { optEl.classList.add('incorrect'); iconEl.textContent = '✗'; }
+      if (oi === q.correctIndex) { optEl.classList.add('correct'); iconEl.textContent = ''; }
+      else if (oi === selectedIndex) { optEl.classList.add('incorrect'); iconEl.textContent = ''; }
       optEl.querySelector('input').disabled = true;
     });
 
     const explanationEl = block.querySelector('.quiz-explanation');
-    explanationEl.textContent = `${isCorrect ? '✅ إجابة صحيحة —' : '❌ إجابة غير صحيحة —'} ${q.explanation || ''}`;
+    explanationEl.textContent = `${isCorrect ? ' إجابة صحيحة —' : ' إجابة غير صحيحة —'} ${q.explanation || ''}`;
     explanationEl.classList.remove('hidden');
     explanationEl.classList.add(isCorrect ? 'correct-exp' : 'incorrect-exp');
     explanationEl.setAttribute('role', 'status');
@@ -1705,11 +1812,11 @@ function gradeQuiz(quiz) {
 
   const submitBtn = document.getElementById('quizSubmitBtn');
   submitBtn.disabled = true;
-  submitBtn.textContent = 'تم التصحيح ✓';
+  submitBtn.textContent = 'تم التصحيح ';
 
   const resultEl = document.getElementById('quizResult');
   const pct = Math.round(score / total * 100);
-  const face = pct >= 80 ? '🌟' : pct >= 50 ? '💪' : '📚';
+  const face = pct >= 80 ? '' : pct >= 50 ? '' : '';
   resultEl.innerHTML = `<div class="quiz-score-chip">${face} نتيجتك: ${score}/${total}</div>`;
   resultEl.classList.remove('hidden');
   resultEl.setAttribute('role', 'status');
@@ -1720,10 +1827,10 @@ function gradeQuiz(quiz) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ score, total, topic: quiz.topic || '' })
     }).then(r => r.json()).then(data => {
-      if (data.ok) showToast(`+${data.bonusPoints} نقطة! 🎉`, 'success');
+      if (data.ok) showToast(`+${data.bonusPoints} نقطة! `, 'success');
     }).catch(() => {});
   } else {
-    showToast('سجّل دخول عشان نقاطك ونتيجتك تتحفظ 💾', '');
+    showToast('سجّل دخول عشان نقاطك ونتيجتك تتحفظ ', '');
   }
 }
 
@@ -1740,14 +1847,14 @@ function renderResponse(text,mode,homeworkInfo) {
     if (homeworkInfo.type === 'تصحيح' && homeworkInfo.score !== null) {
       const score = homeworkInfo.score;
       const level = score>=8 ? 'score-good' : score>=5 ? 'score-mid' : 'score-low';
-      const face  = score>=8 ? '🌟' : score>=5 ? '💪' : '📚';
+      const face  = score>=8 ? '' : score>=5 ? '' : '';
       scoreChipHtml = `<div class="score-chip ${level}">
         <span class="score-chip-num">${face} ${score}/10</span>
         <span class="score-chip-label">تقييم إجابتك</span>
       </div>`;
     } else if (homeworkInfo.type === 'حل') {
       scoreChipHtml = `<div class="score-chip score-good">
-        <span class="score-chip-num">🧮</span>
+        <span class="score-chip-num"></span>
         <span class="score-chip-label">تم حلّ المسألة خطوة بخطوة</span>
       </div>`;
     }
@@ -1758,7 +1865,7 @@ function renderResponse(text,mode,homeworkInfo) {
     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
     .replace(/^[-•*]\s(.+)$/gm,'<li>$1</li>').replace(/^\d+\.\s(.+)$/gm,'<li>$1</li>')
     .replace(/(<li>.*<\/li>\n?)+/gs,m=>`<ul>${m}</ul>`)
-    .replace(/^(📌|مثال[:]?)\s(.+)$/gm,'<div class="example-block"><strong>$1</strong> $2</div>')
+    .replace(/^(|مثال[:]?)\s(.+)$/gm,'<div class="example-block"><strong>$1</strong> $2</div>')
     .split(/\n{2,}/).map(b=>(b.startsWith('<h3>')||b.startsWith('<ul>')||b.startsWith('<div'))?b:`<p>${b.replace(/\n/g,'<br/>')}</p>`).join('');
   responseBody.innerHTML=scoreChipHtml+html;
 }
@@ -1806,6 +1913,9 @@ function applyA11yState() {
   html.classList.toggle('a11y-big-cursor', a11yState.cursor);
   html.classList.toggle('a11y-opaque', a11yState.opaque);
   html.classList.toggle('a11y-underline', a11yState.underline);
+  html.classList.toggle('a11y-contrast', !!a11yState.contrast);
+  html.classList.toggle('a11y-spacing', !!a11yState.spacing);
+  html.classList.toggle('a11y-reduce-motion', !!a11yState.reduceMotion);
   ttsRate = a11yState.speed === 'slow' ? 0.65 : a11yState.speed === 'fast' ? 1.25 : 0.9;
 
   setSwitch(a11yMasterToggle, a11yState.master);
@@ -1817,6 +1927,9 @@ function applyA11yState() {
   setSwitch(a11yUnderlineToggle, a11yState.underline);
   setSwitch(a11yAutoReadToggle, a11yState.autoRead);
   setSwitch(a11ySwitchScanToggle, a11yState.switchScan);
+  setSwitch(document.getElementById('a11yContrastToggle'), !!a11yState.contrast);
+  setSwitch(document.getElementById('a11ySpacingToggle'), !!a11yState.spacing);
+  setSwitch(document.getElementById('a11yMotionToggle'), !!a11yState.reduceMotion);
   simpleToggle.classList.toggle('active', a11yState.master);
   simpleToggle.setAttribute('aria-pressed', a11yState.master ? 'true' : 'false');
   [a11ySpeedSlow,a11ySpeedNormal,a11ySpeedFast].forEach(b=>b.classList.remove('active'));
@@ -1902,7 +2015,7 @@ a11ySwitchScanToggle.addEventListener('click', () => {
   a11yState.switchScan = !a11yState.switchScan;
   setSwitch(a11ySwitchScanToggle, a11yState.switchScan);
   saveA11yState();
-  if (a11yState.switchScan) { startSwitchScan(); showToast('🔘 وضع المسح بمفتاح واحد شغّال — دوس مسافة للاختيار', 'success'); }
+  if (a11yState.switchScan) { startSwitchScan(); showToast(' وضع المسح بمفتاح واحد شغّال — دوس مسافة للاختيار', 'success'); }
   else stopSwitchScan();
 });
 a11ySwitchScanStop.addEventListener('click', () => { a11yState.switchScan = false; setSwitch(a11ySwitchScanToggle, false); saveA11yState(); stopSwitchScan(); });
@@ -1946,7 +2059,7 @@ document.addEventListener('keydown', (e) => {
 a11yMasterToggle.addEventListener('click', ()=>{
   a11yState.master = !a11yState.master; isSimpleMode = a11yState.master;
   applyA11yState(); saveA11yState();
-  showToast(a11yState.master?'♿ وضع سهولة الوصول الشامل مفعّل':'تم تعطيل الوضع الشامل','success');
+  showToast(a11yState.master?' وضع سهولة الوصول الشامل مفعّل':'تم تعطيل الوضع الشامل','success');
   if (isSimpleMode && lastResponse) openSimpleMode(lastResponse);
 });
 a11yDyslexiaToggle.addEventListener('click', ()=>{ a11yState.dyslexia=!a11yState.dyslexia; applyA11yState(); saveA11yState(); });
@@ -1961,16 +2074,16 @@ a11yVoiceCheckBtn.addEventListener('click', async () => {
   a11yVoiceCheckBtn.textContent = '⏳ بيفحص…';
   await ensureVoicesLoaded();
   const arVoices = getAllArabicVoices();
-  a11yVoiceCheckBtn.textContent = '🔍 فحص الصوت العربي المتاح على جهازك';
+  a11yVoiceCheckBtn.textContent = ' فحص الصوت العربي المتاح على جهازك';
   a11yVoiceDiagResult.classList.remove('hidden', 'ok', 'warn');
 
   if (arVoices.length === 0) {
     a11yVoiceDiagResult.classList.add('warn');
-    a11yVoiceDiagResult.textContent = '❌ مفيش أي صوت عربي متاح على جهازك دلوقتي. لازم تضيف صوت عربي من إعدادات نظام التشغيل (الوقت واللغة ← الكلام، على ويندوز مثلًا)، وبعدين رجّع افتح الصفحة تاني.';
+    a11yVoiceDiagResult.textContent = ' مفيش أي صوت عربي متاح على جهازك دلوقتي. لازم تضيف صوت عربي من إعدادات نظام التشغيل (الوقت واللغة ← الكلام، على ويندوز مثلًا)، وبعدين رجّع افتح الصفحة تاني.';
     a11yVoicePickerWrap.classList.add('hidden');
   } else {
     a11yVoiceDiagResult.classList.add('ok');
-    a11yVoiceDiagResult.textContent = `✅ لقينا ${arVoices.length} صوت عربي على جهازك. اختار اللي عايزه من القائمة تحت لو حابب تحدد صوت بعينه:`;
+    a11yVoiceDiagResult.textContent = ` لقينا ${arVoices.length} صوت عربي على جهازك. اختار اللي عايزه من القائمة تحت لو حابب تحدد صوت بعينه:`;
     a11yVoicePicker.innerHTML = arVoices.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('');
     if (a11yState.manualVoiceURI) a11yVoicePicker.value = a11yState.manualVoiceURI;
     a11yVoicePickerWrap.classList.remove('hidden');
@@ -1980,7 +2093,7 @@ a11yVoiceCheckBtn.addEventListener('click', async () => {
 a11yVoicePicker.addEventListener('change', () => {
   a11yState.manualVoiceURI = a11yVoicePicker.value || null;
   saveA11yState();
-  showToast('✅ تم اختيار الصوت، جرّب زرار القراءة دلوقتي', 'success');
+  showToast(' تم اختيار الصوت، جرّب زرار القراءة دلوقتي', 'success');
 });
 
 a11yFontUp.addEventListener('click', ()=>{ a11yState.fontLevel=Math.min(2,a11yState.fontLevel+1); applyA11yState(); saveA11yState(); });
@@ -2004,8 +2117,8 @@ a11yResetAll.addEventListener('click', ()=>{
 // مسطرة تتبّع القراءة — بتتحرك مع الماوس ولوحة المفاتيح (تفيد عسر القراءة وصعوبات التركيز)
 function toggleReadingRuler(on) {
   a11yReadingRuler.classList.toggle('hidden', !on);
-  if (on) document.addEventListener('mousemove', moveReadingRuler);
-  else document.removeEventListener('mousemove', moveReadingRuler);
+  if (on) document.addEventListener('pointermove', moveReadingRuler, { passive: true });
+  else document.removeEventListener('pointermove', moveReadingRuler);
 }
 function moveReadingRuler(e) {
   a11yReadingRuler.style.top = (e.clientY - 19) + 'px';
@@ -2059,7 +2172,7 @@ function renderLessonsGrid() {
 function useLesson(lesson) {
   document.querySelector('[data-tab="ask"]').click();
   gradeSelect.value=lesson.grade; subjectSelect.value=lesson.subject; populateLessons();
-  setTimeout(()=>{ lessonSelect.value=lesson.id; lessonSelect.dispatchEvent(new Event('change')); showToast('✅ تم تحميل الدرس','success'); document.querySelector('.question-card').scrollIntoView({behavior:'smooth'}); },50);
+  setTimeout(()=>{ lessonSelect.value=lesson.id; lessonSelect.dispatchEvent(new Event('change')); showToast(' تم تحميل الدرس','success'); document.querySelector('.question-card').scrollIntoView({behavior:'smooth'}); },50);
 }
 
 function getGradeLabel(grade) {
@@ -2083,4 +2196,145 @@ document.addEventListener('keydown', e=>{
 // ── 17. INIT ──────────────────────────────────────────────────
 setUIState('empty');
 if('speechSynthesis' in window) ensureVoicesLoaded(); // نبدأ تحميل الأصوات بدري من فتح الصفحة
-console.log('%c 🎓 AI Teacher Hub – قادة مدارس الجمهورية ','background:#2552be;color:#fff;font-size:14px;padding:8px 16px;border-radius:8px;');
+console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','background:#2552be;color:#fff;font-size:14px;padding:8px 16px;border-radius:8px;');
+
+/* ══════════════════════════════════════════════════════════════
+   18. إضافات سهولة الوصول: تباين عالي، تباعد نص، تقليل حركة
+   ══════════════════════════════════════════════════════════════ */
+(function initExtraA11yToggles() {
+  const pairs = [
+    ['a11yContrastToggle', 'contrast', 'تم تشغيل التباين العالي', 'تم إيقاف التباين العالي'],
+    ['a11ySpacingToggle',  'spacing',  'تم تشغيل تباعد النص', 'تم إيقاف تباعد النص'],
+    ['a11yMotionToggle',   'reduceMotion', 'تم تقليل الحركة في الموقع', 'رجعت الحركة الطبيعية']
+  ];
+
+  pairs.forEach(([id, key, onMsg, offMsg]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      a11yState[key] = !a11yState[key];
+      applyA11yState();
+      saveA11yState();
+      showToast(a11yState[key] ? onMsg : offMsg, 'success');
+    });
+  });
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   19. النوافذ المنبثقة: حبس التركيز جواها، Escape يقفلها،
+       والتركيز بيرجع لمكانه بعد ما تقفل. (كان موجود للوحة
+       سهولة الوصول بس، والنوافذ التانية كانت بتسيب التركيز
+       يهرب لورا الصفحة.)
+   ══════════════════════════════════════════════════════════════ */
+(function initModalA11y() {
+  const MODAL_IDS = ['authOverlay', 'voiceOverlay', 'simpleOverlay', 'streakCelebrateOverlay'];
+  const CLOSERS = {
+    authOverlay: () => { if (typeof closeAuthModal === 'function') closeAuthModal(); },
+    voiceOverlay: () => { if (typeof voiceClose !== 'undefined' && voiceClose) voiceClose.click(); },
+    simpleOverlay: () => { simpleOverlay.classList.add('hidden'); window.speechSynthesis && window.speechSynthesis.cancel(); isSpeaking = false; },
+    streakCelebrateOverlay: () => { streakCelebrateOverlay.classList.add('hidden'); }
+  };
+
+  const modals = MODAL_IDS
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+
+  const isOpen = (el) => el && !el.classList.contains('hidden');
+
+  const focusablesIn = (el) => Array.from(el.querySelectorAll(
+    'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter(node => node.offsetWidth || node.offsetHeight || node.getClientRects().length);
+
+  let lastFocused = null;
+
+  // حبس التركيز: Tab و Shift+Tab بيلفّوا جوه النافذة المفتوحة
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const open = modals.filter(isOpen);
+    if (!open.length) return;
+    const modal = open[open.length - 1];
+    const items = focusablesIn(modal);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      e.preventDefault(); first.focus();
+    }
+  });
+
+  // Escape يقفل النافذة المفتوحة (ما عدا لوحة سهولة الوصول، ليها معالجها)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = modals.filter(isOpen);
+    if (!open.length) return;
+    const modal = open[open.length - 1];
+    if (CLOSERS[modal.id]) { CLOSERS[modal.id](); }
+  });
+
+  // أول ما نافذة تفتح: سجّل مكان التركيز وانقله لجواها. ولما تقفل: رجّعه.
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((m) => {
+      const el = m.target;
+      if (!el.classList) return;
+      if (isOpen(el)) {
+        if (!el.dataset.a11yFocusSeen) {
+          lastFocused = document.activeElement;
+          el.dataset.a11yFocusSeen = '1';
+          const items = focusablesIn(el);
+          if (items.length) setTimeout(() => items[0].focus(), 60);
+        }
+      } else if (el.dataset.a11yFocusSeen) {
+        delete el.dataset.a11yFocusSeen;
+        if (lastFocused && document.contains(lastFocused) && lastFocused.focus) lastFocused.focus();
+        lastFocused = null;
+      }
+    });
+  });
+  modals.forEach(el => observer.observe(el, { attributes: true, attributeFilter: ['class'] }));
+})();
+
+// ── شريط التنقل السفلي (موبايل) ───────────────────────────────
+function initTabBar() {
+  const bar = document.getElementById('tabBar');
+  if (!bar) return;
+  const sheet = document.getElementById('moreSheet');
+  const go = (tab) => {
+    const pill = document.querySelector('.nav-pill[data-tab="' + tab + '"]');
+    if (pill) pill.click();
+    bar.querySelectorAll('.tabbar-btn[data-goto]').forEach(b => b.classList.toggle('active', b.dataset.goto === tab));
+    if (sheet) sheet.classList.add('hidden');
+  };
+  bar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tabbar-btn');
+    if (!btn) return;
+    if (btn.dataset.goto) { go(btn.dataset.goto); return; }
+    if (btn.id === 'tabBarA11y') {
+      const t = document.getElementById('simpleToggle');
+      if (t) t.click();
+      btn.classList.toggle('active');
+    }
+    if (btn.id === 'tabBarMore' && sheet) sheet.classList.toggle('hidden');
+  });
+  if (sheet) {
+    sheet.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-goto]');
+      if (item) { go(item.dataset.goto); return; }
+      if (e.target.closest('#moreSheetAuth')) {
+        sheet.classList.add('hidden');
+        const a = document.getElementById('authLoggedOutBtn');
+        if (a) a.click();
+        return;
+      }
+      if (e.target === sheet) sheet.classList.add('hidden');
+    });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) sheet.classList.add('hidden'); });
+  document.addEventListener('click', (e) => {
+    const pill = e.target.closest && e.target.closest('.nav-pill');
+    if (!pill || !pill.dataset.tab) return;
+    bar.querySelectorAll('.tabbar-btn[data-goto]').forEach(b => b.classList.toggle('active', b.dataset.goto === pill.dataset.tab));
+  }, { passive: true });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTabBar);
+else initTabBar();

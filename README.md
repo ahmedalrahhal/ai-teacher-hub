@@ -110,6 +110,9 @@ npm start               # http://localhost:3000
 ```
 ├── index.html        # الواجهة كاملة (CSS مدمج + كل التبويبات + لوحة سهولة الوصول)
 ├── script.js         # كل منطق الواجهة: التبويبات، الـ fetch، الاختبارات، الصوت، سهولة الوصول
+├── depth.css         # طبقات العمق والزجاج (بتتشال تلقائيًا لما وضع سهولة الوصول يشتغل)
+├── depth.js          # بارالاكس وميل الكروت (من غير أي مكتبة خارجية)
+├── a11y-extra.css    # تحسينات لوحة سهولة الوصول على الموبايل
 ├── server.js         # سيرفر Express + 24 endpoint + برومبتات الذكاء الاصطناعي
 ├── db.js             # اتصال SQLite + المخطط + migrations بسيطة
 ├── auth.js           # تشفير الباسورد، JWT، middlewares (attachUser / requireAuth / requireRole)
@@ -119,6 +122,14 @@ npm start               # http://localhost:3000
 ├── docs/             # لقطات الشاشة اللي في الـ README
 └── logo-*.png        # شعارات الشركاء
 ```
+
+---
+
+## لقطات
+
+![لوحة سهولة الوصول](docs/a11y-panel.png)
+![لوحة سهولة الوصول على الموبايل](docs/a11y-panel-mobile.png)
+![شاشة الإجابة](docs/answer.png)
 
 ---
 

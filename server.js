@@ -91,11 +91,47 @@ async function openRouterChat({ messages, maxTokens, responseFormat }) {
 // لكن سايبين هامش أمان يوصل لـ 8MB.
 app.use(express.json({ limit: '8mb' }));
 
+// ── CORS: الدومين الحقيقي بس. مفيش نجم في الإنتاج. ──
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '')
+  .split(',').map(o => o.trim()).filter(Boolean);
+
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production'
-    ? process.env.ALLOWED_ORIGIN || '*'
-    : '*'
+  origin(origin, cb) {
+    if (!origin) return cb(null, true);            // نفس الدومين أو طلب من غير Origin
+    if (ALLOWED_ORIGINS.length) return cb(null, ALLOWED_ORIGINS.includes(origin));
+    if (process.env.NODE_ENV !== 'production') return cb(null, true); // تطوير محلي
+    console.warn('⚠️  ALLOWED_ORIGIN مش متحدد — الطلبات من دومينات تانية هتُرفض.');
+    return cb(null, false);
+  },
+  credentials: true
 }));
+
+// ── هيدرز أمان: CSP + منع التضمين + منع تخمين النوع + صلاحيات الجهاز ──
+const IS_PROD = process.env.NODE_ENV === 'production';
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob: data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].concat(IS_PROD ? ["upgrade-insecure-requests"] : []).join('; ');
+
+app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy', CSP);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'microphone=(self), camera=(self), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  if (IS_PROD) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
 
 app.use(express.static(path.join(__dirname)));
 app.use(cookieParser());

@@ -1,0 +1,73 @@
+/* ============================================================
+   plan.css — الجدول الدراسي كجدول بجد + طباعة/PDF من المتصفح
+   مفيش أي مكتبة: الطباعة بتستخدم CSS + نافذة الطباعة الأصلية.
+   ============================================================ */
+
+.plan-table-wrap{
+  overflow-x:auto; border:1px solid var(--br); border-radius:14px;
+  background:#fff; -webkit-overflow-scrolling:touch;
+}
+.plan-table{width:100%; border-collapse:collapse; font-size:.86rem; min-width:540px}
+.plan-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.plan-table thead th{
+  position:sticky; top:0; z-index:1;
+  background:linear-gradient(135deg,#0A1E2B,#123448);
+  color:#fff; font-size:.76rem; font-weight:800; letter-spacing:.2px;
+  text-align:right; padding:11px 14px; white-space:nowrap;
+}
+.plan-table thead th:first-child{border-start-start-radius:13px}
+.plan-table thead th:last-child{border-start-end-radius:13px}
+.plan-table tbody td{padding:11px 14px; border-top:1px solid var(--br); vertical-align:top; line-height:1.65}
+.plan-table tbody tr:nth-child(even){background:rgba(10,30,43,.028)}
+.plan-table tbody tr:hover{background:rgba(27,93,107,.07)}
+.plan-day{font-weight:800; color:#0A1E2B; white-space:nowrap}
+.plan-time{font-weight:700; color:#1B5D6B; white-space:nowrap; font-variant-numeric:tabular-nums}
+.plan-subject{font-weight:700; color:#123448}
+.plan-task{color:#1E3040}
+.plan-rest td{color:#5A6E7E; font-style:normal}
+.plan-rest .plan-subject{color:#5A6E7E}
+.plan-print-head{display:none}
+
+.plan-pdf-btn{display:inline-flex;align-items:center;gap:7px}
+.plan-pdf-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* الموبايل: نفس الجدول بس بصفوف مكدّسة، من غير تمرير أفقي */
+@media (max-width:600px){
+  .plan-table-wrap{border-radius:12px}
+  .plan-table{min-width:0}
+  .plan-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .plan-table, .plan-table tbody, .plan-table tr, .plan-table td{display:block;width:100%}
+  .plan-table tr{border-top:1px solid var(--br); padding:10px 13px}
+  .plan-table tbody tr:first-child{border-top:none}
+  .plan-table tbody td{border:0; padding:2px 0; display:flex; gap:10px; font-size:.84rem}
+  .plan-table tbody td::before{
+    content:attr(data-label); flex:none; min-width:46px;
+    font-size:.72rem; font-weight:800; color:#5A6E7E; padding-top:1px;
+  }
+  .plan-day{font-size:.9rem}
+}
+
+/* الطباعة: بنطبع نسخة نضيفة من الجدول بس، من غير أي عناصر تانية */
+#printRoot{display:none}
+@media print{
+  @page{size:A4 portrait; margin:12mm}
+  html,body{background:#fff !important}
+  body.printing-plan > *{display:none !important}
+  body.printing-plan > #printRoot{display:block !important}
+  #printRoot{position:static; width:100%; padding:0; color:#0A1E2B}
+  #printRoot .plan-print-head{display:block; margin-bottom:8mm}
+  #printRoot .plan-print-head h1{font-size:16pt; margin:0 0 2mm; color:#0A1E2B}
+  #printRoot .plan-print-head p{font-size:9pt; margin:0; color:#415565}
+  #printRoot .plan-table-wrap{overflow:visible; border:none; border-radius:0; background:#fff}
+  #printRoot .plan-table{min-width:0; width:100%; font-size:9.5pt; border-collapse:collapse}
+  #printRoot .plan-table caption{display:none}
+  #printRoot .plan-table thead th{
+    background:#0A1E2B !important; color:#fff !important; padding:2.6mm 3mm;
+    font-size:9pt; text-align:right; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  #printRoot .plan-table thead{display:table-header-group}
+  #printRoot .plan-table tbody td{padding:2.6mm 3mm; border-top:.4pt solid #C9D6DA; color:#0A1E2B; display:table-cell}
+  #printRoot .plan-table tbody td::before{content:none !important}
+  #printRoot .plan-table tbody tr:nth-child(even){background:#F2F6F7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  #printRoot .plan-table tr{break-inside:avoid}
+}
