@@ -1897,7 +1897,7 @@ function looksLikeFormula(line) {
 }
 
 // معادلة جوه سطر عربي: بنلف الجزء اللاتيني/الرياضي بس
-const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF(])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30})/g;
+const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF(])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30})/g;
 function mathInline(html) {
   return String(html)
     .split(/(<code>[\s\S]*?<\/code>)/g)
@@ -1933,6 +1933,7 @@ function mathInline(html) {
 
 function inlineMd(str) {
   const html = String(str)
+    .replace(/\$([^$\n]{1,80})\$/g, '$1')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
