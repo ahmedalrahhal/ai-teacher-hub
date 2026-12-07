@@ -893,6 +893,8 @@ ${modeInstructions[mode] || modeInstructions.explain}
 ${imageInstructions}
 
 استخدم أسلوب بسيط وواضح.
+اكتب كل الرد بالعربي المصري المبسّط. ممنوع تستخدم أي كلمة من لغة تانية (روسي أو غيرها)، والكلمات الإنجليزية مسموحة بس لو مصطلح علمي مالوش مقابل عربي شائع.
+استخدم Markdown بسيط: عناوين بـ ##، نقاط بـ -، وتنسيق **غامق** للحاجات المهمة. ممنوع خطوط فاصلة زي --- أو علامات > في أول السطر.
 `;
 }
 
@@ -1044,6 +1046,57 @@ const ARABIC_DAYS = ['السبت','الأحد','الاثنين','الثلاثا�
 const SUBJECT_NAMES_AR = { math:'رياضيات', science:'علوم', arabic:'لغة عربية', english:'لغة إنجليزية', history:'تاريخ', geography:'جغرافيا', physics:'فيزياء', chemistry:'كيمياء', biology:'أحياء' };
 const GOAL_LABELS = { general: 'مراجعة عامة مستمرة من غير امتحان قريب', exam: 'استعداد مكثف لامتحان قريب', subject: 'تقوية مادة أو مواد معينة بالذات' };
 
+
+// ── تجهيز خطة الجدول: بنقبل أشكال مختلفة من رد الموديل، ونصلّحها بدل ما نرفضها ──
+function coercePlanDays(plan, availableDays, subjects) {
+  let p = plan;
+  if (p && !Array.isArray(p) && typeof p === 'object' && p.plan && typeof p.plan === 'object') p = p.plan;
+  if (Array.isArray(p)) p = { days: p };
+  if (!p || typeof p !== 'object') return null;
+  const rawDays = Array.isArray(p.days) ? p.days : Array.isArray(p.week) ? p.week : Array.isArray(p.schedule) ? p.schedule : null;
+  if (!rawDays) return null;
+  const subjAr = subjects.map(x => SUBJECT_NAMES_AR[x] || x);
+  const out = [];
+  for (const wanted of availableDays) {
+    const found = rawDays.find(d => d && typeof d === 'object' && typeof d.day === 'string' && d.day.includes(wanted));
+    const rawBlocks = (found && (found.blocks || found.tasks || found.items || found.periods)) || [];
+    const blocks = [];
+    for (const b of Array.isArray(rawBlocks) ? rawBlocks : []) {
+      if (!b || typeof b !== 'object') continue;
+      const task = String(b.task || b.activity || b.title || b.what || '').trim();
+      if (!task) continue;
+      const subject = String(b.subject || b.material || b.course || subjAr[0] || '').trim();
+      const time = String(b.time || b.from || b.slot || '').trim();
+      blocks.push({ time: time.slice(0, 40), subject: subject.slice(0, 40), task: task.slice(0, 140) });
+      if (blocks.length >= 4) break;
+    }
+    out.push({ day: wanted, blocks });
+  }
+  return out;
+}
+
+function buildLocalPlan(availableDays, hoursPerDay, subjects) {
+  const subjAr = subjects.map(x => SUBJECT_NAMES_AR[x] || x);
+  const perDay = Math.max(1, Math.min(3, Number(hoursPerDay) || 2));
+  const fmt = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'ص' : 'م'}`;
+  const days = availableDays.map((d, di) => {
+    const blocks = [];
+    let start = 17 * 60;
+    for (let i = 0; i < perDay; i++) {
+      const subj = subjAr[(di + i) % subjAr.length] || 'مراجعة';
+      const label = i === 0 ? `مراجعة ${subj} — مفاهيم أساسية` : i === 1 ? `حل تدريبات ${subj}` : `اختبار قصير على ${subj}`;
+      blocks.push({ time: `${fmt(start)} - ${fmt(start + 50)}`, subject: subj, task: label });
+      start += 60;
+    }
+    return { day: d, blocks };
+  });
+  return {
+    summary: `جدول مبني على ${availableDays.length} ${availableDays.length === 1 ? 'يوم' : 'أيام'} و${subjAr.join('، ')}.`,
+    tips: ['ذاكر في نفس الوقت كل يوم عشان تثبّت العادة', 'خد بريك 10 دقايق بين كل بلوك'],
+    days
+  };
+}
+
 function buildPlannerPrompt({ availableDays, hoursPerDay, subjects, examDate, goal }) {
   const subjectsAr = subjects.map(s => SUBJECT_NAMES_AR[s] || s).join('، ');
   let examContext = '';
@@ -1132,9 +1185,40 @@ app.post('/generate-study-plan', async (req, res) => {
       if (match) { try { plan = JSON.parse(match[0]); } catch {} }
     }
 
-    if (!plan || !Array.isArray(plan.days)) {
-      return res.status(502).json({ error: 'تعذّر توليد جدول صحيح، حاول تاني' });
+    let days = coercePlanDays(plan, availableDays, subjects);
+
+    // محاولة تانية بصيغة أصرح لو الرد الأول مش قابل للاستخدام
+    if (!days || !days.some(d => d.blocks.length > 0)) {
+      try {
+        const retry = await openRouterChat({
+          messages: [
+            { role: 'system', content: 'أنت مساعد تخطيط دراسي، وترد بصيغة JSON صحيحة فقط دايمًا.' },
+            { role: 'user', content: prompt + '\n\nمهم: رد بـ JSON بس بالشكل ده بالظبط: {"summary":"...","tips":["..."],"days":[{"day":"اسم اليوم","blocks":[{"time":"5:00 م - 5:50 م","subject":"اسم المادة","task":"المهمة"}]}]} — استخدم نفس أسماء الأيام المطلوبة بالحرف، ويوم واحد على الأقل، وكل يوم فيه بلوك واحد على الأقل.' }
+          ],
+          maxTokens: 2200,
+          responseFormat: { type: 'json_object' }
+        });
+        if (retry.ok) {
+          let retryPlan;
+          try { retryPlan = JSON.parse(retry.content); } catch {
+            const m = String(retry.content || '').match(/\{[\s\S]*\}/);
+            if (m) { try { retryPlan = JSON.parse(m[0]); } catch {} }
+          }
+          const retryDays = coercePlanDays(retryPlan, availableDays, subjects);
+          if (retryDays && retryDays.some(d => d.blocks.length > 0)) { days = retryDays; plan = retryPlan; }
+        }
+      } catch {}
     }
+
+    // لو الموديل فشل برضه، بنبني الجدول محليًا بدل ما نرجع خطأ للمستخدم
+    const localPlan = (!days || !days.some(d => d.blocks.length > 0)) ? buildLocalPlan(availableDays, cleanHours, subjects) : null;
+    if (localPlan) { days = localPlan.days; plan = localPlan; }
+
+    plan = {
+      summary: (plan && typeof plan.summary === 'string' && plan.summary.trim()) ? plan.summary.trim().slice(0, 300) : (localPlan ? localPlan.summary : ''),
+      tips: (plan && Array.isArray(plan.tips)) ? plan.tips.filter(t => typeof t === 'string' && t.trim()).slice(0, 4) : (localPlan ? localPlan.tips : []),
+      days
+    };
 
     if (req.user) {
       const subjectsAr = subjects.map(s => SUBJECT_NAMES_AR[s] || s).join('، ');

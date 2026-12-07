@@ -724,6 +724,7 @@ async function generateStudyPlan() {
     showToast(' جدولك جاهز!', 'success');
   } catch (err) {
     plannerSummary.innerHTML = `<p style="color:var(--terra-l)"> ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
+    showToast(err.message || 'حصل خطأ، حاول تاني', 'error');
   } finally {
     plannerLoadingState.classList.add('hidden');
     generatePlanBtn.disabled = false;
@@ -1835,6 +1836,40 @@ function gradeQuiz(quiz) {
 }
 
 // ── 10. RENDER RESPONSE ────────────────────────────────────────
+
+// ── تحويل رد الموديل لنص منسّق: عناوين، نقاط، اقتباسات، وخط فاصل — من غير أي ماركداون خام ──
+function inlineMd(str) {
+  return String(str)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function formatAiText(raw) {
+  let t = String(raw || '')
+    .replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/\r\n?/g, '\n');
+  const lines = t.split('\n');
+  const out = [];
+  let list = null;
+  const closeList = () => { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) { closeList(); continue; }
+    if (/^([-*_=])\1{2,}$/.test(line)) { closeList(); out.push('<hr>'); continue; }
+    if (/^>/.test(line)) { closeList(); out.push('<blockquote>' + inlineMd(line.replace(/^>\s?/, '')) + '</blockquote>'); continue; }
+    const h = line.match(/^#{1,6}\s*(.+)$/);
+    if (h) { closeList(); out.push('<h3>' + inlineMd(h[1]) + '</h3>'); continue; }
+    const li = line.match(/^(?:[-•*+]|\d+[.)])\s+(.+)$/);
+    if (li) { (list = list || []).push('<li>' + inlineMd(li[1]) + '</li>'); continue; }
+    closeList();
+    out.push('<p>' + inlineMd(line) + '</p>');
+  }
+  closeList();
+  return out.join('');
+}
+
 function renderResponse(text,mode,homeworkInfo) {
   responseBadge.textContent=MODE_LABELS[mode]||mode;
   responseBadge.className='response-badge';
@@ -1860,14 +1895,7 @@ function renderResponse(text,mode,homeworkInfo) {
     }
   }
 
-  let html=text
-    .replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h3>$1</h3>').replace(/^# (.+)$/gm,'<h3>$1</h3>')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
-    .replace(/^[-•*]\s(.+)$/gm,'<li>$1</li>').replace(/^\d+\.\s(.+)$/gm,'<li>$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/gs,m=>`<ul>${m}</ul>`)
-    .replace(/^(|مثال[:]?)\s(.+)$/gm,'<div class="example-block"><strong>$1</strong> $2</div>')
-    .split(/\n{2,}/).map(b=>(b.startsWith('<h3>')||b.startsWith('<ul>')||b.startsWith('<div'))?b:`<p>${b.replace(/\n/g,'<br/>')}</p>`).join('');
-  responseBody.innerHTML=scoreChipHtml+html;
+  responseBody.innerHTML = scoreChipHtml + formatAiText(text);
 }
 
 // ── 11. UI STATES ──────────────────────────────────────────────

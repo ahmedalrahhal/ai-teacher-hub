@@ -109,7 +109,8 @@ button,select,textarea{font-family:var(--font)}
 .auth-overlay{position:fixed;inset:0;background:rgba(10,11,15,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:ovin .25s var(--ease) both}
 .auth-overlay.hidden{display:none}
 .auth-card{position:relative;background:var(--bg2);border:1.5px solid var(--br-hi);border-radius:var(--r-xl);padding:26px 22px 22px;max-width:380px;width:100%;box-shadow:var(--sh-h);animation:cin .35s var(--spring) both}
-.auth-close{position:absolute;top:14px;left:14px;width:30px;height:30px;background:rgba(16,38,60,.05);border:1px solid var(--br);color:var(--txt-3);border-radius:8px;cursor:pointer;font-size:.8rem;transition:var(--t)}
+.auth-close{position:absolute;top:14px;left:14px;width:30px;height:30px;background:rgba(16,38,60,.05);border:1px solid var(--br);color:var(--txt-3);border-radius:8px;cursor:pointer;font-size:.8rem;transition:var(--t);display:flex;align-items:center;justify-content:center;padding:0}
+.auth-close .ico{width:14px;height:14px}
 .auth-close:hover{color:var(--txt-1);border-color:var(--br-hi)}
 .auth-tabs{display:flex;gap:8px;margin-bottom:20px;padding-left:36px}
 .auth-tab{flex:1;padding:10px;background:rgba(67,99,126,.04);border:1.5px solid var(--br);border-radius:var(--r-lg);color:var(--txt-3);font-size:.8rem;font-weight:800;cursor:pointer;transition:var(--t)}
@@ -1792,7 +1793,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
  <div class="auth-overlay hidden" id="authOverlay">
  <div class="auth-card">
- <button class="auth-close" id="authClose" aria-label="إغلاق نافذة تسجيل الدخول"></button>
+ <button class="auth-close" id="authClose" aria-label="إغلاق نافذة تسجيل الدخول"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
  <div class="auth-tabs">
  <button class="auth-tab active" id="authTabLogin" data-authtab="login">تسجيل الدخول</button>
  <button class="auth-tab" id="authTabRegister" data-authtab="register">حساب جديد</button>
