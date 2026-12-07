@@ -1,0 +1,10 @@
+import { createClient } from '@libsql/client';
+import fs from 'fs';
+const url = fs.readFileSync('/tmp/turso_url.txt','utf8').trim();
+const authToken = fs.readFileSync('/tmp/turso_token.txt','utf8').trim();
+const c = createClient({ url, authToken });
+const q = async (s) => (await c.execute(s)).rows;
+console.log('users by demo:', JSON.stringify(await q("SELECT is_demo, COUNT(*) n FROM users GROUP BY is_demo")));
+console.log('students demo:', JSON.stringify(await q("SELECT COUNT(*) n FROM users WHERE role='student' AND is_demo=1")));
+console.log('schools:', JSON.stringify(await q("SELECT id,name FROM schools ORDER BY id")));
+console.log('grades distinct demo:', JSON.stringify(await q("SELECT grade, COUNT(*) n FROM users WHERE is_demo=1 AND role='student' GROUP BY grade ORDER BY grade LIMIT 15")));
