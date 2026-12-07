@@ -143,7 +143,9 @@ app.get('/health/ai', async (req, res) => {
         ...(p.id === 'openrouter' && openrouterLive ? { openrouter_key: openrouterLive } : {})
       };
     }),
-    cached_answers: cached
+    cached_answers: cached,
+    quota_write_error: quotaWriteError,
+    exhausted_memory: Object.entries(exhaustedCache).map(([k, v]) => `${k}@${v}`)
   });
 });
 
@@ -258,13 +260,15 @@ function todayKey() {
   return pacific.toISOString().slice(0, 10);
 }
 const exhaustedCache = Object.create(null);
+let quotaWriteError = null;
 async function markExhausted(provider, err) {
   const day = todayKey();
   exhaustedCache[provider] = day;
   try {
-    await db.prepare("INSERT INTO provider_quota (day, provider, exhausted_at, last_error) VALUES (?, ?, datetime('now'), ?) ON CONFLICT(day, provider) DO UPDATE SET exhausted_at = datetime('now'), last_error = excluded.last_error")
+    await db.prepare("INSERT OR REPLACE INTO provider_quota (day, provider, exhausted_at, last_error) VALUES (?, ?, datetime('now'), ?)")
       .run(day, provider, String(err || '').slice(0, 160));
-  } catch {}
+    quotaWriteError = null;
+  } catch (e) { quotaWriteError = `${provider}: ${String(e && e.message || e).slice(0, 160)}`; }
 }
 async function isExhausted(provider) {
   const day = todayKey();
@@ -297,9 +301,9 @@ async function readCache(key) {
 }
 async function writeCache(key, answer, model) {
   try {
-    await db.prepare('INSERT INTO answer_cache (key, answer, model) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET answer = excluded.answer, model = excluded.model')
-      .run(key, String(answer).slice(0, 20000), String(model || ''));
-  } catch {}
+    await db.prepare('INSERT OR REPLACE INTO answer_cache (key, answer, model, hits) VALUES (?, ?, ?, COALESCE((SELECT hits FROM answer_cache WHERE key = ?), 0))')
+      .run(key, String(answer).slice(0, 20000), String(model || ''), key);
+  } catch (e) { quotaWriteError = `cache: ${String(e && e.message || e).slice(0, 160)}`; }
 }
 
 // ──────────────────────────────────────────────────────────────
