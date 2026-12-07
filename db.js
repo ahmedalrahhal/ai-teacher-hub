@@ -121,8 +121,7 @@ const createQueryBuilder = (tableName) => {
 const db = {
   from: (tableName) => createQueryBuilder(tableName),
   prepare: (query) => wrap(raw.prepare(query)),
-  exec: (sql) => raw.exec(sql),
-  supabase: { from: (tableName) => createQueryBuilder(tableName) }
+  exec: (sql) => raw.exec(sql)
 };
 
 module.exports = db;

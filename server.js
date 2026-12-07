@@ -39,8 +39,48 @@ if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === 'PUT_YOUR_API_KEY_HERE') {
 // Model (OpenRouter supports many models)
 // الموديل الافتراضي موديل مجاني على OpenRouter (بيدعم الصور كمان)، عشان النسخة التجريبية
 // متصرفش فلوس من رصيد صاحب المفتاح. لو عايز تغيّره، حدّد AI_MODEL في متغيرات البيئة.
-const AI_MODEL = process.env.AI_MODEL || 'google/gemma-4-31b-it:free';
+const AI_MODEL = process.env.AI_MODEL || 'particle-ai/particle-1:free';
+// موديلات احتياطية: لو الموديل الأساسي رجّع 429 (محدود من المزوّد) أو رد فاضي، بنجرّب اللي بعده
+const AI_MODEL_FALLBACKS = (process.env.AI_MODEL_FALLBACKS || 'nvidia/nemotron-3.5-super-vl:free,openrouter/free')
+  .split(',').map(m => m.trim()).filter(Boolean);
 const AI_MAX_TOKENS = 1500;
+
+// دالة واحدة لكل نداءات OpenRouter: بتحاول الموديل الأساسي وبعدين الاحتياطي، وبترجّع المحتوى أو سبب الفشل
+async function openRouterChat({ messages, maxTokens, responseFormat }) {
+  const models = [AI_MODEL, ...AI_MODEL_FALLBACKS];
+  let lastError = 'AI Error';
+  for (const model of models) {
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: maxTokens,
+          ...(responseFormat ? { response_format: responseFormat } : {})
+        })
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        lastError = data?.error?.message || `AI Error (${response.status})`;
+        continue;
+      }
+      const content = data?.choices?.[0]?.message?.content;
+      if (!content || !String(content).trim()) {
+        lastError = 'رد فاضي من الموديل';
+        continue;
+      }
+      return { ok: true, content, model };
+    } catch (err) {
+      lastError = 'AI Error';
+    }
+  }
+  return { ok: false, error: lastError };
+}
 
 // ──────────────────────────────────────────────────────────────
 // MIDDLEWARE
@@ -164,7 +204,7 @@ try {
     return res.status(201).json({ user: newUser });
   } catch (err) {
     console.error('Register Exception:', err);
-    return res.status(500).json({ error: 'حصل خطأ غير متوقع أثناء التسجيل: ' + err.message });
+    return res.status(500).json({ error: 'حصل خطأ غير متوقع أثناء التسجيل، حاول تاني' });
   }
 });
 
@@ -255,6 +295,128 @@ app.post('/api/student/respond-request', auth.requireAuth, auth.requireRole('stu
     db.prepare('DELETE FROM parent_student_links WHERE id = ?').run(linkId);
   }
   res.json({ ok: true });
+});
+
+// ──────────────────────────────────────────────────────────────
+// SCHOOLS LIST — قايمة المدارس اللي فورم التسجيل بيستخدمها
+// ──────────────────────────────────────────────────────────────
+
+app.get('/api/schools', (req, res) => {
+  const schools = db.prepare('SELECT id, name FROM schools ORDER BY name COLLATE NOCASE').all();
+  res.json({ schools });
+});
+
+// ──────────────────────────────────────────────────────────────
+// SCHOOL DASHBOARD — لوحة مسؤول المدرسة: مدرسته، معلميها، وطلابها
+// ──────────────────────────────────────────────────────────────
+
+app.get('/api/school/dashboard', auth.requireAuth, auth.requireRole('school_admin'), (req, res) => {
+  // المدرسة اللي هو مسؤول عنها: بالأولوية admin_user_id، وبعدين school_id بتاع حسابه
+  const school = db.prepare('SELECT id, name FROM schools WHERE admin_user_id = ?').get(req.user.id)
+    || db.prepare('SELECT s.id, s.name FROM schools s JOIN users u ON u.school_id = s.id WHERE u.id = ?').get(req.user.id);
+
+  if (!school) {
+    return res.status(404).json({ error: 'حسابك مش مربوط بمدرسة' });
+  }
+
+  const today = todayStrServer();
+
+  const stats = db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM users WHERE school_id = ? AND role = 'teacher') AS totalTeachers,
+      (SELECT COUNT(*) FROM users WHERE school_id = ? AND role = 'student') AS totalStudents,
+      (SELECT COUNT(*) FROM users u JOIN streaks st ON st.user_id = u.id
+         WHERE u.school_id = ? AND u.role = 'student' AND st.last_activity_date = ?) AS activeToday,
+      (SELECT AVG(st.current_streak) FROM users u JOIN streaks st ON st.user_id = u.id
+         WHERE u.school_id = ? AND u.role = 'student') AS avgStreak
+  `).get(school.id, school.id, school.id, today, school.id);
+
+  const teachers = db.prepare(`
+    SELECT id, full_name, email FROM users
+    WHERE school_id = ? AND role = 'teacher'
+    ORDER BY full_name COLLATE NOCASE
+  `).all(school.id);
+
+  const students = db.prepare(`
+    SELECT u.id, u.full_name, u.email, u.grade,
+           COALESCE(st.current_streak, 0) AS current_streak
+    FROM users u LEFT JOIN streaks st ON st.user_id = u.id
+    WHERE u.school_id = ? AND u.role = 'student'
+    ORDER BY current_streak DESC, u.full_name COLLATE NOCASE
+  `).all(school.id);
+
+  res.json({
+    school: { id: school.id, name: school.name },
+    stats: {
+      totalTeachers: stats.totalTeachers,
+      totalStudents: stats.totalStudents,
+      activeToday: stats.activeToday,
+      avgStreak: Math.round((stats.avgStreak || 0) * 10) / 10
+    },
+    teachers,
+    students
+  });
+});
+
+// ──────────────────────────────────────────────────────────────
+// TEACHER DASHBOARD — لوحة المعلم: طلاب مدرسته وأداؤهم
+// ──────────────────────────────────────────────────────────────
+
+const ATTENTION_DAYS = 3; // طالب بقاله 3 أيام (أو أكتر) من غير نشاط بيتعلّم عليه
+
+app.get('/api/teacher/dashboard', auth.requireAuth, auth.requireRole('teacher'), (req, res) => {
+  const teacher = db.prepare('SELECT school_id FROM users WHERE id = ?').get(req.user.id);
+  const school = (teacher && teacher.school_id)
+    ? db.prepare('SELECT id, name FROM schools WHERE id = ?').get(teacher.school_id)
+    : null;
+
+  if (!school) {
+    // المعلم لسه مش مربوط بمدرسة — الفرونت إند بيعرض رسالة واضحة للحالة دي
+    return res.json({ school: null, stats: null, students: [] });
+  }
+
+  const today = todayStrServer();
+  const weekAgo = todayStrServer(new Date(Date.now() - 7 * 86400000));
+
+  const rows = db.prepare(`
+    SELECT u.id, u.full_name, u.grade,
+           COALESCE(st.current_streak, 0) AS current_streak,
+           COALESCE(st.points, 0) AS points,
+           (SELECT COUNT(*) FROM activity_log a WHERE a.user_id = u.id) AS total_activity,
+           (SELECT COUNT(*) FROM activity_log a WHERE a.user_id = u.id AND a.mode = 'homework') AS homework_count,
+           (SELECT COUNT(*) FROM activity_log a WHERE a.user_id = u.id AND a.mode = 'quiz') AS quiz_count,
+           (SELECT MAX(a.created_at) FROM activity_log a WHERE a.user_id = u.id) AS last_activity_at
+    FROM users u LEFT JOIN streaks st ON st.user_id = u.id
+    WHERE u.school_id = ? AND u.role = 'student'
+    ORDER BY u.full_name COLLATE NOCASE
+  `).all(school.id);
+
+  const students = rows.map(s => {
+    const lastDay = s.last_activity_at ? s.last_activity_at.slice(0, 10) : null;
+    const idleDays = lastDay ? daysBetweenServer(lastDay, today) : null;
+    return {
+      ...s,
+      needsAttention: lastDay === null || idleDays >= ATTENTION_DAYS
+    };
+  });
+
+  const activeThisWeek = students.filter(s => {
+    if (!s.last_activity_at) return false;
+    return s.last_activity_at.slice(0, 10) >= weekAgo;
+  }).length;
+
+  const totalPoints = students.reduce((sum, s) => sum + s.points, 0);
+
+  res.json({
+    school: { id: school.id, name: school.name },
+    stats: {
+      totalStudents: students.length,
+      activeThisWeek,
+      avgPoints: students.length ? Math.round(totalPoints / students.length) : 0,
+      totalHomeworkSolved: students.reduce((sum, s) => sum + s.homework_count, 0)
+    },
+    students
+  });
 });
 
 // ──────────────────────────────────────────────────────────────
@@ -550,7 +712,9 @@ app.post('/api/quiz/submit-score', auth.requireAuth, (req, res) => {
   const total = Number(req.body?.total);
   const topic = typeof req.body?.topic === 'string' ? req.body.topic.slice(0, 80) : 'اختبار';
 
-  if (!Number.isFinite(score) || !Number.isFinite(total) || total <= 0 || score < 0 || score > total) {
+  // الاختبار دايمًا 5 أسئلة (server.js: buildSystemPrompt → mode quiz)، فبنرفض أي نتيجة
+  // مش من الشكل ده بدل ما نسيب العميل يبعت أي رقم وياخد نقاط عليه
+  if (total !== 5 || !Number.isInteger(score) || score < 0 || score > 5) {
     return res.status(400).json({ error: 'بيانات نتيجة غير صحيحة' });
   }
 
@@ -775,29 +939,18 @@ app.post('/ask-ai', async (req, res) => {
   ];
 
   try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages,
-        max_tokens: parsedImage ? Math.max(AI_MAX_TOKENS, 2000) : (cleanMode === 'voice' ? 400 : cleanMode === 'quiz' ? 1800 : AI_MAX_TOKENS),
-        ...(cleanMode === 'quiz' ? { response_format: { type: 'json_object' } } : {})
-      })
+    const ai = await openRouterChat({
+      messages,
+      maxTokens: parsedImage ? Math.max(AI_MAX_TOKENS, 2000) : (cleanMode === 'voice' ? 400 : cleanMode === 'quiz' ? 1800 : AI_MAX_TOKENS),
+      responseFormat: cleanMode === 'quiz' ? { type: 'json_object' } : null
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return res.status(502).json({
-        error: data?.error?.message || 'AI Error'
-      });
+    if (!ai.ok) {
+      return res.status(502).json({ error: ai.error || 'AI Error' });
     }
 
-    const answer = data?.choices?.[0]?.message?.content;
+    const answer = ai.content;
+    const usedModel = ai.model;
 
     if (cleanMode === 'quiz') {
       let quiz;
@@ -821,7 +974,7 @@ app.post('/ask-ai', async (req, res) => {
         } catch {}
       }
 
-      return res.json({ quiz, mode: cleanMode, model: AI_MODEL });
+      return res.json({ quiz, mode: cleanMode, model: usedModel });
     }
 
     if (req.user) {
@@ -837,7 +990,7 @@ app.post('/ask-ai', async (req, res) => {
     return res.json({
       answer,
       mode: cleanMode,
-      model: AI_MODEL
+      model: usedModel
     });
 
   } catch (err) {
@@ -920,30 +1073,20 @@ app.post('/generate-study-plan', async (req, res) => {
   const prompt = buildPlannerPrompt({ availableDays, hoursPerDay: cleanHours, subjects, examDate: cleanExamDate, goal: cleanGoal });
 
   try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: [
-          { role: 'system', content: 'أنت مساعد تخطيط دراسي، وترد بصيغة JSON صحيحة فقط دايمًا.' },
-          { role: 'user', content: prompt }
-        ],
-        max_tokens: 2200,
-        response_format: { type: 'json_object' }
-      })
+    const ai = await openRouterChat({
+      messages: [
+        { role: 'system', content: 'أنت مساعد تخطيط دراسي، وترد بصيغة JSON صحيحة فقط دايمًا.' },
+        { role: 'user', content: prompt }
+      ],
+      maxTokens: 2200,
+      responseFormat: { type: 'json_object' }
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return res.status(502).json({ error: data?.error?.message || 'AI Error' });
+    if (!ai.ok) {
+      return res.status(502).json({ error: ai.error || 'AI Error' });
     }
 
-    const raw = data?.choices?.[0]?.message?.content || '';
+    const raw = ai.content;
     let plan;
     try {
       plan = JSON.parse(raw);
@@ -965,7 +1108,7 @@ app.post('/generate-study-plan', async (req, res) => {
       } catch {}
     }
 
-    return res.json({ plan, model: AI_MODEL });
+    return res.json({ plan, model: ai.model });
 
   } catch (err) {
     return res.status(500).json({ error: 'Server Error' });
@@ -984,6 +1127,12 @@ app.get('/api/lessons', (req, res) => {
   res.json(LESSONS_DB);
 });
 
+// أي مسار /api مش موجود يرجّع JSON 404 — مش صفحة HTML، عشان الفرونت إند ما يقعش في خطأ parse
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'المسار ده مش موجود' });
+});
+
+// أي مسار تاني بيرجّع الصفحة الرئيسية (SPA)
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
