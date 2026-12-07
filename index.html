@@ -16,6 +16,7 @@
  <meta property="og:image" content="logo-ylf.png" />
  <meta property="og:type" content="website" />
  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+ <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
  <style> /* ═══════════════════════════════════════════════════════════
  AI TEACHER HUB — Mobile-First · هوية الشركاء (YLF × SU × CSU)
  Palette: #321E48 #43637E #2A9089 #65DCD5 #A8ECE7
@@ -797,6 +798,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 <link rel="stylesheet" href="motion.css" />
 <link rel="stylesheet" href="floaters.css" />
 <link rel="stylesheet" href="screens.css" />
+<link rel="stylesheet" href="screens2.css" />
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1693,6 +1695,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <button class="a11y-panel-switch" id="a11yMasterToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
  </div>
  <div class="a11y-panel-divider"></div>
+ <div class="a11y-group-label">قراءة صوتية</div>
  <div class="a11y-panel-row a11y-panel-read">
  <span class="a11y-panel-label"> قراءة الصفحة بصوت عالٍ</span>
  <div class="a11y-panel-btns">
@@ -1725,6 +1728,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  </div>
  </div>
  <div class="a11y-panel-divider"></div>
+ <div class="a11y-group-label">شكل الصفحة</div>
  <div class="a11y-panel-row">
  <span class="a11y-panel-label"> خط سهل لعسر القراءة</span>
  <button class="a11y-panel-switch" id="a11yDyslexiaToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
@@ -1815,22 +1819,27 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <div class="auth-overlay hidden" id="authOverlay">
  <div class="auth-card">
  <button class="auth-close" id="authClose" aria-label="إغلاق نافذة تسجيل الدخول"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
- <div class="auth-tabs">
+ <div class="auth-head">
+        <img src="logo-ylf.png" alt="" class="auth-logo" />
+        <div class="auth-title">أهلاً بيك في AI Teacher Hub</div>
+        <p class="auth-sub">سجّل دخولك تكمّل من مكانك، أو اعمل حساب جديد في دقيقة.</p>
+      </div>
+      <div class="auth-tabs">
  <button class="auth-tab active" id="authTabLogin" data-authtab="login">تسجيل الدخول</button>
  <button class="auth-tab" id="authTabRegister" data-authtab="register">حساب جديد</button>
  </div>
 
  <form class="auth-form" id="loginForm">
- <input type="email" id="loginEmail" class="planner-date-input" placeholder=" البريد الإلكتروني" required autocomplete="username">
- <input type="password" id="loginPassword" class="planner-date-input" placeholder=" كلمة السر" required autocomplete="current-password">
+ <input type="email" id="loginEmail" aria-label="البريد الإلكتروني" class="planner-date-input" placeholder=" البريد الإلكتروني" required autocomplete="username">
+ <input type="password" id="loginPassword" aria-label="كلمة السر" class="planner-date-input" placeholder=" كلمة السر" required autocomplete="current-password">
  <button type="submit" class="planner-generate-btn">دخول</button>
  <p class="auth-error hidden" id="loginError"></p>
  </form>
 
  <form class="auth-form hidden" id="registerForm">
- <input type="text" id="regName" class="planner-date-input" placeholder=" الاسم كامل" required autocomplete="name">
- <input type="email" id="regEmail" class="planner-date-input" placeholder=" البريد الإلكتروني" required autocomplete="username">
- <input type="password" id="regPassword" class="planner-date-input" placeholder=" كلمة السر (6 حروف على الأقل)" required autocomplete="new-password">
+ <input type="text" id="regName" aria-label="الاسم كامل" class="planner-date-input" placeholder=" الاسم كامل" required autocomplete="name">
+ <input type="email" id="regEmail" aria-label="البريد الإلكتروني" class="planner-date-input" placeholder=" البريد الإلكتروني" required autocomplete="username">
+ <input type="password" id="regPassword" aria-label="كلمة السر" class="planner-date-input" placeholder=" كلمة السر (6 حروف على الأقل)" required autocomplete="new-password">
  <div class="select-wrap">
  <select id="regRole" class="selector">
  <option value="student"> طالب</option>
@@ -1854,7 +1863,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  </select>
  <span class="select-arrow">▾</span>
  </div>
- <input type="text" id="regSchoolName" class="planner-date-input hidden" placeholder=" اسم المدرسة كامل">
+ <input type="text" id="regSchoolName" aria-label="اسم المدرسة" class="planner-date-input hidden" placeholder=" اسم المدرسة كامل">
  <div class="select-wrap hidden" id="regSchoolSelectWrap">
  <select id="regSchoolSelect" class="selector">
  <option value="">مدرستك (اختياري)</option>

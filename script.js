@@ -783,23 +783,32 @@ async function syncStudyPlanForLoggedInUser() {
 function renderStudyPlan(plan) {
   plannerSummary.textContent = plan.summary || '';
 
-  // الجدول بيترسم كجدول HTML حقيقي: أعمدة اليوم والوقت والمادة والمهمة
+  // الجدول بيترسم كجدول HTML حقيقي: عمود للوقت والمادة والمهمة، وكل يوم ليه باند
+  const subjectClass = (name) => {
+    const key = String(name || '').trim();
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
+    return 'subj-' + (h % 6);
+  };
+
   const planRows = (plan.days || []).map(day => {
     const dayName = escapeHtml(day.day || '');
     const blocks = (day.blocks || []).filter(b => b && (b.time || b.subject || b.task));
+    const band = `<tr class="plan-day-band"><th scope="colgroup" colspan="3">
+        <span class="plan-day-name">${dayName}</span>
+        <span class="plan-day-count">${blocks.length ? blocks.length + ' حصة' : 'راحة'}</span>
+      </th></tr>`;
     if (!blocks.length) {
-      return `<tr class="plan-rest">
-        <td class="plan-day" data-label="اليوم">${dayName}</td>
+      return band + `<tr class="plan-rest">
         <td class="plan-time" data-label="الوقت">—</td>
         <td class="plan-subject" data-label="المادة">راحة</td>
         <td class="plan-task" data-label="المهمة">يوم راحة، مفيش مهام</td>
       </tr>`;
     }
-    return blocks.map(b => `<tr>
-        <td class="plan-day" data-label="اليوم">${dayName}</td>
-        <td class="plan-time" data-label="الوقت">${escapeHtml(b.time||'—')}</td>
-        <td class="plan-subject" data-label="المادة">${escapeHtml(b.subject||'—')}</td>
-        <td class="plan-task" data-label="المهمة">${escapeHtml(b.task||'—')}</td>
+    return band + blocks.map(b => `<tr>
+        <td class="plan-time" data-label="الوقت"><span class="plan-time-chip">${escapeHtml(b.time || '—')}</span></td>
+        <td class="plan-subject" data-label="المادة"><span class="plan-subj-dot ${subjectClass(b.subject)}"></span>${escapeHtml(b.subject || '—')}</td>
+        <td class="plan-task" data-label="المهمة">${escapeHtml(b.task || '—')}</td>
       </tr>`).join('');
   }).join('');
 
@@ -811,16 +820,15 @@ function renderStudyPlan(plan) {
         <p>AI Teacher Hub — اتحاد طلاب مدارس محافظة القاهرة · ${escapeHtml(printDate)}</p>
       </div>
       <table class="plan-table">
-        <caption>الجدول الدراسي الأسبوعي: اليوم والوقت والمادة والمهمة</caption>
+        <caption>الجدول الدراسي الأسبوعي: الوقت والمادة والمهمة</caption>
         <thead>
           <tr>
-            <th scope="col">اليوم</th>
             <th scope="col">الوقت</th>
             <th scope="col">المادة</th>
             <th scope="col">المهمة</th>
           </tr>
         </thead>
-        <tbody>${planRows || '<tr><td class="plan-task" colspan="4">مفيش مهام في الجدول ده.</td></tr>'}</tbody>
+        <tbody>${planRows || '<tr><td class="plan-task" colspan="3">مفيش مهام في الجدول ده.</td></tr>'}</tbody>
       </table>
     </div>`;
 
@@ -1264,10 +1272,11 @@ async function renderMinistryDashboard() {
     if (!res.ok) throw new Error(data.error || 'حصل خطأ');
 
     ministryContent.classList.remove('hidden');
-    ministrySchoolsNum.textContent = data.stats.totalSchools;
-    ministryStudentsNum.textContent = data.stats.totalStudents;
-    ministryTeachersNum.textContent = data.stats.totalTeachers;
-    ministryActiveNum.textContent = data.stats.activeToday;
+    const statNum = (v) => (v === null || v === undefined || v === '') ? '—' : v;
+    ministrySchoolsNum.textContent = statNum(data.stats.totalSchools);
+    ministryStudentsNum.textContent = statNum(data.stats.totalStudents);
+    ministryTeachersNum.textContent = statNum(data.stats.totalTeachers);
+    ministryActiveNum.textContent = statNum(data.stats.activeToday);
 
     const maxCount = Math.max(1, ...data.gradeDistribution.map(g => g.count));
     ministryGradeChart.innerHTML = data.gradeDistribution.length
@@ -1282,12 +1291,12 @@ async function renderMinistryDashboard() {
     ministrySchoolsTable.innerHTML = data.schools.length
       ? data.schools.map(s => `
           <div class="ministry-school-row">
-            <span class="ministry-school-name"> ${escapeHtml(s.name)}</span>
+            <span class="ministry-school-name">${escapeHtml(s.name)}</span>
             <div class="ministry-school-stats">
-              <span class="ministry-school-chip"> ${s.student_count}</span>
-              <span class="ministry-school-chip"> ${s.teacher_count}</span>
-              <span class="ministry-school-chip"> ${s.active_today} النهاردة</span>
-              <span class="ministry-school-chip"> ${s.avg_streak} متوسط</span>
+              <span class="ministry-school-chip"><b>${s.student_count}</b> طالب</span>
+              <span class="ministry-school-chip"><b>${s.teacher_count}</b> معلم</span>
+              <span class="ministry-school-chip"><b>${s.active_today}</b> النهاردة</span>
+              <span class="ministry-school-chip"><b>${s.avg_streak}</b> متوسط</span>
             </div>
           </div>`).join('')
       : `<p class="school-list-empty">لسه مفيش مدارس مسجّلة على المنصة</p>`;
@@ -1340,16 +1349,15 @@ async function renderLeaderboard() {
           const rank = i + 1;
           const topClass = rank <= 3 ? `top${rank}` : '';
           const isMe = currentUser.role === 'student' && s.id === currentUser.id;
-          const medal = rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : `#${rank}`;
           return `
             <div class="leaderboard-row ${topClass} ${isMe ? 'is-me' : ''}">
-              <span class="leaderboard-rank">${medal}</span>
+              <span class="leaderboard-rank" aria-hidden="true">${rank}</span>
               <div class="school-person-avatar">${initialsOf(s.full_name)}</div>
               <div class="leaderboard-body">
-                <div class="leaderboard-name">${escapeHtml(s.full_name)}${isMe ? ' (إنت)' : ''}</div>
-                <div class="leaderboard-sub">${gradeLabel(s.grade)} ·  ${s.current_streak} يوم</div>
+                <div class="leaderboard-name"><span class="lb-name-text">${escapeHtml(s.full_name)}</span>${isMe ? '<span class="lb-you">إنت</span>' : ''}</div>
+                <div class="leaderboard-sub">${gradeLabel(s.grade)} · ${s.current_streak} يوم</div>
               </div>
-              <div class="leaderboard-points">${s.points} نقطة</div>
+              <div class="leaderboard-points"><b>${s.points}</b><span>نقطة</span></div>
             </div>`;
         }).join('')
       : `<p class="school-list-empty">لسه مفيش طلاب لهم نقاط في القائمة دي</p>`;
@@ -1852,11 +1860,61 @@ function gradeQuiz(quiz) {
 // ── 10. RENDER RESPONSE ────────────────────────────────────────
 
 // ── تحويل رد الموديل لنص منسّق: عناوين، نقاط، اقتباسات، وخط فاصل — من غير أي ماركداون خام ──
+// ── 10a. المعادلات والكود: فورمة صغيرة بـ CSS، من غير أي مكتبة ──
+// فكرة الشغل: بنسيب العربي زي ما هو، وبنلف أي رموز لاتينية أو رياضية
+// في عنصر dir="ltr" مع unicode-bidi:isolate عشان السطر العربي ما يتكسرش.
+const AR_TEXT = /[\u0600-\u06FF\u0750-\u077F]/;
+const MATH_WORDS = /^(sin|cos|tan|cot|sec|csc|log|ln|lim|max|min|abs|sqrt|dx|dy|dt|deg|cm|mm|km|kg|ms|mol|rad|mod|gcd|lcm)$/i;
+const MATH_OPERATORS = /[=<>≤≥±×÷√∫^]/;
+const MATH_VALUES = /[0-9\u03b1-\u03c9π°²³]/;
+
+function mathEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// x^2 → <sup>2</sup> ، H_2O → <sub>2</sub>
+function mathScripts(html) {
+  return String(html)
+    .replace(/\^\{([^{}]{1,14})\}/g, '<sup>$1</sup>')
+    .replace(/\^([0-9A-Za-z+\-]{1,6})/g, '<sup>$1</sup>')
+    .replace(/_\{([^{}]{1,14})\}/g, '<sub>$1</sub>')
+    .replace(/_([0-9A-Za-z]{1,4})(?![A-Za-z])/g, '<sub>$1</sub>');
+}
+
+// سطر كامل معادلة؟ (من غير عربي، وفيه عملية رياضية، ومفيهوش كلام إنجليزي)
+function looksLikeFormula(line) {
+  const s = String(line).replace(/[`*_]/g, '').trim();
+  if (!s || s.length > 160) return false;
+  if (AR_TEXT.test(s)) return false;
+  if (/[:：]$/.test(s)) return false;
+  if (!MATH_OPERATORS.test(s)) return false;
+  const assignmentOnly = /^[A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*.+$/.test(s);
+  if (!MATH_VALUES.test(s) && !assignmentOnly) return false;
+  if (s.split(/\s+/).length > 20) return false;
+  const words = s.match(/[A-Za-z]{3,}/g) || [];
+  if (words.some(w => !MATH_WORDS.test(w))) return false;
+  return true;
+}
+
+// معادلة جوه سطر عربي: بنلف الجزء اللاتيني/الرياضي بس
+const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF]{1,30})/g;
+function mathInline(html) {
+  return String(html)
+    .split(/(<code>[\s\S]*?<\/code>)/g)
+    .map((chunk, i) => {
+      if (i % 2 === 1) return chunk;
+      return chunk.replace(MATH_RUN, (m, pre, run) =>
+        pre + '<span class="math-inline" dir="ltr">' + mathScripts(mathEsc(run.trim())) + '</span>');
+    })
+    .join('');
+}
+
 function inlineMd(str) {
-  return String(str)
+  const html = String(str)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
+  return mathInline(html);
 }
 
 function formatAiText(raw) {
@@ -1867,9 +1925,24 @@ function formatAiText(raw) {
   const lines = t.split('\n');
   const out = [];
   let list = null;
+  let code = null;   // { lang, buf } — كتلة كود مفتوحة
   const closeList = () => { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
+  const flushCode = () => {
+    if (!code) return;
+    const label = code.lang ? '<span class="code-lang">' + escapeHtml(code.lang) + '</span>' : '';
+    out.push('<div class="code-block">' + label + '<pre dir="ltr"><code>' + code.buf.join('\n') + '</code></pre></div>');
+    code = null;
+  };
   for (const rawLine of lines) {
-    const line = rawLine.trim();
+    const trimmed = rawLine.trim();
+    const fence = trimmed.match(/^```\s*([A-Za-z0-9+#._-]{0,14})\s*$/);
+    if (code) {
+      if (fence) flushCode();
+      else code.buf.push(escapeHtml(rawLine));
+      continue;
+    }
+    if (fence) { closeList(); code = { lang: fence[1] || '', buf: [] }; continue; }
+    const line = trimmed;
     if (!line) { closeList(); continue; }
     if (/^([-*_=])\1{2,}$/.test(line)) { closeList(); out.push('<hr>'); continue; }
     if (/^>/.test(line)) { closeList(); out.push('<blockquote>' + inlineMd(line.replace(/^>\s?/, '')) + '</blockquote>'); continue; }
@@ -1877,9 +1950,15 @@ function formatAiText(raw) {
     if (h) { closeList(); out.push('<h3>' + inlineMd(h[1]) + '</h3>'); continue; }
     const li = line.match(/^(?:[-•*+]|\d+[.)])\s+(.+)$/);
     if (li) { (list = list || []).push('<li>' + inlineMd(li[1]) + '</li>'); continue; }
+    if (looksLikeFormula(line)) {
+      closeList();
+      out.push('<div class="math-block" dir="ltr">' + mathScripts(mathEsc(line)) + '</div>');
+      continue;
+    }
     closeList();
     out.push('<p>' + inlineMd(line) + '</p>');
   }
+  flushCode();
   closeList();
   return out.join('');
 }

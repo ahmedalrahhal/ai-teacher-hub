@@ -567,9 +567,9 @@ app.get('/api/teacher/dashboard', auth.requireAuth, auth.requireRole('teacher'),
 app.get('/api/ministry/dashboard', auth.requireAuth, auth.requireRole('ministry'), async (req, res) => {
   const today = todayStrServer();
 
-  const totalSchools = await db.prepare('SELECT COUNT(*) AS c FROM schools').get().c;
-  const totalStudents = await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'student'").get().c;
-  const totalTeachers = await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'teacher'").get().c;
+  const totalSchools = (await db.prepare('SELECT COUNT(*) AS c FROM schools').get()).c;
+  const totalStudents = (await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'student'").get()).c;
+  const totalTeachers = (await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'teacher'").get()).c;
 
   const activeTodayRow = await db.prepare(`
     SELECT COUNT(*) AS c FROM users u JOIN streaks s ON s.user_id = u.id
