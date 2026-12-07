@@ -27,8 +27,8 @@
   transform-origin:50% 100%;
   transform:rotateX(74deg) translateZ(-60px) translateY(var(--df-scroll,0px));
   background-image:
-    linear-gradient(to right, rgba(50,30,72,.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(50,30,72,.16) 1px, transparent 1px);
+    linear-gradient(to right, rgba(16,26,51,.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16,26,51,.16) 1px, transparent 1px);
   background-size:58px 58px;
   -webkit-mask-image:linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 42%, transparent 82%);
   mask-image:linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 42%, transparent 82%);
@@ -37,15 +37,15 @@
 .depth-field .df-halo{
   position:absolute; width:min(1100px,140vw); aspect-ratio:1; border-radius:50%;
   top:-38%; left:50%; translate:-50% 0;
-  background:radial-gradient(circle at 50% 50%, rgba(101,220,213,.20), rgba(67,99,126,.12) 42%, transparent 68%);
+  background:radial-gradient(circle at 50% 50%, rgba(192,138,30,.20), rgba(29,59,143,.12) 42%, transparent 68%);
   filter:blur(28px);
   transform:translate3d(calc(var(--df-px,0) * 18px), calc(var(--df-py,0) * 14px), 0);
   transition:transform .6s cubic-bezier(.16,1,.3,1);
 }
 .depth-field .df-dot{
   position:absolute; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(101,220,213,.55) 45%, rgba(67,99,126,.25) 75%);
-  box-shadow:0 6px 18px -6px rgba(50,30,72,.35), inset 0 -2px 6px rgba(50,30,72,.18);
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(192,138,30,.55) 45%, rgba(29,59,143,.25) 75%);
+  box-shadow:0 6px 18px -6px rgba(16,26,51,.35), inset 0 -2px 6px rgba(16,26,51,.18);
   opacity:.55;
   transform:translate3d(calc(var(--df-px,0) * var(--pd,14px)), calc(var(--df-py,0) * var(--pd,14px) + var(--df-scroll,0px) * var(--ps,0)), 0);
   transition:transform .7s cubic-bezier(.16,1,.3,1);
@@ -59,10 +59,10 @@
 /* خلفية أعمق شوية: تدرّج علوي ملوّن + ظل سفلي خفيف */
 .bg-base{
   background:
-    radial-gradient(ellipse 70% 46% at 78% -6%, rgba(101,220,213,.28) 0%, transparent 58%),
-    radial-gradient(ellipse 62% 42% at 12% 4%, rgba(67,99,126,.20) 0%, transparent 62%),
-    radial-gradient(ellipse 90% 50% at 50% 108%, rgba(50,30,72,.14) 0%, transparent 60%),
-    linear-gradient(172deg,#EFFBF7 0%,#FBFEFF 42%,#F4FAF9 100%);
+    radial-gradient(ellipse 70% 46% at 78% -6%, rgba(192,138,30,.28) 0%, transparent 58%),
+    radial-gradient(ellipse 62% 42% at 12% 4%, rgba(29,59,143,.20) 0%, transparent 62%),
+    radial-gradient(ellipse 90% 50% at 50% 108%, rgba(16,26,51,.14) 0%, transparent 60%),
+    linear-gradient(172deg,#F6F2E8 0%,#FFFDF9 42%,#F7F3EA 100%);
 }
 
 /* ── 2. سطح المكتب: منظور للمحتوى ──────────────────────────── */
@@ -82,7 +82,7 @@
 .hero::after{
   content:''; position:absolute; z-index:-2;
   inset:-4px -2px 12px; border-radius:30px;
-  background:linear-gradient(160deg, rgba(101,220,213,.30), rgba(67,99,126,.16));
+  background:linear-gradient(160deg, rgba(192,138,30,.30), rgba(29,59,143,.16));
   filter:blur(18px);
   rotate:-.8deg;
   opacity:.9;
@@ -92,23 +92,23 @@
      من ورا الحروف الشفافة ويعمل شبح. العمق جاي من اللوحة الزجاج اللي وراه. */
   text-shadow:none;
 }
-.hero-title .gradient-text{ filter:drop-shadow(0 10px 18px rgba(50,30,72,.14)); }
+.hero-title .gradient-text{ filter:drop-shadow(0 10px 18px rgba(16,26,51,.14)); }
 .hero-badge{
-  box-shadow:0 6px 16px -8px rgba(67,99,126,.55), var(--edge);
+  box-shadow:0 6px 16px -8px rgba(29,59,143,.55), var(--edge);
   backdrop-filter:blur(8px);
 }
 .hero-stats{
   padding:10px 18px; border-radius:var(--r-pill);
   background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.55));
   border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 12px 26px -18px rgba(50,30,72,.5), var(--edge);
+  box-shadow:0 12px 26px -18px rgba(16,26,51,.5), var(--edge);
   width:max-content; margin:0 auto;
 }
 
 /* ── 4. الكروت: زجاج بعمق + توهج بيتبع المؤشر ──────────────── */
 .card, .response-card, .lesson-card, .lesson-grid-card, .dstat-card,
 .planner-day-card, .parent-child-card, .a11y-panel, .auth-card{
-  box-shadow:var(--d2), var(--edge), 0 30px 60px -34px rgba(42,144,137,.42);
+  box-shadow:var(--d2), var(--edge), 0 30px 60px -34px rgba(29,59,143,.42);
   border-color:rgba(255,255,255,.8);
   transition:box-shadow .3s var(--ease), translate .3s var(--ease), rotate .3s var(--ease), border-color .3s var(--ease);
 }
@@ -128,28 +128,28 @@
   border-color:rgba(255,255,255,.95);
 }
 .dstat-card{background:linear-gradient(168deg, rgba(255,255,255,.99), rgba(246,255,253,.92))}
-.dstat-card.depth-lift{box-shadow:var(--d3), 0 0 0 1px rgba(101,220,213,.25), var(--edge)}
+.dstat-card.depth-lift{box-shadow:var(--d3), 0 0 0 1px rgba(192,138,30,.25), var(--edge)}
 
 /* ── 5. الأزرار والتبويبات: عمق وسلوك ضغط ──────────────────── */
 .action-btn{
-  box-shadow:0 10px 22px -14px rgba(50,30,72,.6), var(--edge);
+  box-shadow:0 10px 22px -14px rgba(16,26,51,.6), var(--edge);
   transition:box-shadow .25s var(--ease), translate .18s var(--ease), background .25s var(--ease);
 }
-.action-btn:hover{translate:0 -2px; box-shadow:0 18px 30px -16px rgba(50,30,72,.55), var(--edge)}
-.action-btn:active{translate:0 1px; box-shadow:0 4px 10px -8px rgba(50,30,72,.6), var(--edge)}
-.action-btn.active-btn{box-shadow:0 16px 30px -14px rgba(50,30,72,.7), var(--edge)}
+.action-btn:hover{translate:0 -2px; box-shadow:0 18px 30px -16px rgba(16,26,51,.55), var(--edge)}
+.action-btn:active{translate:0 1px; box-shadow:0 4px 10px -8px rgba(16,26,51,.6), var(--edge)}
+.action-btn.active-btn{box-shadow:0 16px 30px -14px rgba(16,26,51,.7), var(--edge)}
 .nav-pill{
   transition:background .2s var(--ease), box-shadow .25s var(--ease), translate .2s var(--ease), color .2s var(--ease);
 }
 .nav-pill.active{
-  box-shadow:0 10px 20px -12px rgba(50,30,72,.75), inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 10px 20px -12px rgba(16,26,51,.75), inset 0 1px 0 rgba(255,255,255,.35);
   translate:0 -1px;
 }
 .planner-generate-btn, .quiz-submit-btn{
-  box-shadow:0 16px 32px -18px rgba(50,30,72,.75), var(--edge);
+  box-shadow:0 16px 32px -18px rgba(16,26,51,.75), var(--edge);
   transition:translate .18s var(--ease), box-shadow .25s var(--ease);
 }
-.planner-generate-btn:hover, .quiz-submit-btn:hover{translate:0 -2px; box-shadow:0 22px 38px -18px rgba(50,30,72,.7), var(--edge)}
+.planner-generate-btn:hover, .quiz-submit-btn:hover{translate:0 -2px; box-shadow:0 22px 38px -18px rgba(16,26,51,.7), var(--edge)}
 .planner-generate-btn:active, .quiz-submit-btn:active{translate:0 1px}
 
 /* ── 6. عناصر فيها عمق خفيف ────────────────────────────────── */
@@ -199,34 +199,34 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:#fff}
 
 /* ░░ CONTRAST PASS ░░ خط أغمق، أكسنت أقوى، وخلفية أعمق تحت الزجاج */
 :root{
-  --txt-1:#08171F;
-  --txt-2:#1E3040;
-  --txt-3:#415565;
-  --ink-d:#0A1E2B;
-  --ink-m:#123448;
-  --ink-l:#1B5D6B;
+  --txt-1:#0B1428;
+  --txt-2:#2A3145;
+  --txt-3:#414A61;
+  --ink-d:#0F1B36;
+  --ink-m:#16306F;
+  --ink-l:#1D3B8F;
 }
 .bg-base{
   background:
     radial-gradient(1100px 620px at 78% -8%, rgba(24,120,116,.26), transparent 62%),
-    radial-gradient(900px 520px at 8% 8%, rgba(27,93,107,.20), transparent 60%),
-    linear-gradient(180deg,#DCEAEC 0%,#D2E3E6 34%,#C9DCE0 62%,#D7E7E9 100%) !important;
+    radial-gradient(900px 520px at 8% 8%, rgba(29,59,143,.20), transparent 60%),
+    linear-gradient(180deg,#E3E8F3 0%,#DDE3F0 34%,#D6DDEC 62%,#DEE4F0 100%) !important;
 }
 .brand-icon svg{width:58%;height:58%;display:block;filter:drop-shadow(0 0 6px rgba(127,227,220,.6))}
 .hero-title{
   font-size:clamp(1.75rem,5.2vw,3rem) !important;
   letter-spacing:-.5px;
-  background:linear-gradient(135deg,#08171F 0%,#123448 46%,#1B5D6B 100%);
+  background:linear-gradient(135deg,#0B1428 0%,#16306F 46%,#1D3B8F 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;
 }
-.hero-sub{color:#22323F !important;font-weight:600}
-.hero-badge{background:rgba(10,30,43,.10) !important;border-color:rgba(10,30,43,.26) !important;color:#0A1E2B !important}
-.stat-num{background-image:linear-gradient(135deg,#0A1E2B,#1B5D6B) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important;color:#0A1E2B}
-.stat-lbl{color:#415565 !important;font-weight:700}
-input::placeholder,textarea::placeholder{color:#5A6E7E !important;opacity:1 !important}
+.hero-sub{color:#1A2438 !important;font-weight:600}
+.hero-badge{background:rgba(16,26,51,.10) !important;border-color:rgba(16,26,51,.26) !important;color:#0F1B36 !important}
+.stat-num{background-image:linear-gradient(135deg,#0F1B36,#1D3B8F) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important;color:#0F1B36}
+.stat-lbl{color:#414A61 !important;font-weight:700}
+input::placeholder,textarea::placeholder{color:#5B6275 !important;opacity:1 !important}
 .card,.response-card,.lesson-card,.dstat-card,.hero::before{
-  border-color:rgba(10,30,43,.14) !important;
+  border-color:rgba(16,26,51,.14) !important;
 }
 
 /* ░░ SCENE 2 ░░ مشهد بعمق حقيقي: تلات مستويات بمنظور، تتحرك بسرعات مختلفة */
@@ -280,7 +280,7 @@ input::placeholder,textarea::placeholder{color:#5A6E7E !important;opacity:1 !imp
 .reveal.in{opacity:1; transform:none}
 .depth-lift{
   transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px) translateZ(14px);
-  box-shadow:0 26px 48px -22px rgba(8,23,31,.34), 0 4px 12px rgba(8,23,31,.10), 0 0 0 1px rgba(10,30,43,.06);
+  box-shadow:0 26px 48px -22px rgba(16,26,51,.34), 0 4px 12px rgba(16,26,51,.10), 0 0 0 1px rgba(16,26,51,.06);
 }
 
 /* انتقال التبويبات: المحتوى بيدخل مع حركة */

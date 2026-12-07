@@ -13,7 +13,7 @@
   function random(min, max) { return Math.random() * (max - min) + min; }
   function createParticle() {
     return { x: random(0,W), y: random(0,H), r: random(1,2.5), dx: random(-0.3,0.3), dy: random(-0.5,-0.1),
-      opacity: random(0.1,0.5), color: Math.random()>0.6?'#3b71ff':Math.random()>0.5?'#38d9f5':'#f0c040' };
+      opacity: random(0.1,0.5), color: Math.random()>0.6?'#1D3B8F':Math.random()>0.5?'#C08A1E':'#C08A1E' };
   }
   function draw() {
     ctx.clearRect(0,0,W,H);
@@ -2340,7 +2340,7 @@ document.addEventListener('keydown', e=>{
 // ── 17. INIT ──────────────────────────────────────────────────
 setUIState('empty');
 if('speechSynthesis' in window) ensureVoicesLoaded(); // نبدأ تحميل الأصوات بدري من فتح الصفحة
-console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','background:#2552be;color:#fff;font-size:14px;padding:8px 16px;border-radius:8px;');
+console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','background:#16306F;color:#fff;font-size:14px;padding:8px 16px;border-radius:8px;');
 
 /* ══════════════════════════════════════════════════════════════
    18. إضافات سهولة الوصول: تباين عالي، تباعد نص، تقليل حركة
