@@ -109,14 +109,49 @@
     }
     return null;
   }
-  function settleLegal() {
-    var b = limits(), y = orb.y, tries = 0;
-    while (!legalAt(orb.x, y) && tries < 8) { y -= 22; tries++; if (y < b.minY) break; }
-    if (tries && tries < 8) { place(orb.x, clamp(y, b.minY, b.maxY)); return; }
-    if (!legalAt(orb.x, orb.y)) {
-      var otherX = orb.x + SIZE / 2 < vw() / 2 ? b.maxX : b.minX;
-      place(otherX, b.maxY);
+  /* مستطيلات خانات الإدخال الظاهرة: الحافة مش بتنضّف خانة عرضها شبه كامل،
+     فالحل فوقها أو تحتها. */
+  function fieldRects() {
+    var out = [], els = document.querySelectorAll('textarea, input:not([type=hidden]), select, [contenteditable="true"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && el.closest('#fgDock')) continue;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (r.bottom < 0 || r.top > vh()) continue;
+      out.push(r);
     }
+    return out;
+  }
+  function clearsFields(x, y) {
+    var rs = fieldRects();
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      if (x + SIZE > r.left && x < r.right && y + SIZE > r.top && y < r.bottom) return false;
+    }
+    return true;
+  }
+  function settleLegal() {
+    var b = limits();
+    if (clearsFields(orb.x, orb.y) && legalAt(orb.x, orb.y)) return;
+    var rs = fieldRects(), hit = null, i;
+    for (i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      if (orb.x + SIZE > r.left && orb.x < r.right && orb.y + SIZE > r.top && orb.y < r.bottom) { hit = r; break; }
+    }
+    if (hit) {
+      var cands = [hit.top - SIZE - 8, hit.bottom + 8];
+      for (var c = 0; c < cands.length; c++) {
+        var y = clamp(cands[c], b.minY, b.maxY);
+        if (clearsFields(orb.x, y) && legalAt(orb.x, y)) { place(orb.x, y); return; }
+      }
+    }
+    if (clearsFields(orb.x, orb.y)) return;
+    var otherX = orb.x + SIZE / 2 < vw() / 2 ? b.maxX : b.minX;
+    if (clearsFields(otherX, orb.y) && legalAt(otherX, orb.y)) { place(otherX, orb.y); return; }
+    place(otherX, b.maxY);
   }
 
   function onDown(e) {
