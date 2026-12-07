@@ -128,7 +128,7 @@ body{color:var(--txt-1)}
 .voice-entry-title{font-size:1rem !important; font-weight:800 !important; color:var(--txt-1) !important}
 .voice-entry-sub{font-size:.8rem !important; color:var(--txt-3) !important; font-weight:600 !important}
 .voice-entry-arrow{
-  width:30px; height:30px; border-radius:50%; background:#F1F5F5; flex:none;
+  width:30px; height:30px; border-radius:50%; background:var(--sand-xl); flex:none;
   position:relative; font-size:0;
 }
 .voice-entry-arrow::before{

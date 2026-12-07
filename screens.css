@@ -187,12 +187,12 @@
 .ai-spinner{display:none !important}
 .loading-text{font-size:.82rem; font-weight:700; color:var(--txt-3); margin:0}
 .skel{display:flex; flex-direction:column; gap:12px; width:100%; max-width:56ch; margin:0 auto}
-.skel span{display:block; height:12px; border-radius:7px; background:#E9EFF0; animation:skelpulse 1.6s ease-in-out infinite}
-.skel span:nth-child(1){height:17px; width:48%; background:#DCE7E8}
+.skel span{display:block; height:12px; border-radius:7px; background:var(--sand-xl); animation:skelpulse 1.6s ease-in-out infinite}
+.skel span:nth-child(1){height:17px; width:48%; background:var(--br)}
 .skel span:nth-child(2){width:100%}
 .skel span:nth-child(3){width:93%; animation-delay:.12s}
 .skel span:nth-child(4){width:86%; animation-delay:.24s}
-.skel span:nth-child(5){height:58px; width:100%; border-radius:12px; background:#E3EDEE; animation-delay:.36s}
+.skel span:nth-child(5){height:58px; width:100%; border-radius:12px; background:var(--br); animation-delay:.36s}
 @keyframes skelpulse{0%,100%{opacity:.5}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){ .skel span{animation:none; opacity:.85} }
 html.a11y-mode .skel span, html.a11y-reduce-motion .skel span{animation:none !important; opacity:.9}

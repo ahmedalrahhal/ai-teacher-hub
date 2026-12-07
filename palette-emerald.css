@@ -241,3 +241,30 @@ html.a11y-contrast .card-label em{background:#fff !important; border:2px solid #
 html.a11y-contrast .btn-primary,
 html.a11y-contrast .ask-btn,
 html.a11y-contrast .planner-generate-btn{background:#000 !important; color:#fff !important; border-color:#000 !important}
+
+/* ── 12. إكمال: أسطح زمردية لازم ترجع أبيض بنص أسود في الوضعين ──
+   كارت الإحصائيات وكارت الترتيب وبطاقة السلسلة بيحملوا خلفية زمردية
+   في الوضع العادي، فكان النص الأبيض بيختفي لما السطح يرجع أبيض. */
+html.a11y-mode .dstat-card,
+html.a11y-mode .my-rank-card,
+html.a11y-mode .streak-widget,
+html.a11y-contrast .dstat-card,
+html.a11y-contrast .my-rank-card,
+html.a11y-contrast .streak-widget{
+  background:#fff !important; background-image:none !important;
+  border:2px solid var(--a11y-rule) !important; box-shadow:none !important;
+}
+html.a11y-mode .dstat-card *,
+html.a11y-mode .my-rank-card *,
+html.a11y-mode .streak-widget *{
+  color:var(--a11y-ink) !important; -webkit-text-fill-color:var(--a11y-ink) !important;
+}
+html.a11y-contrast .dstat-card *,
+html.a11y-contrast .my-rank-card *,
+html.a11y-contrast .streak-widget *{
+  color:#000 !important; -webkit-text-fill-color:#000 !important;
+}
+html.a11y-mode .tabbar-btn{color:var(--a11y-ink) !important}
+html.a11y-contrast .tabbar-btn{color:#000 !important}
+html.a11y-mode .tabbar-btn.active{background:var(--a11y-ink) !important; color:#fff !important}
+html.a11y-contrast .tabbar-btn.active{background:#000 !important; color:#fff !important}

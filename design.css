@@ -195,7 +195,7 @@ html.a11y-mode .a11y-panel-overlay{background:rgba(11,26,22,.86) !important}
 .more-sheet-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
 .more-sheet-item{
   display:flex; align-items:center; gap:10px; padding:14px 12px; min-height:56px;
-  background:#F4F7F8; border:1px solid var(--rule); border-radius:14px;
+  background:var(--sand-xl); border:1px solid var(--rule); border-radius:14px;
   font-family:inherit; font-size:.9rem; font-weight:800; color:#17332F; cursor:pointer; text-align:right;
 }
 .more-sheet-item .ico{width:20px;height:20px;color:#0A4F47}

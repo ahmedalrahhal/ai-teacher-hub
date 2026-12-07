@@ -262,7 +262,7 @@
 .planner-tips{
   margin-top:18px;
   padding:14px 16px;
-  background:#F7FBFA;
+  background:var(--sand-xl);
   border:1px solid rgba(14,110,99,.14);
   border-radius:14px;
 }
@@ -425,7 +425,7 @@
 .ministry-school-chip{
   font-size:.66rem;
   color:var(--txt-2);
-  background:#F6F8FA;
+  background:var(--sand-xl);
   border:1px solid rgba(11,26,22,.1);
   border-radius:8px;
   padding:3px 8px;
@@ -480,7 +480,7 @@
 .a11y-panel-btns{gap:6px}
 .a11y-panel-btns button{
   border-radius:10px;
-  background:#F6F8FA;
+  background:var(--sand-xl);
   border:1px solid rgba(11,26,22,.12);
   color:var(--txt-2);
   font-weight:800;
