@@ -1,0 +1,166 @@
+/* ============================================================
+   surfaces.css — عمق ووزن وترتيب طباعي، من غير أي تغيير في الباليت.
+   كل القيم هنا من التوكنز الموجودة أصلاً (--accent, --br-hi, --bg2, …)
+   أو من نفس حبر الباليت rgba(50,30,72,…) اللي الظلال بتستخدمه.
+   مفيش لون جديد، ومفيش تغيير في الترتيب أو الهيكل.
+   ============================================================ */
+
+/* ── 1. الأسطح: الكارت أبيض بحدود واضحة وظل بيشيله عن الصفحة ── */
+.card,
+.dstat-card,
+.lesson-grid-card,
+.badge-card,
+.my-rank-card,
+.a11y-panel,
+.auth-card,
+.plan-table-wrap{
+  background:var(--bg2) !important;
+  border:1px solid var(--br-hi) !important;
+  box-shadow:0 1px 2px rgba(50,30,72,.07), 0 20px 38px -30px rgba(50,30,72,.8) !important;
+}
+.card:hover,
+.dstat-card:hover{
+  box-shadow:0 1px 2px rgba(50,30,72,.08), 0 26px 44px -30px rgba(50,30,72,.85) !important;
+}
+/* الحدود الداخلية أوضح شوية عشان الصفوف تبان مقسّمة */
+.school-person-row,
+.dash-activity-item,
+.leaderboard-row,
+.ministry-school-row{border-top-color:var(--br) !important}
+
+/* ── 2. سطح تيل ممتلئ واحد في كل شاشة ─────────────────────── */
+.nav-pill.active{
+  background:var(--accent) !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  color:var(--txt-d) !important;
+  box-shadow:0 10px 22px -16px rgba(14,124,116,.95) !important;
+}
+.streak-widget{
+  background:var(--accent) !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  padding:18px !important;
+  gap:14px !important;
+  backdrop-filter:none !important;
+  box-shadow:0 16px 30px -22px rgba(14,124,116,.95) !important;
+}
+.streak-widget .streak-count{color:#fff !important; font-size:1.24rem !important}
+.streak-widget .streak-sub{color:rgba(255,255,255,.88) !important; font-size:.8rem !important; margin-top:3px !important}
+.streak-widget .streak-today{
+  color:#fff !important;
+  background:rgba(255,255,255,.18) !important;
+  border-color:rgba(255,255,255,.34) !important;
+  font-size:.74rem !important;
+  padding:6px 12px !important;
+}
+.streak-flame{font-size:2.1rem !important}
+.streak-widget.active .streak-flame{filter:none !important}
+
+.dashboard-stats-grid .dstat-card:first-child{
+  background:var(--accent) !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:0 16px 30px -22px rgba(14,124,116,.95) !important;
+}
+.dashboard-stats-grid .dstat-card:first-child .dstat-num{color:#fff !important}
+.dashboard-stats-grid .dstat-card:first-child .dstat-label{color:rgba(255,255,255,.9) !important; opacity:1 !important}
+
+.my-rank-card{
+  background:var(--accent) !important;
+  background-image:none !important;
+  border-color:transparent !important;
+}
+.my-rank-card .my-rank-num,
+.my-rank-card .my-rank-points{color:#fff !important}
+.my-rank-card .my-rank-title{color:rgba(255,255,255,.86) !important}
+
+.plan-table thead th{
+  background:var(--accent) !important;
+  background-image:none !important;
+  color:#fff !important;
+}
+
+/* ── 3. الأيقونات: صندوق أكبر، خلفية تيل حقيقية، خط أتخن ───── */
+.card-icon-badge{
+  width:40px !important; height:40px !important;
+  border-radius:12px !important;
+  background:rgba(14,124,116,.13) !important;
+  border:1px solid rgba(14,124,116,.3) !important;
+  color:var(--accent-deep) !important;
+}
+.card-icon-badge .ico{width:19px !important; height:19px !important; stroke-width:2 !important}
+.card-icon-badge.terra{
+  background:rgba(231,180,75,.2) !important;
+  border-color:rgba(231,180,75,.46) !important;
+  color:#8A5A08 !important;
+}
+.btn-icon-wrap{
+  width:42px !important; height:42px !important;
+  border-radius:12px !important;
+  background:rgba(14,124,116,.12) !important;
+  border:1px solid rgba(14,124,116,.28) !important;
+  color:var(--accent-deep) !important;
+}
+.btn-icon-wrap .ico{width:20px !important; height:20px !important; stroke-width:2 !important}
+.dash-activity-icon{
+  width:36px !important; height:36px !important;
+  border-radius:11px !important;
+  background:rgba(14,124,116,.13) !important;
+  border:1px solid rgba(14,124,116,.26) !important;
+  color:var(--accent-deep) !important;
+}
+.dash-activity-icon .ico{width:19px !important; height:19px !important; stroke-width:2 !important}
+.badge-icon{
+  width:44px !important; height:44px !important;
+  border-radius:13px !important;
+  background:rgba(14,124,116,.12) !important;
+  border:1px solid rgba(14,124,116,.26) !important;
+  font-size:1.3rem !important;
+}
+.badge-card.earned .badge-icon{
+  background:rgba(231,180,75,.26) !important;
+  border-color:rgba(231,180,75,.5) !important;
+}
+
+/* ── 4. الترتيب الطباعي: عنوان، تسمية، نص — كل واحد ليه وزنه ── */
+.card-title,.section-title{font-size:1.34rem !important; letter-spacing:-.3px; line-height:1.25}
+.card-header h2,.card-header h3{font-size:1.06rem !important; letter-spacing:-.1px}
+.card-label{font-size:.78rem !important; font-weight:800 !important; letter-spacing:.2px}
+.card-sub,.card-hint{font-size:.74rem !important; line-height:1.7}
+.dstat-num{font-size:1.74rem !important}
+.dstat-label{font-size:.72rem !important; letter-spacing:.2px}
+.badge-title{font-size:.7rem !important}
+.leaderboard-name{font-size:.9rem !important}
+.school-person-name{font-size:.88rem !important}
+.plan-table{font-size:.88rem}
+.plan-table thead th{font-size:.8rem !important; letter-spacing:.3px}
+
+/* كبسولة "اسأل سؤال النهاردة" على السطح التيل: أبيض صلب بنص تيل غامق */
+.streak-widget .streak-today{
+  background:var(--bg2) !important;
+  border-color:rgba(255,255,255,.6) !important;
+  color:var(--accent-deep) !important;
+}
+
+/* ── 5. أسطح داخلية كانت شفافة على شفاف ─────────────────────── */
+.action-btn,
+.voice-entry-btn{
+  background:var(--bg2) !important;
+  border:1px solid var(--br) !important;
+  box-shadow:0 1px 2px rgba(50,30,72,.05), 0 12px 24px -22px rgba(50,30,72,.7) !important;
+}
+.action-btn:hover,
+.voice-entry-btn:hover{
+  border-color:var(--br-hi) !important;
+  box-shadow:0 1px 2px rgba(50,30,72,.06), 0 18px 30px -22px rgba(50,30,72,.8) !important;
+}
+
+/* صفوف النشاط: النص والخط الفاصل قريبين، مش سايبة فراغ */
+.dash-activity-item{
+  align-items:center !important;
+  padding:12px 0 !important;
+  gap:12px !important;
+}
+.dash-activity-snippet{line-height:1.55 !important}
+.badge-card{padding:14px 6px 12px !important; gap:7px !important}
