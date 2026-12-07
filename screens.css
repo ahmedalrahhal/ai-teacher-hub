@@ -24,8 +24,8 @@
 .dstat-label{font-size:.7rem; font-weight:700; color:var(--txt-3); text-align:center}
 /* السلسلة هي الرقم اللي يهم في النص العلوي */
 .dashboard-stats-grid .dstat-card:first-child{
-  background:linear-gradient(165deg, rgba(14,110,103,.10), rgba(14,110,103,.03)) !important;
-  border-color:rgba(14,110,103,.28) !important;
+  background:linear-gradient(165deg, rgba(14,110,99,.10), rgba(14,110,99,.03)) !important;
+  border-color:rgba(14,110,99,.28) !important;
 }
 .dashboard-stats-grid .dstat-card:first-child .dstat-num{color:var(--accent-deep)}
 .dashboard-stats-grid .dstat-card:first-child .dstat-label{color:var(--accent-deep); opacity:.85}
@@ -33,20 +33,20 @@
 /* الأزرار اللي بتودّي لمكان تاني = الخطوة الجاية، فلازم تبان */
 #dashGoToPlannerBtn{
   background:var(--accent) !important; color:#fff !important;
-  border-color:transparent !important; box-shadow:0 4px 12px rgba(14,110,103,.22) !important;
+  border-color:transparent !important; box-shadow:0 4px 12px rgba(14,110,99,.22) !important;
   font-weight:800 !important;
 }
 #dashGoToPlannerBtn:hover{background:var(--accent-deep) !important; transform:translateY(-1px)}
 .badges-count-chip{
   margin-inline-start:auto; font-size:.72rem; font-weight:800;
-  color:var(--accent-deep); background:rgba(14,110,103,.10);
-  border:1px solid rgba(14,110,103,.18); border-radius:999px; padding:3px 10px;
+  color:var(--accent-deep); background:rgba(14,110,99,.10);
+  border:1px solid rgba(14,110,99,.18); border-radius:999px; padding:3px 10px;
 }
 
 /* حالة فاضية مفهومة، مش سطر رمادي تايه */
 .dash-plan-empty, .dash-activity-empty, .school-list-empty{
   font-size:.87rem; color:var(--txt-3); line-height:1.8; margin:0;
-  background:#F7FAFA; border:1px dashed var(--hair-2); border-radius:12px;
+  background:#F7F1E4; border:1px dashed var(--hair-2); border-radius:12px;
   padding:16px 14px; text-align:center;
 }
 .dash-plan-preview p{margin:0 0 8px}
@@ -59,7 +59,7 @@
 .dash-activity-icon{
   flex:0 0 auto; width:32px; height:32px; border-radius:10px;
   display:grid; place-items:center; font-size:.95rem;
-  background:rgba(14,110,103,.08); color:var(--accent-deep);
+  background:rgba(14,110,99,.08); color:var(--accent-deep);
 }
 .dash-activity-body{min-width:0}
 .dash-activity-snippet{font-size:.88rem; font-weight:700; color:var(--txt-1); line-height:1.6}
@@ -75,7 +75,7 @@
 .badge-card.locked{opacity:1 !important; filter:none !important}
 .badge-icon{
   width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
-  font-size:1.15rem; background:rgba(14,110,103,.08);
+  font-size:1.15rem; background:rgba(14,110,99,.08);
 }
 .badge-card.locked .badge-icon{background:rgba(16,38,60,.05); filter:grayscale(.55); opacity:.75}
 .badge-title{font-size:.76rem !important; font-weight:800; color:var(--txt-1); line-height:1.35}
@@ -85,16 +85,16 @@
   border-radius:999px; font-size:.6rem; font-weight:800; line-height:16px;
   color:var(--accent-deep); text-align:center;
   background-color:rgba(16,38,60,.06);
-  background-image:linear-gradient(rgba(14,110,103,.30), rgba(14,110,103,.30));
+  background-image:linear-gradient(rgba(14,110,99,.30), rgba(14,110,99,.30));
   background-repeat:no-repeat;
   background-size:var(--p,0%) 100%;
   background-position:right center;
 }
 .badge-card.earned{
-  background:linear-gradient(165deg, rgba(14,110,103,.10), rgba(231,180,75,.08)) !important;
-  border-color:rgba(14,110,103,.26) !important;
+  background:linear-gradient(165deg, rgba(14,110,99,.10), rgba(201,162,39,.08)) !important;
+  border-color:rgba(14,110,99,.26) !important;
 }
-.badge-card.earned .badge-icon{background:rgba(231,180,75,.22)}
+.badge-card.earned .badge-icon{background:rgba(201,162,39,.22)}
 
 @media (max-width:600px){
   .dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
@@ -107,16 +107,16 @@
 .response-header{
   display:flex !important; align-items:center; justify-content:space-between; gap:10px;
   padding:11px 14px !important; margin:0 0 0 !important;
-  border-bottom:1px solid var(--hair); background:#FBFDFD;
+  border-bottom:1px solid var(--hair); background:#FDFAF3;
 }
 .response-badge{
   font-size:.74rem !important; font-weight:800 !important;
   border-radius:999px !important; padding:5px 13px !important;
-  background:rgba(14,110,103,.10) !important; color:var(--accent-deep) !important;
-  border:1px solid rgba(14,110,103,.20) !important;
+  background:rgba(14,110,99,.10) !important; color:var(--accent-deep) !important;
+  border:1px solid rgba(14,110,99,.20) !important;
 }
-.response-badge.badge-summarize{background:rgba(67,99,126,.10) !important; color:#3B5A72 !important; border-color:rgba(67,99,126,.22) !important}
-.response-badge.badge-questions{background:rgba(231,180,75,.18) !important; color:#8A5A08 !important; border-color:rgba(231,180,75,.35) !important}
+.response-badge.badge-summarize{background:rgba(23,51,47,.10) !important; color:#3B5A72 !important; border-color:rgba(23,51,47,.22) !important}
+.response-badge.badge-questions{background:rgba(201,162,39,.18) !important; color:#8A6A0A !important; border-color:rgba(201,162,39,.35) !important}
 .response-badge.badge-homework{background:rgba(199,84,84,.10) !important; color:#9B3B3B !important; border-color:rgba(199,84,84,.22) !important}
 .response-badge.badge-quiz{background:rgba(120,86,180,.10) !important; color:#5B3E96 !important; border-color:rgba(120,86,180,.22) !important}
 .response-actions{display:flex !important; gap:8px; align-items:center}
@@ -130,7 +130,7 @@
 .icon-btn:hover{border-color:var(--accent) !important; color:var(--accent) !important; transform:translateY(-1px)}
 .icon-btn:active{transform:translateY(0) scale(.97)}
 .icon-btn svg{width:18px !important; height:18px !important}
-.icon-btn.active{border-color:var(--accent) !important; color:var(--accent) !important; background:rgba(14,110,103,.07) !important}
+.icon-btn.active{border-color:var(--accent) !important; color:var(--accent) !important; background:rgba(14,110,99,.07) !important}
 
 /* نص الرد: عرض مريح للقراية وإيقاع أقسام واضح */
 .response-body{
@@ -162,7 +162,7 @@
 .response-body > blockquote{
   margin:.9em 0 1.1em !important; padding:12px 15px !important;
   background:#F5FAFA !important; border:0 !important;
-  border-inline-start:3px solid rgba(14,110,103,.45) !important;
+  border-inline-start:3px solid rgba(14,110,99,.45) !important;
   border-radius:10px !important;
   color:var(--txt-2) !important; font-weight:600 !important; line-height:1.85;
 }

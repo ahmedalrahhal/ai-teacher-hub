@@ -22,7 +22,7 @@
 }
 .aurora-1{
   width:min(64vw,760px); height:min(64vw,760px); top:-4%; right:-2%;
-  background:radial-gradient(circle at 50% 50%, rgba(14,110,103,.55), rgba(14,110,103,.16) 46%, transparent 70%);
+  background:radial-gradient(circle at 50% 50%, rgba(14,110,99,.55), rgba(14,110,99,.16) 46%, transparent 70%);
   animation:au-a 26s ease-in-out infinite alternate;
 }
 .aurora-2{
@@ -32,7 +32,7 @@
 }
 .aurora-3{
   width:min(48vw,540px); height:min(48vw,540px); top:22%; left:30%;
-  background:radial-gradient(circle at 50% 50%, rgba(101,220,213,.42), transparent 68%);
+  background:radial-gradient(circle at 50% 50%, rgba(14,110,99,.42), transparent 68%);
   animation:au-c 41s ease-in-out infinite alternate;
 }
 @keyframes au-a{
@@ -52,9 +52,9 @@
 .hero{ rotate:x(var(--hx,0deg)) y(var(--hy,0deg)); }
 .hero::before{
   box-shadow:
-    0 52px 96px -46px rgba(14,110,103,.50),
-    0 26px 52px -32px rgba(12,20,23,.30),
-    0 1px 2px rgba(12,20,23,.05) !important;
+    0 52px 96px -46px rgba(14,110,99,.50),
+    0 26px 52px -32px rgba(11,26,22,.30),
+    0 1px 2px rgba(11,26,22,.05) !important;
 }
 .hero::before{ animation:hero-float 9s ease-in-out infinite alternate; }
 @keyframes hero-float{
@@ -64,7 +64,7 @@
 
 /* ── 3. الكروت: لمعة بتتبع المؤشر (خلفية الكارت نفسها، مش طبقة فوق النص) ── */
 .card{
-  background-image:radial-gradient(320px circle at var(--mx,50%) var(--my,0%), rgba(14,110,103,.10), transparent 64%) !important;
+  background-image:radial-gradient(320px circle at var(--mx,50%) var(--my,0%), rgba(14,110,99,.10), transparent 64%) !important;
   background-color:#fff !important;
 }
 
@@ -77,12 +77,12 @@
     transition:transform .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease, border-color .22s ease;
   }
   .card.depth-lift{
-    box-shadow:0 26px 46px -30px rgba(12,20,23,.55), 0 1px 2px rgba(12,20,23,.05) !important;
-    border-color:#C9D4D8 !important;
+    box-shadow:0 26px 46px -30px rgba(11,26,22,.55), 0 1px 2px rgba(11,26,22,.05) !important;
+    border-color:#CFC2A6 !important;
   }
   .dstat-card.depth-lift, .lesson-grid-card.depth-lift{
-    box-shadow:0 22px 40px -28px rgba(12,20,23,.5) !important;
-    border-color:#C9D4D8 !important;
+    box-shadow:0 22px 40px -28px rgba(11,26,22,.5) !important;
+    border-color:#CFC2A6 !important;
   }
 }
 
@@ -145,6 +145,6 @@ html.a11y-mode .planner-generate-btn, html.a11y-mode .lgc-use-btn, html.a11y-mod
 /* الشفق بيدوب في خلفية الصفحة من فوق، عشان مايبانش كشريط ورا الهيدر */
 .aurora::after{
   content:''; position:absolute; inset:0 0 auto 0; height:150px; pointer-events:none;
-  background:linear-gradient(180deg, #F7FAFA 0%, rgba(247,250,250,0) 100%);
+  background:linear-gradient(180deg, #F7F1E4 0%, rgba(247,250,250,0) 100%);
 }
 @media (max-width:600px){ .aurora::after{height:90px} }
