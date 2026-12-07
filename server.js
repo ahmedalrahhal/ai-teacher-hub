@@ -984,7 +984,8 @@ app.post('/ask-ai', async (req, res) => {
     });
 
     if (!ai.ok) {
-      return res.status(502).json({ error: ai.error || 'AI Error' });
+      console.error('AI unavailable:', String(ai.error || '').slice(0, 160));
+      return res.status(503).json({ error: 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.' });
     }
 
     const answer = ai.content;
@@ -1209,7 +1210,15 @@ app.post('/generate-study-plan', async (req, res) => {
     });
 
     if (!ai.ok) {
-      return res.status(502).json({ error: ai.error || 'AI Error' });
+      console.warn('Planner model unavailable, using local plan:', String(ai.error || '').slice(0, 120));
+      const localOnly = buildLocalPlan(availableDays, cleanHours, subjects);
+      if (req.user) {
+        try {
+          await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
+            .run(req.user.id, 'study_plan', 'جدول محلي');
+        } catch {}
+      }
+      return res.json({ plan: localOnly, model: 'local' });
     }
 
     const raw = ai.content;
