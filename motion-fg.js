@@ -86,16 +86,28 @@
 
   /* مكان قانوني: مش فوق خانة كتابة ولا التاب بار ولا صندوق السؤال */
   function legalAt(x, y) {
-    var pts = [[x + SIZE / 2, y + SIZE / 2], [x + 6, y + SIZE - 6], [x + SIZE - 6, y + 6]];
+    var pts = [[x + SIZE / 2, y + SIZE / 2], [x + 6, y + SIZE - 6], [x + SIZE - 6, y + 6], [x + SIZE / 2, y - 4], [x + SIZE / 2, y + SIZE + 4]];
     for (var i = 0; i < pts.length; i++) {
-      var el = document.elementFromPoint(pts[i][0], pts[i][1]);
+      var el = underAt(pts[i][0], pts[i][1]);
       if (!el) continue;
-      if (el.closest && el.closest('#fgDock')) continue;
       if (el.closest && el.closest('#tabBar')) return false;
       if (el.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
       if (el.closest && el.closest('[contenteditable="true"]')) return false;
+      if (el.closest && el.closest('textarea, input, [contenteditable="true"]')) return false;
     }
     return true;
+  }
+  /* العنصر اللي تحت النقطة، مع تجاهل الكرة نفسها: elementFromPoint بيرجّع الكرة
+     لأنها مغطّية المكان، فكانت خانة الكتابة تحتها مستخبية ومش بتتكشف. */
+  function underAt(px, py) {
+    var list = document.elementsFromPoint ? document.elementsFromPoint(px, py) : [document.elementFromPoint(px, py)];
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (!el) continue;
+      if (el.closest && el.closest('#fgDock')) continue;
+      return el;
+    }
+    return null;
   }
   function settleLegal() {
     var b = limits(), y = orb.y, tries = 0;
