@@ -1583,6 +1583,62 @@ app.get('/health', async (req, res) => {
   res.json({ status: 'ok' });
 });
 
+// ── المنهج: صفوف → مواد → دروس → بنك أسئلة (من Turso، مش من الموديل) ──
+app.get('/api/curriculum/:grade', async (req, res) => {
+  const grade = parseInt(req.params.grade, 10);
+  if (!grade || grade < 1 || grade > 12) return res.status(400).json({ error: 'صف غير صحيح' });
+  try {
+    const subjects = await db.prepare('SELECT id, slug, name_ar, order_index FROM curriculum_subjects WHERE grade_code = ? ORDER BY order_index, id').all(grade);
+    const out = [];
+    for (const sub of subjects) {
+      const lessons = await db.prepare(`SELECT l.id, l.title, l.summary, l.minutes,
+          (SELECT COUNT(*) FROM question_bank q WHERE q.lesson_id = l.id) AS question_count
+        FROM curriculum_lessons l WHERE l.subject_id = ? ORDER BY l.order_index, l.id`).all(sub.id);
+      out.push({ ...sub, lessons });
+    }
+    res.json({ grade, subjects: out });
+  } catch (e) {
+    res.status(500).json({ error: 'تعذّر تحميل المنهج' });
+  }
+});
+
+app.get('/api/curriculum/lesson/:id', async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!id) return res.status(400).json({ error: 'درس غير صحيح' });
+  try {
+    const lesson = await db.prepare('SELECT id, subject_id, title, summary, content_md, minutes FROM curriculum_lessons WHERE id = ?').get(id);
+    if (!lesson) return res.status(404).json({ error: 'الدرس مش موجود' });
+    const questions = await db.prepare('SELECT id, prompt, options_json, difficulty FROM question_bank WHERE lesson_id = ? ORDER BY id').all(id);
+    res.json({
+      ...lesson,
+      questions: questions.map(q => ({ id: q.id, prompt: q.prompt, options: JSON.parse(q.options_json || '[]'), difficulty: q.difficulty }))
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'تعذّر تحميل الدرس' });
+  }
+});
+
+// تصحيح الاختبار على السيرفر: الإجابات الصح مش بتتبعت للعميل قبل التسليم
+app.post('/api/curriculum/check', async (req, res) => {
+  const lessonId = parseInt(req.body && req.body.lesson_id, 10);
+  const answers = req.body && req.body.answers;
+  if (!lessonId || !answers || typeof answers !== 'object') return res.status(400).json({ error: 'بيانات ناقصة' });
+  try {
+    const rows = await db.prepare('SELECT id, correct_index, explanation FROM question_bank WHERE lesson_id = ?').all(lessonId);
+    if (!rows.length) return res.status(404).json({ error: 'مفيش أسئلة للدرس ده' });
+    let score = 0;
+    const results = rows.map(r => {
+      const chosen = Number(answers[r.id]);
+      const ok = Number.isInteger(chosen) && chosen === r.correct_index;
+      if (ok) score++;
+      return { id: r.id, chosen: Number.isInteger(chosen) ? chosen : null, correct_index: r.correct_index, ok, explanation: r.explanation || '' };
+    });
+    res.json({ lesson_id: lessonId, score, total: rows.length, results });
+  } catch (e) {
+    res.status(500).json({ error: 'تعذّر تصحيح الاختبار' });
+  }
+});
+
 app.get('/api/lessons', async (req, res) => {
   res.json(LESSONS_DB);
 });

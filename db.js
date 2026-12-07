@@ -56,6 +56,35 @@ CREATE TABLE IF NOT EXISTS activity_log (
   snippet TEXT,
   created_at TEXT DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS curriculum_subjects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  grade_code INTEGER NOT NULL,
+  slug TEXT NOT NULL,
+  name_ar TEXT NOT NULL,
+  order_index INTEGER DEFAULT 0,
+  UNIQUE(grade_code, slug)
+);
+CREATE TABLE IF NOT EXISTS curriculum_lessons (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  subject_id INTEGER NOT NULL,
+  order_index INTEGER DEFAULT 0,
+  title TEXT NOT NULL,
+  summary TEXT,
+  content_md TEXT,
+  minutes INTEGER DEFAULT 20,
+  UNIQUE(subject_id, title)
+);
+CREATE TABLE IF NOT EXISTS question_bank (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lesson_id INTEGER NOT NULL,
+  prompt TEXT NOT NULL,
+  options_json TEXT NOT NULL,
+  correct_index INTEGER NOT NULL,
+  explanation TEXT,
+  difficulty TEXT DEFAULT 'medium'
+);
+CREATE INDEX IF NOT EXISTS idx_lessons_subject ON curriculum_lessons(subject_id);
+CREATE INDEX IF NOT EXISTS idx_questions_lesson ON question_bank(lesson_id);
 CREATE TABLE IF NOT EXISTS feature_interest (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,
