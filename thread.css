@@ -219,3 +219,106 @@ html.a11y-contrast .composer .action-btn.active-btn .btn-text{color:var(--color-
   body.th-ask #mainContent{padding-inline:0}
   .tab-panel{padding-inline:56px}
 }
+
+
+/* ═══ سطح السؤال: صف واحد فوق، حالة فاضية هادية، وبيان واحد تحت ═══ */
+/* الرأس بقى في الهيدر نفسه، فمفيش صف بيتساب له ٦٠px فوق الخيط */
+body.th-ask .thread-root{padding-top:12px}
+/* سطح واحد: الصفحة كلها بلون السطح على شاشة السؤال، فمفيش شريط كريمي بين الخيط والشريط */
+/* palette-emerald.css بيفرض --bg على body بـ!important، فسطح السؤال محتاج تخصيص محدود يغلبه */
+html body.th-ask{background:var(--color-surface) !important}
+/* وضع الوصول بيحتفظ بورقه الدافي: السطح والصف الاتنين على نفس اللون */
+html.a11y-mode body.th-ask{background:var(--a11y-paper) !important}
+html.a11y-mode #tab-ask.th-thread{background:var(--a11y-paper)}
+/* صف المحادثات بيلزق جوه صف اللوجو، فمفيش صف تاني بياخد من مساحة القراية */
+body:not(.th-ask) .logos-bar .th-head{display:none}
+body.th-ask .logos-bar .th-head{
+  position:static; z-index:auto;
+  flex:1 1 auto; min-width:0;
+  margin:0; padding:0; border:0; background:transparent;
+}
+@media (max-width:899px){
+  body.th-ask .brand-text{display:none}
+  body.th-ask .logos-bar{gap:8px; justify-content:flex-start}
+}
+@media (min-width:900px){
+  body.th-ask .logos-bar .th-head{max-width:420px; margin-inline:auto}
+}
+
+/* الحالة الفاضية: علامة صغيرة، ترحيب كبير خفيف، وسطر تحته */
+.th-empty{
+  padding:24px 0; gap:10px; align-content:center;
+  min-height:calc(100vh - var(--composer-h,180px) - var(--thread-head,52px) - 24px);
+}
+.th-empty-mark{
+  width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(10,79,71,.08); color:var(--color-brand-deep); margin-bottom:2px;
+}
+.th-empty-mark svg{width:22px; height:22px}
+.th-greet{
+  margin:0; font-size:clamp(1.6rem,7.2vw,2.05rem); font-weight:300; line-height:1.3;
+  letter-spacing:0; color:var(--txt-1,#12211F);
+}
+.th-greet-sub{
+  margin:0; font-size:1rem; font-weight:400; line-height:1.6; letter-spacing:0;
+  color:var(--txt-1,#12211F); opacity:.6;
+}
+.th-empty .th-starters{
+  margin-top:12px; flex-wrap:wrap; max-width:100%;
+  justify-content:center; gap:2px 4px;
+}
+.th-empty .th-starter{
+  border:0; background:transparent; padding:6px 8px; white-space:nowrap;
+  font-size:.85rem; font-weight:700; color:var(--color-brand-deep); opacity:.82; box-shadow:none;
+}
+
+/* الشرايط: سطر واحد رفيع، لسه ظاهر والوضع النشط بيتلوّن.
+   سطر واحد بالقوة: في وضع الوصول الخط أكبر، فالصف بيتزحلق أفقي بدل ما يلف
+   ويركب على شريط الكتابة. الوضع النشط أول واحد فبيفضل ظاهر. */
+.composer .th-modes{
+  height:32px; display:flex; align-items:center; gap:2px;
+  flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
+  /* الست شرايح بيدخلوا كلهم في ٣٦٤، فمفيش قص ولا سكرول في الوضع العادي */
+  justify-content:center;
+  padding-inline:12px; scroll-padding-inline:12px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.composer .th-modes .btn-text{font-size:.82rem}
+/* وضع الوصول بيكبّر الخط فالصف بيسيح: بنبدأ من أول شريحة (الوضع النشط)
+   والناحية البعيدة بتخفّ بدل ما تتقص */
+html.a11y-mode .composer .th-modes{justify-content:center; gap:0}
+html.a11y-mode .composer .th-modes .action-btn{padding:4px 4px}
+.composer .th-modes::-webkit-scrollbar{display:none}
+.composer .th-modes > *{flex:0 0 auto}
+.composer .th-modes .action-btn{padding:4px 5px}
+html.a11y-mode .composer .th-modes{height:40px}
+/* التوست كان بيقع على شريط الكتابة (bottom:96px ثابت في index.html).
+   --composer-h على سطح السؤال = الشريط + التاب بار (194px عند 364)، فالتوست بيقف فوقهم */
+body.th-ask .toast{bottom:calc(var(--composer-h,200px) + 12px)}
+/* وضع الوصول بيسطّح الكتاب (motion-fg.css:193-200): الغلاف بيبقى لون الورق
+   والباند والشمع بيتخفوا، فبيبان مربع أبيض على سطح أبيض. على سطح السؤال بس
+   بنخلي الغلاف بنّي متوسط (نفس لون الأكسنت بتاع الوضع) والصفحات فضلة بيضا،
+   فالشكل يقرأ ككتاب من غير تدرّجات ولا لمعة */
+html.a11y-mode body.th-ask .fg-book-cover,
+html.a11y-mode body.th-ask .fg-book-spine{background:var(--a11y-accent,#7A3E00) !important}
+
+/* زرار «محادثة جديدة» مالوش لازمة والمحادثة فاضية: مفيش حاجة يتساب منها.
+   زرار المحادثات السابقة بيفضل. */
+body.th-ask:has(#tab-ask .th-empty) .th-new{display:none}
+
+/* بيان واحد: الحدود على الصف كله، وجوّاه النص والميكروفون والكاميرا والإرسال */
+.th-bar{
+  align-items:flex-end; gap:6px;
+  border:1px solid rgba(18,33,31,.16); border-radius:28px;
+  background:var(--color-surface); padding:6px 8px;
+}
+.th-bar .th-send{width:44px; height:44px}
+.composer .textarea-wrap{border:0; border-radius:22px; background:transparent}
+.composer .textarea-wrap:focus-within{border:0; box-shadow:none}
+.th-bar:focus-within{border-color:rgba(10,79,71,.45); box-shadow:0 0 0 3px rgba(10,79,71,.10)}
+.composer .question-input{height:56px; min-height:56px; padding-block:10px}
+/* صف الهيدر بيفضل ٤٠px: الزراير ٣٠ والحشو ٤ */
+body.th-ask .logos-bar{padding-block:4px}
+body.th-ask .logos-bar .th-head-btn{width:30px; height:30px}
+body.th-ask .logos-bar .th-head-btn svg{width:16px; height:16px}
+body.th-ask .logos-bar .th-head-title{font-size:.8rem}

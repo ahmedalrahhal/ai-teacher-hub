@@ -151,11 +151,13 @@ body{color:var(--txt-1)}
   box-shadow:0 0 0 3px var(--color-brand-tint) !important;
 }
 .select-arrow{color:#5A6B71 !important}
-.question-input,.planner-date-input{
+/* .question-input بقى تابع لشريط الكتابة في thread.css: الحدود على الصف كله
+   مش على الحقل، فمش بنفرض عليه حدود ولا خلفية من هنا */
+.planner-date-input{
   background:var(--color-surface) !important; border:1px solid var(--hair-2) !important;
   border-radius:var(--radius-md) !important; color:var(--txt-1) !important;
 }
-.question-input:focus,.planner-date-input:focus{
+.planner-date-input:focus{
   outline:none !important; border-color:var(--accent) !important;
   box-shadow:0 0 0 3px var(--color-brand-tint) !important;
 }

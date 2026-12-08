@@ -85,7 +85,15 @@
   /* ── الحالة الفاضية ── */
   var empty = document.createElement('div');
   empty.className = 'th-empty';
-  empty.innerHTML = '<h3>اسأل، وارفع صورة، أو اختبر نفسك</h3>' +
+  var greetName = '';
+  try {
+    var un = document.getElementById('authUserName');
+    if (un && un.textContent.trim()) greetName = un.textContent.trim().split(/\s+/)[0];
+  } catch (e) {}
+  empty.innerHTML = '<div class="th-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13.4 1.5 4.2 13.4c-.4.5 0 1.3.7 1.3h5.2l-1 7.6c-.1.8.9 1.2 1.4.5l9.3-12c.4-.5 0-1.3-.7-1.3h-5.3l.9-7.4c.1-.8-.9-1.2-1.3-.6Z" fill="currentColor"/></svg></div>' +
+    '<h3 class="th-greet">مرحبًا' + (greetName ? '، ' + greetName : '') + '</h3>' +
+    '<p class="th-greet-sub">اسأل أي حاجة عشان نبدأ</p>' +
+    '<div class="th-starters">' +
     '<div class="th-starters">' +
     '<button type="button" class="th-starter" data-start="explain">اشرح لي درس</button>' +
     '<button type="button" class="th-starter" data-start="homework">حل واجب من صورة</button>' +
@@ -174,7 +182,9 @@
   headRow.appendChild(newBtn);
   headRow.appendChild(headTitle);
   headRow.appendChild(listBtn);
-  root.insertBefore(headRow, list);
+  /* الصف بيدخل جوه صف اللوجو نفسه: سطح السؤال ليه صف واحد فوق، مش صفين */
+  var brandBar = document.querySelector('.logos-bar');
+  if (brandBar) { brandBar.appendChild(headRow); } else { root.insertBefore(headRow, list); }
 
   function setHeadTitle(t) { headTitle.textContent = t || 'محادثة جديدة'; }
 
@@ -559,7 +569,7 @@
   /* الحقل بيكبر مع الكتابة */
   function grow() {
     qInput.style.height = 'auto';
-    qInput.style.height = Math.min(124, Math.max(72, qInput.scrollHeight)) + 'px';
+    qInput.style.height = Math.min(124, Math.max(56, qInput.scrollHeight)) + 'px';
     var hasText = !!(qInput.value || '').trim();
     if (charCount) charCount.classList.toggle('th-hide', !hasText);
     if (attachRow) attachRow.classList.toggle('th-off', !hasText && imagePreview && imagePreview.classList.contains('hidden'));
