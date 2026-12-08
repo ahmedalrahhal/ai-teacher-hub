@@ -159,7 +159,12 @@
   var scanTimer = null, scanIdx = -1, scanEls = [];
   function startScan() {
     stopScan();
-    scanEls = Array.prototype.slice.call(document.querySelectorAll('.acc-sw, .acc-seg button, .acc-reset'));
+    /* الترتيب: الخروج من الصفحة الأول، بعده الإعدادات، وإعادة الضبط في الآخر.
+       من غير كده اللي بيمسح بمفتاح بيتقفل عليه جوه الصفحة ومش لاقي طريقة يطلع. */
+    var navEls = Array.prototype.slice.call(document.querySelectorAll('.acc-back'));
+    var ctlEls = Array.prototype.slice.call(document.querySelectorAll('.acc-sw, .acc-seg button'));
+    var resetEls = Array.prototype.slice.call(document.querySelectorAll('.acc-reset'));
+    scanEls = navEls.concat(ctlEls, resetEls);
     if (!scanEls.length) return;
     document.documentElement.classList.add('a11y-scan');
     scanIdx = -1;
@@ -189,8 +194,9 @@
   });
   document.addEventListener('click', function(e){
     if (!state.switchScan) return;
-    /* a direct tap on the scan switch itself must always work, so scanning can be turned off */
-    if (e.target.closest && e.target.closest('#sw-scan')) return;
+    /* a direct tap on the scan switch itself must always work, so scanning can be turned off,
+       and so must a direct tap on the page's own navigation, so the page is never a trap */
+    if (e.target.closest && e.target.closest('#sw-scan, a[href]')) return;
     var hit = document.querySelector('.acc-scan-hit');
     if (hit && e.target !== hit && !hit.contains(e.target)) { e.stopPropagation(); e.preventDefault(); hit.click(); }
   }, true);
