@@ -801,7 +801,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
   padding:0 0 10px;border:0;background:none;box-shadow:none;
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
-.dash-surface .dash-sec .card-label{font-size:.92rem;font-weight:900;color:var(--txt-1)}
+.dash-surface .dash-sec .card-label{color:var(--txt-1)}
 .dash-surface .dash-sec.hidden{display:none}
 @media(min-width:768px){
   .dash-greet{padding:44px 8px 26px}
@@ -849,7 +849,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
   padding:0 0 10px;border:0;background:none;box-shadow:none;
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
-.app-surface .app-sec .card-label{font-size:.92rem;font-weight:900;color:var(--txt-1)}
+.app-surface .app-sec .card-label{color:var(--txt-1)}
 .app-surface .app-sec.hidden{display:none}
 .app-surface .school-person-row{flex-wrap:wrap !important;row-gap:6px}
 .app-surface .school-person-body{flex:1 1 calc(100% - 44px) !important;min-width:0}

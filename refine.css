@@ -87,7 +87,7 @@ body{color:var(--txt-1)}
 }
 /* .card اتشال من القايمة فوق: سطحه بقى في styles/tail.css */
 .card-header{margin-bottom:16px !important}
-.card-label{font-size:.95rem !important; font-weight:800 !important; color:var(--txt-1) !important}
+.card-label{color:var(--txt-1) !important}
 .card-label em{font-weight:600 !important; color:var(--txt-3) !important; font-size:.82rem !important}
 .card-icon-badge{border-radius:10px !important; box-shadow:none !important}
 .card-icon-badge.teal{background:rgba(14,110,99,.10) !important; border:1px solid rgba(14,110,99,.20) !important; color:var(--accent) !important}

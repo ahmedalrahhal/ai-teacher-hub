@@ -17,3 +17,24 @@
               border-color var(--motion-base) var(--ease-out);
 }
 .card:hover{ box-shadow: var(--card-shadow-hover); }
+
+/* ═══ المقياس الطباعي: رتبة واحدة لكل عنوان ═══
+   قبل كده كل ملف كان بيحدد حجم ووزن عنوان الكارت لنفسه: 14.08px/800 و16.32px/900
+   و16.8px/900 لنفس المستوى، و22px لكارت واحد. الأرقام بتيجي من tokens.css وبس. */
+.card-title{
+  font-size: var(--type-card);
+  font-weight: var(--wt-bold);
+  line-height: var(--lh-tight);
+  color: var(--color-ink-1);
+}
+.card-header h2,
+.card-header h3{
+  font-size: var(--type-section);
+  font-weight: var(--wt-bold);
+  line-height: var(--lh-title);
+  color: var(--color-ink-1);
+}
+.card-label{
+  font-size: var(--type-caption);
+  font-weight: var(--wt-bold);
+}

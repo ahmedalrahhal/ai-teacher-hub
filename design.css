@@ -24,7 +24,6 @@
   max-width: 22ch;
   margin-inline: auto;
 }
-.card-header h2, .card-header h3{font-size: var(--fs-h3);}
 
 /* ── الكروت: سطحها بقى متعرّف مرة واحدة في styles/tail.css ── */
 .card::before{opacity:.85}

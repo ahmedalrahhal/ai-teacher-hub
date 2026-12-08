@@ -121,10 +121,9 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 }
 .card-header h2,
 .card-header h3 {
-  color:var(--ink-d) !important; font-weight:900 !important;
-  letter-spacing:0 !important;
+  color:var(--ink-d) !important;
 }
-.card-label {color:var(--gold-deep) !important; font-weight:800 !important}
+.card-label {color:var(--gold-deep) !important}
 .card-header{border-bottom:1px solid rgba(208, 138, 78,.30) !important}
 
 /* الأزرار الأساسية: زمردي غامق صريح */

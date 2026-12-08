@@ -77,7 +77,6 @@
 
 /* 7 · الخط: نص 15px/1.9 وعنوان كارت 22px */
 body{font-size:15px;line-height:1.9}
-.card-label{font-size:22px;line-height:1.5;font-weight:800}
 .card p,.card li,.hero-desc,.streak-sub,.voice-entry-sub{line-height:1.9}
 
 /* 8 · الكتاب مبيغطيش أي عنصر */
