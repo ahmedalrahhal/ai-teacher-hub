@@ -47,7 +47,7 @@ const AI_MODEL_FALLBACKS = (process.env.AI_MODEL_FALLBACKS || 'nvidia/nemotron-3
 const AI_MAX_TOKENS = 1500;
 
 // دالة واحدة لكل نداءات OpenRouter: بتحاول الموديل الأساسي وبعدين الاحتياطي، وبترجّع المحتوى أو سبب الفشل
-// ── سلسلة المزوّدين: Groq → OpenRouter → (الباني المحلي عند المستدعي). Gemini متشال نهائيًا ──
+// ── سلسلة المزوّدين: Groq بس. OpenRouter موجود ورا فلاج مقفول، والبنك المحلي هو آخر حل ──
 // كل مزوّد بيتفعّل لو مفتاحه موجود في البيئة. لو مزوّد رجّع 429 أو حصة خلصت،
 // بنعدّي للي بعده من غير ما نطلع الخطأ للمستخدم.
 const PROVIDERS = [
@@ -58,7 +58,8 @@ const PROVIDERS = [
   },
   {
     id: 'openrouter',
-    enabled: () => !!OPENROUTER_API_KEY,
+    // مسار متقفل: شغّله بس لما شروط الموديلات اللي ورا الراوتر تتراجع ويوافق عليها صاحب الحساب
+    enabled: () => !!OPENROUTER_API_KEY && process.env.ALLOW_OPENROUTER_FALLBACK === '1',
     model: () => AI_MODEL
   }
 ];
