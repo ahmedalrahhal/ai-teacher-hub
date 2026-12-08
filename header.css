@@ -20,9 +20,20 @@
   .header{background:transparent !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important}
 }
 
-/* اللابتوب: صف واحد بضبط المقاسات بدل ما يلف على تلات صفوف */
+/* اللابتوب: صف واحد بضبط المقاسات بدل ما يلف على تلات صفوف.
+   البيل كان بيلف على صفين بين ٩٠٠ و١١٠٠ فيبقى مستطيل بني كبير راكب على الرأس،
+   وكان لازق في حرف الهيدر من تحت وفوق. دلوقتي: صف واحد بيفضل يتزحلق لو ضاق،
+   ومسافة فوقه وتحتة جوه الهيدر عشان يبان صف تحتي الرأس مش شريط راكب عليه. */
 @media (min-width:900px){
-  .header-nav{flex-wrap:wrap; row-gap:8px; column-gap:0; padding-inline:6px}
+  .header-inner{padding-bottom:12px}
+  .header-nav{
+    flex-wrap:nowrap; row-gap:0; column-gap:0; padding-inline:6px;
+    justify-content:flex-start; overflow-x:auto; overflow-y:hidden;
+    margin-block:8px 0;
+  }
+  /* الفاضي بيتقسم على الطرفين لما الصف يساع، وبيبقى صفر لما يضيق فيتزحلق من غير ما يتقطع */
+  .header-nav > :first-child{margin-inline-start:auto}
+  .header-nav > :last-child{margin-inline-end:auto}
   .header-nav > *{padding-inline:7px; white-space:nowrap}
   .header-nav .nav-pill, .header-nav .simple-toggle, .header-nav .auth-btn{font-size:.76rem}
   .header-nav .pill-icon{width:15px; height:15px}
