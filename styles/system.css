@@ -346,3 +346,27 @@
   color:var(--color-lime-ink) !important;
 }
 .leaderboard-scope-toggle .voice-lang-btn.active .ico{color:var(--color-lime-ink) !important}
+
+/* ═══════════════════════════════════════════════════════════════════
+   07 — كارت الإحصائية الأول في لوحة المعلم كمان
+
+   الباتش 04 وحّد الوزارة والمدرسة بس، ولوحة المعلم اتسابت على حالها:
+   surfaces.css بيلوّن أول كارت var(--accent) في أي لوحة، فالمعلم فضل
+   بلوك برتقالي كامل وده بيقرا كزر. دلوقتي التلات لوحات اللي فيها شبكة
+   إحصائيات (المعلم/المدرسة/الوزارة) بنفس الشكل: كارت أبيض + مربّع رقم
+   ليموني. لوحة الطالب كانت أبيض أصلاً من screens2.css، فما اتلمستش.
+   ═══════════════════════════════════════════════════════════════════ */
+
+#teacherContent .dashboard-stats-grid .dstat-card:first-child{
+  background:var(--color-surface) !important;
+  border-color:var(--color-border) !important;
+  box-shadow:var(--elev-1) !important;
+}
+#teacherContent .dashboard-stats-grid .dstat-card:first-child .dstat-num{
+  background:var(--color-lime) !important;
+  color:var(--color-lime-ink) !important;
+  border-radius:var(--radius-sm) !important;
+}
+#teacherContent .dashboard-stats-grid .dstat-card:first-child .dstat-label{
+  color:var(--color-ink-soft) !important; opacity:1 !important;
+}
