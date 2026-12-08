@@ -248,6 +248,9 @@ const soonNotifyBtn     = document.getElementById('soonNotifyBtn');
 const soonCtaText       = document.getElementById('soonCtaText');
 
 let lastResponse='', lastMode='explain', retryPayload=null, isSpeaking=false, recognition=null, isSimpleMode=false;
+// ذاكرة المحادثة: آخر التبادلات عشان سؤال المتابعة يتفهم في سياقه
+const threadHistory=[];
+function rememberTurn(q,a){ if(!q||!a) return; threadHistory.push({role:'user',content:String(q).slice(0,800)},{role:'assistant',content:String(a).slice(0,1200)}); if(threadHistory.length>16) threadHistory.splice(0,threadHistory.length-16); }
 let selectedImage=null; // base64 data URL (resized) of the attached image, or null
 
 // ── 3. TABS ────────────────────────────────────────────────────
@@ -1701,7 +1704,7 @@ async function askAI(mode) {
 
   const lessonId=parseInt(lessonSelect.value);
   const lesson=lessonId?LESSONS_DB.find(l=>l.id===lessonId):null;
-  const payload={question,mode,lesson:lesson||null,image:selectedImage||null};
+  const payload={question,mode,lesson:lesson||null,image:selectedImage||null,history:threadHistory.slice(-8)};
   retryPayload={mode,payload}; lastMode=mode;
 
   setUIState('loading');
@@ -1753,6 +1756,7 @@ async function askAI(mode) {
         }
         if (!acc.trim()) throw new Error(failed || 'empty stream');
         lastResponse = acc;
+        rememberTurn(question, acc);
         responseBody.innerHTML = formatAiText(acc);
         setUIState('response');
         recordStreakActivity();
@@ -1792,6 +1796,7 @@ async function askAI(mode) {
     } else {
       lastResponse=data.answer||'';
     }
+    rememberTurn(question, lastResponse);
     renderResponse(lastResponse,mode,homeworkInfo);
     setUIState('response');
     recordStreakActivity();

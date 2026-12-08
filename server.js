@@ -1174,6 +1174,14 @@ const LESSONS_DB = [
 // SYSTEM PROMPT BUILDER
 // ──────────────────────────────────────────────────────────────
 
+function conversationNote(history) {
+  if (!Array.isArray(history) || !history.length) return '';
+  return `
+
+## سياق المحادثة
+ده استكمال لمحادثة شغالة مع نفس الطالب. آخر سؤال وآخر إجابة موجودين فوق. لو سؤاله الجديد فيه إشارة للي فات (زي "ليه هنا قسمنا على ٢" أو "وكمل من اللي وقفت عنده")، اربط بسؤالك السابق والإجابة السابقة وكمل من غير ما تعيد الشرح من الأول. لو سؤاله موضوع جديد، ابدأ من الأول عادي.`;
+}
+
 function buildSystemPrompt(mode, lesson, hasImage, voiceLang) {
   let lessonContext = '';
 
@@ -1317,11 +1325,11 @@ app.post('/ask-ai', async (req, res) => {
 
   // تاريخ محادثة قصير لوضع الصوت بس (آخر 3 تبادلات كحد أقصى)، عشان الـ AI يفتكر السياق
   let cleanHistory = [];
-  if (cleanMode === 'voice' && Array.isArray(history)) {
+  if (Array.isArray(history)) {
     cleanHistory = history
       .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string')
-      .slice(-6)
-      .map(h => ({ role: h.role, content: h.content.slice(0, 500) }));
+      .slice(-8)
+      .map(h => ({ role: h.role, content: h.content.slice(0, 900) }));
   }
   const cleanLang = (lang === 'en') ? 'en' : 'ar';
 
@@ -1329,7 +1337,7 @@ app.post('/ask-ai', async (req, res) => {
     return res.status(503).json({ error: 'ضع API Key في .env' });
   }
 
-  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang) + gradeBandText(lesson) + answerStructure(cleanMode);
+  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang) + gradeBandText(lesson) + answerStructure(cleanMode) + conversationNote(cleanHistory);
 
   // لو فيه صورة، نبني رسالة multimodal (نص + صورة) عشان الموديل يقدر "يشوفها"
   const userContent = parsedImage
@@ -1571,14 +1579,14 @@ app.post('/ask-ai/stream', async (req, res) => {
   const cleanQuestion = rawQuestion.slice(0, 500);
 
   let cleanHistory = [];
-  if (cleanMode === 'voice' && Array.isArray(history)) {
+  if (Array.isArray(history)) {
     cleanHistory = history
       .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string')
-      .slice(-6)
-      .map(h => ({ role: h.role, content: h.content.slice(0, 500) }));
+      .slice(-8)
+      .map(h => ({ role: h.role, content: h.content.slice(0, 900) }));
   }
 
-  const systemPrompt = buildSystemPrompt(cleanMode, lesson, false, 'ar') + gradeBandText(lesson) + answerStructure(cleanMode);
+  const systemPrompt = buildSystemPrompt(cleanMode, lesson, false, 'ar') + gradeBandText(lesson) + answerStructure(cleanMode) + conversationNote(cleanHistory);
   const messages = [
     { role: 'system', content: systemPrompt },
     ...cleanHistory,
