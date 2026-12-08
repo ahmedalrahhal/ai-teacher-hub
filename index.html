@@ -1359,17 +1359,16 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
  <!-- TAB: SCHOOL DASHBOARD -->
  <section class="tab-panel" id="tab-school">
- <div class="hero">
- <div class="hero-badge"><span class="badge-dot"></span>لمسؤولي المدارس</div>
- <h1 class="hero-title">لوحة <span class="gradient-text">المدرسة</span></h1>
- <p class="hero-desc">تابع معلميك وطلابك في مكان واحد</p>
+ <div class="app-greet">
+ <h1 class="app-greet-title">لوحة المدرسة</h1>
+ <p class="app-greet-sub">تابع معلميك وطلابك في مكان واحد.</p>
  </div>
 
  <div class="card dashboard-login-cta" id="schoolLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
  <h3 class="dlc-title">سجّل دخول عشان تشوف لوحة مدرستك</h3>
  <p class="dlc-desc">اللوحة دي متاحة لحسابات "مسؤول مدرسة" بس</p>
- <button class="planner-generate-btn dlc-btn" id="schoolLoginBtn">تسجيل الدخول / حساب جديد</button>
+ <button class="planner-generate-btn dlc-btn" id="schoolLoginBtn">سجّل دخولك</button>
  </div>
 
  <div class="card dashboard-login-cta hidden" id="schoolWrongRoleCta">
@@ -1379,6 +1378,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  </div>
 
  <div class="dashboard-content hidden" id="schoolContent">
+ <div class="card app-surface">
  <div class="dashboard-welcome" id="schoolWelcome"></div>
 
  <div class="dashboard-stats-grid">
@@ -1404,20 +1404,19 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  </div>
  </div>
 
- <div class="card dashboard-section-card">
+ <div class="app-sec">
  <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg></div>
  <span class="card-label">المعلمون</span>
  </div>
  <div id="schoolTeachersList" class="school-people-list"></div>
  </div>
 
- <div class="card dashboard-section-card">
+ <div class="app-sec">
  <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ask"/></svg></div>
  <span class="card-label">الطلاب</span>
  </div>
  <div id="schoolStudentsList" class="school-people-list"></div>
+ </div>
  </div>
  </div>
  </section>
