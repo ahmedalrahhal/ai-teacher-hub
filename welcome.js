@@ -8,11 +8,8 @@
   var wrap = document.getElementById('welcome');
   if (!wrap) return;
 
-  /* مرة واحدة في الجلسة: تحميل بارد بيشغّلها، والتنقل جوه التطبيق مش بيعيد تحميل الصفحة */
-  var seen = false;
-  try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-
-  if (seen) { wrap.remove(); return; }
+  /* كل تحميل صفحة حقيقي بيشغّلها، والتنقل جوه التطبيق مش بيعيد تحميل الصفحة أصلاً،
+     فمفيش إعادة تشغيل عند كل تنقل. مفيش مفتاح محفوظ، عشان مفيش لمحة ولا تخطّي بالغلط */
   wrap.classList.add('wm-show');
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +34,7 @@
   function dismiss(reason) {
     if (done) return;
     done = true;
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+
     wrap.classList.add('wm-fly');
     wrap.classList.remove('is-open');   /* الغلاف بيتقفل وهو طاير على مكانه */
     var flight = 0;
