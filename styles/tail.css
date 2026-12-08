@@ -55,8 +55,11 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 .wm-hl{background:var(--color-lime)!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;
   color:var(--color-lime-ink)!important;-webkit-text-fill-color:var(--color-lime-ink)!important;
   border-radius:6px;padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-@media (max-width:420px){.brand-sub{display:none!important}.brand-main{font-size:1rem!important;letter-spacing:0!important}}
-@media (max-width:360px){.brand-main{font-size:.92rem!important}}
+/* نقطة انكسار واحدة للوورد مارك على الموبايل.
+   كان فيه سلم تاني عند 360 بيصغّر الوورد مارك لـ.92rem؛ شيلناه وحطينا الحجم
+   الواحد 1rem على كل الموبايل. قِسنا 320 بعد الشيل: الوورد مارك 112px وفاضل
+   121px في صف الهيدر، فمفيش أي تزاحم، و364 ما اتغيّرش فيه ولا بكسل. */
+@media (max-width:419.98px){.brand-sub{display:none!important}.brand-main{font-size:1rem!important;letter-spacing:0!important}}
 
 /* ── خلفية الصفحة ── */
 .bg-base{background:
