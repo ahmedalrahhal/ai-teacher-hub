@@ -47,7 +47,7 @@ body.th-ask #fgDock{display:none !important}
 .bubble.ai-live .response-header{display:none}
 .th-answer{margin:0}
 /* الرياضيات دايمًا من الشمال لليمين، وإلا علامة = وترتيب الأطراف بيتقلبوا جوه صفحة RTL */
-.katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+.katex {direction:ltr;unicode-bidi:isolate}
 .th-answer > *:first-child{margin-top:0}
 .th-fail{color:#8A3A1C; font-weight:700; font-size:.88rem}
 
@@ -172,7 +172,6 @@ body.th-ask #fgDock{display:none !important}
 /* معادلات العرض: سطر لوحدها، أكبر، واتجاهها ltr عشان ما تتقلبش جوه النص العربي */
 .math-block{display:block; margin:.65em 0; direction:ltr; text-align:center; line-height:1.6}
 .math-block .katex{font-size:var(--type-math,1.18em)}
-.katex-display{margin:.55em 0; direction:ltr; text-align:center}
 .katex-display>.katex{font-size:var(--type-math,1.18em)}
 /* آخر سطر في المحادثة لازم يقدر يطلع فوق الشريط المثبّت */
 .thread-root{padding-bottom:calc(200px + env(safe-area-inset-bottom, 0px))}

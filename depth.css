@@ -104,10 +104,15 @@
   box-shadow:0 12px 26px -18px rgba(11,26,22,.5), var(--edge);
   width:max-content; margin:0 auto;
 }
-
 /* ── 4. الكروت: زجاج بعمق + توهج بيتبع المؤشر ──────────────── */
-.card, .response-card, .lesson-card, .lesson-grid-card, .dstat-card,
-.planner-day-card, .parent-child-card, .a11y-panel, .auth-card{
+.card,
+.response-card,
+.lesson-card,
+.lesson-grid-card,
+.dstat-card,
+.parent-child-card,
+.a11y-panel,
+.auth-card {
   box-shadow:var(--d2), var(--edge), 0 30px 60px -34px rgba(10,79,71,.42);
   border-color:rgba(255,255,255,.8);
   transition:box-shadow .3s var(--ease), translate .3s var(--ease), rotate .3s var(--ease), border-color .3s var(--ease);
@@ -220,7 +225,6 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:var(--color-sur
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;
 }
-.hero-sub{color:#22323F !important;font-weight:600}
 .hero-badge{background:rgba(10,30,43,.10) !important;border-color:rgba(10,30,43,.26) !important;color:var(--color-brand-deeper) !important}
 .stat-num{background-image:linear-gradient(135deg,var(--color-brand-deeper),var(--color-brand)) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important;color:var(--color-brand-deeper)}
 .stat-lbl{color:#415565 !important;font-weight:700}
@@ -268,7 +272,6 @@ input::placeholder,textarea::placeholder{color:var(--color-ink-soft) !important;
   100%{opacity:1; clip-path:inset(0 0 -18% 0); transform:none}
 }
 @keyframes hdrop{0%{opacity:0; transform:translateY(-10px) scale(.96)}100%{opacity:1; transform:none}}
-.hero-sub{animation:hdrop .7s cubic-bezier(.16,1,.3,1) .26s both}
 .hero-stats{animation:hdrop .7s cubic-bezier(.16,1,.3,1) .38s both}
 
 /* الكروت بتقعد في مساحة: ظل تلامس + مستوى عمق */
@@ -295,7 +298,10 @@ input::placeholder,textarea::placeholder{color:var(--color-ink-soft) !important;
 }
 @media (prefers-reduced-motion:reduce){
   .df-plane, .df-plane-b, .df-plane-c{transform:none !important}
-  .hero-badge,.hero-title,.hero-sub,.hero-stats,.tab-panel.active{animation:none !important; clip-path:none !important}
+.hero-badge,
+.hero-title,
+.hero-stats,
+.tab-panel.active {animation:none !important; clip-path:none !important}
   .reveal{opacity:1 !important; transform:none !important}
 }
 html.a11y-mode .df-plane, html.a11y-reduce-motion .df-plane{transform:none !important; opacity:.14 !important}

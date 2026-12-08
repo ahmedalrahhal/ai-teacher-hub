@@ -50,7 +50,6 @@
   .action-btn{ min-height: 50px; }
   .quiz-option{ min-height: 52px; }
   .request-approve-btn, .request-reject-btn{ min-width: 46px; min-height: 46px; }
-  .a11y-font-up, .a11y-font-down{ min-width: 46px; min-height: 46px; }
 }
 
 /* لو الشاشة قصيرة كمان (موبايل بالعرض الأفقي) */

@@ -90,7 +90,7 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
   font-weight:900 !important;
 }
 .hero-title .gradient-text{-webkit-text-fill-color:var(--gold) !important; color:var(--gold) !important}
-.hero-desc,.hero-sub{color:rgba(251,247,238,.86) !important; font-weight:600 !important}
+.hero-desc {color:rgba(251,247,238,.86) !important; font-weight:600 !important}
 .hero-badge{
   background:rgba(251,247,238,.10) !important;
   border:1px solid rgba(208, 138, 78,.45) !important;
@@ -119,11 +119,12 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
   background:var(--color-surface) !important;
   border-color:var(--br) !important;
 }
-.card-header h2,.card-header h3,.card-title,.section-title{
+.card-header h2,
+.card-header h3 {
   color:var(--ink-d) !important; font-weight:900 !important;
   letter-spacing:0 !important;
 }
-.card-label,.section-label{color:var(--gold-deep) !important; font-weight:800 !important}
+.card-label {color:var(--gold-deep) !important; font-weight:800 !important}
 .card-header{border-bottom:1px solid rgba(208, 138, 78,.30) !important}
 
 /* الأزرار الأساسية: زمردي غامق صريح */
@@ -171,7 +172,11 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 
 /* ── 7. الوزن الطباعي: عناوين أتقل، أرقام جدولية ────────────── */
 h1,h2,h3{font-weight:900; letter-spacing:0}
-.dstat-num,.stat-num,.streak-count,.my-rank-points,.badge-count,.num{
+.dstat-num,
+.stat-num,
+.streak-count,
+.my-rank-points,
+.num {
   font-variant-numeric:tabular-nums; font-weight:900;
 }
 .dstat-num{color:var(--ink-d) !important}
@@ -197,11 +202,9 @@ html.a11y-mode .hero-title,html.a11y-mode .hero-title .gradient-text,
 html.a11y-mode .hero-desc,html.a11y-mode .hero-badge{color:var(--a11y-ink) !important; -webkit-text-fill-color:var(--a11y-ink) !important}
 html.a11y-mode .hero-stats{background:var(--color-surface) !important; border:2px solid var(--a11y-rule) !important}
 html.a11y-mode .hero-stats .stat-num{color:var(--a11y-ink) !important; -webkit-text-fill-color:var(--a11y-ink) !important}
-
 /* ── 10. شرايب صغيرة: ذهبية بدل النعناعي الباهت ─────────────── */
 .card-label em,
-.card-label .opt,
-.opt-chip{
+.card-label .opt {
   background:rgba(208, 138, 78,.16) !important;
   border:1px solid rgba(208, 138, 78,.42) !important;
   color:var(--color-copper-ink-2) !important;

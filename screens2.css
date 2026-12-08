@@ -576,13 +576,6 @@
   background:linear-gradient(135deg,var(--color-brand),var(--color-brand-deep));
   margin-top:12px;
 }
-.auth-note{
-  font-size:.72rem;
-  color:var(--txt-3);
-  text-align:center;
-  margin-top:12px;
-  line-height:1.65;
-}
 
 /* ── 6. المعادلات والكود في رد المساعد ─────────────────────── */
 /* ملاحظة: refine.css بيفرّغ كل عنصر مباشر في .response-body بـ !important

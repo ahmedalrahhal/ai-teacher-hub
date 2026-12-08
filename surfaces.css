@@ -122,12 +122,10 @@
   background:rgba(208, 138, 78,.26) !important;
   border-color:rgba(208, 138, 78,.5) !important;
 }
-
 /* ── 4. الترتيب الطباعي: عنوان، تسمية، نص — كل واحد ليه وزنه ── */
-.card-title,.section-title{font-size:1.34rem !important; letter-spacing:-.3px; line-height:1.25}
+.card-title {font-size:1.34rem !important; letter-spacing:-.3px; line-height:1.25}
 .card-header h2,.card-header h3{font-size:1.06rem !important; letter-spacing:-.1px}
 .card-label{font-size:.78rem !important; font-weight:800 !important; letter-spacing:.2px}
-.card-sub,.card-hint{font-size:.74rem !important; line-height:1.7}
 .dstat-num{font-size:1.74rem !important}
 .dstat-label{font-size:.72rem !important; letter-spacing:.2px}
 .badge-title{font-size:.7rem !important}

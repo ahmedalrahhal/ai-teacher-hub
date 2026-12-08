@@ -24,10 +24,7 @@
   max-width: 22ch;
   margin-inline: auto;
 }
-.hero-sub{max-width: 48ch; margin-inline: auto; font-size: 1rem; line-height: 1.75}
-.card-title, .section-title{font-size: var(--fs-h2); letter-spacing: -.2px; line-height: 1.25}
 .card-header h2, .card-header h3{font-size: var(--fs-h3); letter-spacing: -.1px}
-.card-sub, .card-hint{font-size: var(--fs-label); letter-spacing: .2px}
 
 /* ── الكروت: ورقة بيضا نضيفة، حدود واضحة، مفيش تدرجات جوه الكارت ── */
 .card{
