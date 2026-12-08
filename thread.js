@@ -266,24 +266,27 @@
   function newChat() {
     if (switching) return;
     switching = true;
-    surfaceGen++;              /* من هنا أي رسم قديم مش مسموح له يملا السطح */
+    var gen = ++surfaceGen;    /* من هنا أي رسم قديم مش مسموح له يملا السطح */
     clearImageAttachment();
     resetMode();
     clearRetry();
     qInput.value = '';
     qInput.dispatchEvent(new Event('input', { bubbles: true }));
+    /* السطح بيتفضّى هنا على طول، مش لما رد السيرفر يرجع: لو الطالب كتب وبعت
+       السؤال في الفترة دي، كان الرد المتأخر بيمسحه */
+    list.innerHTML = '';
+    list.appendChild(empty);
+    setHeadTitle('');
+    closeSheet();
+    qInput.focus();
+    if (window.scrollTo) window.scrollTo(0, 0);
     return jpost('/api/thread/start', {}).then(function (d) {
       switching = false;
+      if (gen !== surfaceGen) return;          /* الطالب بدّل تاني وهو في الطريق */
       if (!d || !d.thread_id) { switchFail('مقدرتش أبدأ محادثة جديدة، جرّب تاني.'); return; }
       setCurrentThread(d.thread_id);
       if (window.__clearThreadHistory) window.__clearThreadHistory();
       touchThread(d.thread_id, { title: '' });
-      list.innerHTML = '';
-      list.appendChild(empty);
-      setHeadTitle('');
-      closeSheet();
-      qInput.focus();
-      if (window.scrollTo) window.scrollTo(0, 0);
     }, function () { switching = false; switchFail('مقدرتش أبدأ محادثة جديدة، جرّب تاني.'); });
   }
   function openThread(id) {
