@@ -87,6 +87,44 @@ html.a11y-ruler #accRuler{display:block}
 /* مسح بمفتاح واحد */
 html.a11y-scan .acc-sw,html.a11y-scan .acc-seg button,html.a11y-scan .acc-reset{outline:3px solid transparent}
 html.a11y-scan .acc-scan-hit{outline:4px solid var(--color-brand-deep) !important;outline-offset:3px;background:rgba(10,79,71,.10)}
+
+/* ═══ الإعدادات اللي لازم تبان في المعاينة نفسها ═══
+   الصفحة دي مش محمّلة فيها قواعد الموقع (index.html)، فالكلاسات كانت بتتحط على html
+   والمعاينة مش بتتغير. القواعد دي محصورة في المعاينة ومش بتلمس أي CSS برا الصفحة. */
+.acc-sample{
+  font-size:calc(.95rem * var(--acc-fs,1));
+  background:rgba(23,51,47,.035);border-radius:var(--r-md);padding:12px;
+}
+html.a11y-font-lg .acc-sample{--acc-fs:1.13}
+html.a11y-font-xl .acc-sample{--acc-fs:1.3}
+html.a11y-font-lg .acc-sample .acc-sample-btn{font-size:calc(.85rem * 1.13)}
+html.a11y-font-xl .acc-sample .acc-sample-btn{font-size:calc(.85rem * 1.3)}
+
+html.a11y-dyslexia .acc-sample{letter-spacing:.03em;word-spacing:.09em}
+html.a11y-dyslexia .acc-sample p{line-height:2.15;letter-spacing:.02em}
+
+html.a11y-grayscale{filter:grayscale(1)}
+
+html.a11y-opaque .acc-sample{background:var(--color-surface)}
+
+html.a11y-tap .acc-sample .acc-sample-btn{min-height:56px;padding:16px 22px;font-size:.95rem}
+html.a11y-tap .acc-sample #accSampleLink{display:inline-flex;align-items:center;min-height:52px;padding:0 6px}
+
+/* عنصر متحرك في المعاينة: بيقف لما «إيقاف الحركة» يشتغل */
+.acc-motion-demo{height:26px;margin:10px 0 4px;position:relative;border-radius:999px;background:rgba(10,79,71,.08);overflow:hidden}
+.acc-motion-demo span{position:absolute;top:3px;right:0;width:20px;height:20px;border-radius:50%;background:var(--color-brand-deep);animation:accSlide 2.2s ease-in-out infinite alternate}
+@keyframes accSlide{from{right:0}to{right:calc(100% - 20px)}}
+html.a11y-reduce-motion .acc-motion-demo span{animation:none;right:0}
+html.a11y-reduce-motion .acc-motion-demo{background:rgba(10,79,71,.04)}
+.acc-motion-hint{margin:0 0 10px;color:var(--txt-3);font-size:.76rem;line-height:1.7}
+
+/* زر اسمع مثال: الطريقة الوحيدة اللي الأم تقدر تحكم بيها على إعدادات الصوت */
+.acc-speak-demo{min-height:44px;margin:2px 0 4px;padding:0 16px;border:2px solid var(--color-brand-deep);border-radius:var(--r-pill);background:var(--color-surface);color:var(--color-brand-deep);font-family:inherit;font-weight:900;font-size:.85rem;cursor:pointer}
+.acc-speak-demo:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:3px}
+.acc-speak-demo[aria-pressed="true"]{background:var(--color-brand-deep);color:#fff}
+
+/* ملاحظة على الإعدادات اللي بتشتغل جوه الموقع مش في المعاينة */
+.acc-note{display:block;margin-top:6px;color:var(--txt-3);font-size:.78rem;line-height:1.7}
 </style>
 </head>
 <body>
@@ -118,6 +156,9 @@ html.a11y-scan .acc-scan-hit{outline:4px solid var(--color-brand-deep) !importan
       <a href="#" id="accSampleLink">افتح الدرس</a>
       <a href="#" id="accSampleBtn" class="acc-sample-btn">ابدأ الاختبار</a>
     </div>
+    <div class="acc-motion-demo" aria-hidden="true"><span></span></div>
+    <p class="acc-motion-hint">النقطة اللي بتتحرك دي بتقف لما تشغّل «إيقاف الحركة»، عشان تشوف الفرق بعينك.</p>
+    <button type="button" class="acc-speak-demo" id="accSpeakDemo">اسمع مثال بالصوت</button>
   </div>
 
   <div class="acc-block">
@@ -193,12 +234,12 @@ html.a11y-scan .acc-scan-hit{outline:4px solid var(--color-brand-deep) !importan
     </div>
 
     <div class="acc-row">
-      <div class="acc-row-txt"><span class="acc-lbl">مؤشر الماوس أكبر</span><span class="acc-desc">بيكبّر سهم الماوس عشان ما يتوهش على الشاشة.</span></div>
+      <div class="acc-row-txt"><span class="acc-lbl">مؤشر الماوس أكبر</span><span class="acc-desc">بيكبّر سهم الماوس عشان ما يتوهش على الشاشة.</span><span class="acc-note">الإعداد ده بيشتغل جوه الموقع نفسه، مش على الصفحة دي.</span></div>
       <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-cursor" role="switch" aria-checked="false" aria-label="مؤشر أكبر"><span></span></button></div>
     </div>
 
     <div class="acc-row">
-      <div class="acc-row-txt"><span class="acc-lbl">شريط القراءة</span><span class="acc-desc">شريط بيمشي مع السطر اللي بتقرأه، عشان العين ما تقفزش.</span></div>
+      <div class="acc-row-txt"><span class="acc-lbl">شريط القراءة</span><span class="acc-desc">شريط بيمشي مع السطر اللي بتقرأه، عشان العين ما تقفزش.</span><span class="acc-note">الإعداد ده بيشتغل جوه الموقع نفسه، مش على الصفحة دي.</span></div>
       <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-ruler" role="switch" aria-checked="false" aria-label="شريط القراءة"><span></span></button></div>
     </div>
 

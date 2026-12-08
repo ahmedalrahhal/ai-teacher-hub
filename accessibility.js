@@ -100,6 +100,12 @@
       save(); apply();
     });
   })();
+  /* اسمع مثال: بيقرا نفس الجملة اللي في المعاينة بنفس سرعة وإعدادات الصوت */
+  (function(){
+    var b = document.getElementById('accSpeakDemo');
+    if (!b) return;
+    b.addEventListener('click', function(){ speak(sampleText()); });
+  })();
 
   /* إعادة الضبط */
   document.getElementById('accReset').addEventListener('click', function(){
