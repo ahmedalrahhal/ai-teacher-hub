@@ -937,6 +937,33 @@ function clearDashError(host) {
   host.innerHTML = '';
 }
 
+/* خطأ في كارت واحد جوه الصفحة: الكارت بيقول إنه مش عارف يجيب بياناته،
+   بدل ما يفضل فيه صفر أو فراغ يشبه نتيجة حقيقية */
+function showBlockError(el, message, retry) {
+  if (!el) return;
+  el.innerHTML = '<p class="block-error">' + escapeHtml(message || 'مقدرناش نجيب البيانات دي.') +
+    ' <button type="button" class="block-error-retry">حاول تاني</button></p>';
+  const b = el.querySelector('.block-error-retry');
+  if (b && typeof retry === 'function') b.addEventListener('click', () => { el.innerHTML = ''; retry(); });
+}
+
+/* نفس الفكرة بس من غير ما نمسح محتوى العنصر: بنحط السطر جنبه،
+   عشان عناصر الكارت تفضل موجودة والتحديث بعد كده يشتغل عليها */
+function appendBlockError(el, message, retry) {
+  if (!el || !el.parentNode) return;
+  let p = el.parentNode.querySelector('.block-error[data-inline]');
+  if (!p) {
+    p = document.createElement('p');
+    p.className = 'block-error';
+    p.setAttribute('data-inline', '1');
+    el.parentNode.insertBefore(p, el.nextSibling);
+  }
+  p.innerHTML = escapeHtml(message || 'مقدرناش نجيب البيانات دي.') +
+    ' <button type="button" class="block-error-retry">حاول تاني</button>';
+  const b = p.querySelector('.block-error-retry');
+  if (b && typeof retry === 'function') b.addEventListener('click', () => { p.remove(); retry(); });
+}
+
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 regeneratePlanBtn.addEventListener('click', () => {
   plannerResultCard.classList.add('hidden');
@@ -973,6 +1000,7 @@ async function renderDashboard() {
   }
   dashboardLoginCta.classList.add('hidden');
   dashboardContent.classList.remove('hidden');
+  dashboardContent.querySelectorAll('.block-error[data-inline]').forEach(n => n.remove());
   dashboardWelcome.textContent = `أهلاً بيك يا ${currentUser.full_name} `;
 
   // طلبات ربط من أولياء الأمور (بس لو الحساب طالب)
@@ -994,7 +1022,10 @@ async function renderDashboard() {
             <button class="request-reject-btn" data-link-id="${r.link_id}" data-approve="0" title="رفض" aria-label="رفض"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
           </div>
         </div>`).join('');
-    } catch {}
+    } catch (err) {
+      dashParentRequestsCard.classList.remove('hidden');
+      showBlockError(dashParentRequestsList, err.message, renderDashboard);
+    }
   } else {
     dashParentRequestsCard.classList.add('hidden');
   }
@@ -1007,7 +1038,13 @@ async function renderDashboard() {
     dashStreakNum.textContent = num(data.currentStreak);
     dashBestNum.textContent = num(data.longestStreak);
     dashPointsNum.textContent = num(data.points);
-  } catch {}
+  } catch (err) {
+    /* بدل ما السلسلة تبان صفر كأنها الحقيقة، والكارت بيفضل مكانه */
+    dashStreakNum.textContent = '—';
+    dashBestNum.textContent = '—';
+    dashPointsNum.textContent = '—';
+    appendBlockError(dashStreakNum, err.message, renderDashboard);
+  }
 
   // Study Plan preview
   try {
@@ -1021,7 +1058,9 @@ async function renderDashboard() {
     } else {
       dashPlanPreview.innerHTML = `<p class="dash-plan-empty">لسه معملتش جدول دراسي — روح تبويب " جدولي" وولّد واحد</p>`;
     }
-  } catch {}
+  } catch (err) {
+    showBlockError(dashPlanPreview, err.message, renderDashboard);
+  }
 
   // Activity log
   try {
@@ -1039,7 +1078,9 @@ async function renderDashboard() {
             </div>
           </div>`).join('')
       : `<p class="dash-activity-empty">لسه مفيش أي نشاط مسجّل — اسأل أول سؤال ليك!</p>`;
-  } catch {}
+  } catch (err) {
+    showBlockError(dashActivityList, err.message, renderDashboard);
+  }
 
   // Badges
   try {
@@ -1072,7 +1113,9 @@ async function renderDashboard() {
       }
     }
     previouslyEarnedBadgeKeys = newlyEarnedKeys;
-  } catch {}
+  } catch (err) {
+    showBlockError(dashBadgesGrid, err.message, renderDashboard);
+  }
 }
 let previouslyEarnedBadgeKeys = null;
 
