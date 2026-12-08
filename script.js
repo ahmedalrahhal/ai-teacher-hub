@@ -251,6 +251,11 @@ let lastResponse='', lastMode='explain', retryPayload=null, isSpeaking=false, re
 // ذاكرة المحادثة: آخر التبادلات عشان سؤال المتابعة يتفهم في سياقه
 const threadHistory=[];
 function rememberTurn(q,a){ if(!q||!a) return; threadHistory.push({role:'user',content:String(q).slice(0,800)},{role:'assistant',content:String(a).slice(0,1200)}); if(threadHistory.length>16) threadHistory.splice(0,threadHistory.length-16); }
+// الخيط بقى على السيرفر: لما الطالب يبدأ محادثة جديدة أو يفتح واحدة قديمة،
+// تاريخ الذاكرة بتاع المحادثة اللي قبلها لازم يتفضّى، وإلا أول سؤال في المحادثة
+// الجديدة يروح للموديل ومعاه سياق المحادثة القديمة.
+function clearThreadHistory(){ threadHistory.length=0; }
+window.__clearThreadHistory=clearThreadHistory;
 let selectedImage=null; // base64 data URL (resized) of the attached image, or null
 
 // ── 3. TABS ────────────────────────────────────────────────────

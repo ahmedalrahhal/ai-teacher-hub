@@ -234,6 +234,7 @@
       switching = false;
       if (!d || !d.thread_id) return;
       setCurrentThread(d.thread_id);
+      if (window.__clearThreadHistory) window.__clearThreadHistory();
       touchThread(d.thread_id, { title: '' });
       list.innerHTML = '';
       list.appendChild(empty);
@@ -255,6 +256,7 @@
         switching = false;
         if (!data || !data.thread_id) return;
         setCurrentThread(data.thread_id);
+        if (window.__clearThreadHistory) window.__clearThreadHistory();
         list.innerHTML = '';
         (data.turns || []).forEach(renderTurn);
         if (!(data.turns || []).length) list.appendChild(empty);
@@ -378,7 +380,10 @@
       rb.className = 'th-retry';
       rb.textContent = 'أعد المحاولة';
       rb.addEventListener('click', function () {
-        if (typeof retryPayload !== 'undefined' && retryPayload) ask(retryPayload.mode, retryPayload.payload);
+        if (typeof retryPayload === 'undefined' || !retryPayload) return;
+        /* الإعادة بتروح للمحادثة الحالية، مش للمحادثة اللي كانت مفتوحة وقت الفشل */
+        var rp = Object.assign({}, retryPayload.payload, { thread_id: currentThreadId() });
+        ask(retryPayload.mode, rp);
       });
       failBox.appendChild(failMsg);
       failBox.appendChild(rb);
