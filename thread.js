@@ -130,20 +130,22 @@
   empty.innerHTML = '<div class="th-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13.4 1.5 4.2 13.4c-.4.5 0 1.3.7 1.3h5.2l-1 7.6c-.1.8.9 1.2 1.4.5l9.3-12c.4-.5 0-1.3-.7-1.3h-5.3l.9-7.4c.1-.8-.9-1.2-1.3-.6Z" fill="currentColor"/></svg></div>' +
     '<h3 class="th-greet">مرحبًا' + (greetName ? '، ' + greetName : '') + '</h3>' +
     '<p class="th-greet-sub">اسأل أي حاجة عشان نبدأ</p>' +
+    /* أمثلة أسئلة حقيقية بدل أسماء الأوضاع: الشريط تحت فيه أسماء الأوضاع خلاص،
+       فالبطاقات هنا بتوريه الشكل اللي السؤال بياخده بدل ما تكرّر نفس الكلام. */
     '<div class="th-starters">' +
-    '<div class="th-starters">' +
-    '<button type="button" class="th-starter" data-start="explain">اشرح لي درس</button>' +
-    '<button type="button" class="th-starter" data-start="homework">حل واجب من صورة</button>' +
-    '<button type="button" class="th-starter" data-start="quiz">اختبرني</button>' +
+    '<button type="button" class="th-starter" data-start="explain" data-q="اشرحلي درس الضوء بطريقة سهلة">اشرحلي درس الضوء بطريقة سهلة</button>' +
+    '<button type="button" class="th-starter" data-start="homework" data-q="حلّي معايا مسألة السرعة خطوة بخطوة">حلّي معايا مسألة السرعة خطوة بخطوة</button>' +
+    '<button type="button" class="th-starter" data-start="quiz" data-q="اختبرني في درس الضوء بـ٣ أسئلة">اختبرني في درس الضوء بـ٣ أسئلة</button>' +
     '</div>';
   list.appendChild(empty);
 
+  /* البطاقة بتحطّ الوضع وتكتب السؤال في الشريط، وبس. مفيش إرسال من غير ما هو
+     يدوس: الأمثلة دي عشان يشوف شكل السؤال اللي المفروض يكتبه، ويقدر يعدّله. */
   list.addEventListener('click', function (e) {
     var b = e.target.closest('[data-start]');
     if (!b) return;
-    var kind = b.getAttribute('data-start');
-    if (kind === 'homework') { ask('homework'); return; }
-    qInput.value = kind === 'quiz' ? 'اختبرني في ' : 'اشرح لي درس ';
+    lastMode = b.getAttribute('data-start') || lastMode;
+    qInput.value = b.getAttribute('data-q') || '';
     qInput.focus();
     qInput.dispatchEvent(new Event('input', { bubbles: true }));
   });
