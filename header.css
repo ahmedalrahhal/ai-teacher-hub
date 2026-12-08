@@ -22,7 +22,7 @@
 
 /* اللابتوب: صف واحد بضبط المقاسات بدل ما يلف على تلات صفوف */
 @media (min-width:901px){
-  .header-nav{flex-wrap:nowrap; column-gap:0; padding-inline:6px}
+  .header-nav{flex-wrap:wrap; row-gap:8px; column-gap:0; padding-inline:6px}
   .header-nav > *{padding-inline:7px; white-space:nowrap}
   .header-nav .nav-pill, .header-nav .simple-toggle, .header-nav .auth-btn{font-size:.76rem}
   .header-nav .pill-icon{width:15px; height:15px}
