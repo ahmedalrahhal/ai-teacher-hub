@@ -145,3 +145,9 @@ body.th-ask .floaters{display:none}
   .composer{width:min(680px,92vw)}
   .bubble{max-width:84%}
 }
+
+/* معادلات العرض: سطر لوحدها، أكبر، واتجاهها ltr عشان ما تتقلبش جوه النص العربي */
+.katex-display{margin:.55em 0; direction:ltr; text-align:center}
+.katex-display>.katex{font-size:1.15em}
+/* آخر سطر في المحادثة لازم يقدر يطلع فوق الشريط المثبّت */
+.thread-root{padding-bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
