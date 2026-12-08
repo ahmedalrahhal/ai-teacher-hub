@@ -779,6 +779,8 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
 .dash-surface .request-actions{gap:6px !important}
 .dash-surface .request-approve-btn,.dash-surface .request-reject-btn{
   width:34px !important;height:34px !important;min-width:0 !important;
+  /* a11y-extra بيحط min-height:46px على أهداف اللمس، فالدواير كانت بتطلع 34×46 */
+  min-height:34px !important;
 }
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(3),
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-top:1px solid var(--br) !important}
