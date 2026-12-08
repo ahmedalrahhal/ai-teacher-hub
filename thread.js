@@ -33,7 +33,41 @@
   list.setAttribute('role', 'log');
   list.setAttribute('aria-live', 'polite');
   list.setAttribute('aria-label', 'المحادثة مع المعلم الذكي');
+  /* شريط بيقول الدرس اللي الأسئلة بتتحسب عليه، عشان ما يبقاش سكوب مخفي */
+  var scopeChip = document.createElement('div');
+  scopeChip.className = 'th-scope';
+  scopeChip.hidden = true;
+  scopeChip.setAttribute('role', 'status');
+  scopeChip.innerHTML = '<span class="th-scope-txt"></span><button type="button" class="th-scope-x" aria-label="شيل الدرس من الأسئلة">مسح</button>';
+  var scopeTxt = scopeChip.querySelector('.th-scope-txt');
+  scopeChip.querySelector('.th-scope-x').addEventListener('click', function(){
+    var sel = document.getElementById('lessonSelect');
+    if (sel) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    syncScope();
+  });
+  function syncScope() {
+    var sel = document.getElementById('lessonSelect');
+    var name = '';
+    if (sel && sel.value) {
+      var opt = sel.options[sel.selectedIndex];
+      name = opt ? (opt.textContent || '').trim() : '';
+    }
+    if (name) {
+      scopeTxt.innerHTML = 'الأسئلة هنا بتتحسب على درس: <b>' + name + '</b>';
+      scopeChip.hidden = false;
+    } else {
+      scopeTxt.textContent = '';
+      scopeChip.hidden = true;
+    }
+  }
+  window.__syncLessonScope = syncScope;
+  ['lessonSelect', 'gradeSelect'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', function () { setTimeout(syncScope, 0); });
+  });
+  setTimeout(syncScope, 0);
   root.appendChild(list);
+  root.insertBefore(scopeChip, list);
 
   var composer = document.createElement('div');
   composer.className = 'composer';
