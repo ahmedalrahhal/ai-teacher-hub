@@ -130,6 +130,37 @@
     return turn;
   }
 
+  /* أول الإجابة يبان تحت الشريط المثبّت، مش مستخبّي وراه */
+  function headBand() {
+    var tops = [document.querySelector('.header-nav'), document.querySelector('.header')];
+    var out = 0;
+    for (var i = 0; i < tops.length; i++) {
+      if (!tops[i]) continue;
+      var r = tops[i].getBoundingClientRect();
+      if (r.height && r.bottom > out) out = Math.round(r.bottom);
+    }
+    return out;
+  }
+  function settleAnswer(turn) {
+    function apply() {
+      if (!turn || !turn.querySelector) return;
+      var bubble = turn.querySelector('.bubble');
+      if (!bubble) return;
+      var band = headBand() + 12;
+      var r = bubble.getBoundingClientRect();
+      var comp = document.getElementById('threadComposer');
+      var cr = comp ? comp.getBoundingClientRect() : null;
+      var room = (cr ? cr.top : window.innerHeight) - band - 12;
+      if (r.height > room) { toBottom(); return; }
+      var target = Math.round(window.scrollY + r.top - band);
+      if (target > 0 && Math.abs(target - window.scrollY) > 1) window.scrollTo(0, target);
+    }
+    apply();
+    if (window.requestAnimationFrame) requestAnimationFrame(apply);
+    setTimeout(apply, 140);
+    setTimeout(apply, 380);
+  }
+
   function finalize(turn) {
     if (!turn) return;
     var bubble = turn.querySelector('.bubble');
@@ -165,7 +196,8 @@
     listen.addEventListener('click', function () { if (window.speak) window.speak(txt, listen); });
     tools.appendChild(copy); tools.appendChild(listen);
     bubble.appendChild(tools);
-    if (nearBottom()) toBottom();
+    clearTimeout(follow);
+    settleAnswer(turn);
   }
 
   /* ── اللف حول askAI ── */
@@ -254,6 +286,7 @@
   /* ── متابعة البث ── */
   var follow = 0;
   function tick() {
+    if (!liveBubble || !liveBubble.querySelector('.bubble.ai-live')) return;
     if (!nearBottom()) return;
     toBottom();
   }

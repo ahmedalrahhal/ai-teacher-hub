@@ -12,6 +12,7 @@
   --type-card:    1.375rem;                      /* عنوان كارت — 22px */
   --type-body:    0.95rem;                       /* نص — 15px */
   --type-caption: 0.78rem;                       /* تعليق */
+  --type-math:    1.18em;                        /* المعادلات المعروضة: أكبر من النص سنة */
 
   --lh-tight: 1.25;
   --lh-title: 1.4;

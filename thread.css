@@ -1,7 +1,14 @@
 /* ═══ سطح السؤال كخيط محادثة ═══
    فقاعات للطالب والمعلم، وشريط كتابة مثبّت تحت فيه كل الأوضاع.
    القيم اللونية مؤقتة لحد ما توكنز الدفعة الأولى تنزل. */
-.thread-root{position:relative; padding:6px 14px 0; padding-bottom:calc(var(--composer-h,96px) + 18px)}
+.thread-root{
+  position:relative; padding:6px 14px 0; padding-bottom:calc(var(--composer-h,96px) + 18px);
+  /* ارتفاع الشريط المثبّت: الخيط ما يبدأش تحت الناف بار */
+  --thread-head:52px;
+}
+@media (min-width:768px){.thread-root{--thread-head:200px}}
+@media (min-width:901px){.thread-root{--thread-head:154px}}
+.thread-root{padding-top:calc(var(--thread-head) + 4px)}
 /* على تبويب «اسأل» الخيط هو الشاشة: بنخفي الهيرو والكروت القديمة */
 #tab-ask.th-thread > *:not(.thread-root){display:none !important}
 #tab-ask.th-thread{padding-bottom:0}
@@ -11,7 +18,7 @@ body.th-ask .floaters{display:none}
 
 /* ── الخيط ── */
 .thread{display:flex; flex-direction:column; gap:14px; padding:4px 0 0; min-height:0}
-.turn{display:flex; max-width:100%}
+.turn{display:flex; max-width:100%; scroll-margin-top:calc(var(--thread-head) + 10px)}
 .turn.user{justify-content:flex-start}
 .turn.ai{justify-content:flex-end}
 .bubble{
@@ -131,7 +138,7 @@ body.th-ask .floaters{display:none}
 
 /* تابلت ولابتوب: المحادثة عمود مقروء، والشريط على نفس العمود */
 @media (min-width:768px){
-  .thread-root{width:min(680px,92vw); margin:0 auto; padding-inline:0; padding-top:96px}
+  .thread-root{width:min(680px,92vw); margin:0 auto; padding-inline:0}
   .composer{
     inset-inline:auto; left:50%; transform:translateX(-50%);
     width:min(680px,92vw); border-radius:var(--radius-xl) 22px 0 0;
@@ -141,15 +148,15 @@ body.th-ask .floaters{display:none}
   .thread{gap:12px}
 }
 @media (min-width:901px){
-  .thread-root{width:min(680px,92vw); padding-top:128px}
+  .thread-root{width:min(680px,92vw)}
   .composer{width:min(680px,92vw)}
   .bubble{max-width:84%}
 }
 
 /* معادلات العرض: سطر لوحدها، أكبر، واتجاهها ltr عشان ما تتقلبش جوه النص العربي */
 .math-block{display:block; margin:.65em 0; direction:ltr; text-align:center; line-height:1.6}
-.math-block .katex{font-size:1.18em}
+.math-block .katex{font-size:var(--type-math,1.18em)}
 .katex-display{margin:.55em 0; direction:ltr; text-align:center}
-.katex-display>.katex{font-size:1.18em}
+.katex-display>.katex{font-size:var(--type-math,1.18em)}
 /* آخر سطر في المحادثة لازم يقدر يطلع فوق الشريط المثبّت */
 .thread-root{padding-bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
