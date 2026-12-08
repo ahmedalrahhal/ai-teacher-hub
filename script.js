@@ -951,12 +951,14 @@ function showBlockError(el, message, retry) {
    عشان عناصر الكارت تفضل موجودة والتحديث بعد كده يشتغل عليها */
 function appendBlockError(el, message, retry) {
   if (!el || !el.parentNode) return;
-  let p = el.parentNode.querySelector('.block-error[data-inline]');
+  /* السطر بيتحط في آخر الكارت مش بين الخانات، عشان شبكة الأرقام تفضل زي ما هي */
+  const host = el.closest('.dstat-card, .card') || el.parentNode;
+  let p = host.querySelector('.block-error[data-inline]');
   if (!p) {
     p = document.createElement('p');
     p.className = 'block-error';
     p.setAttribute('data-inline', '1');
-    el.parentNode.insertBefore(p, el.nextSibling);
+    host.appendChild(p);
   }
   p.innerHTML = escapeHtml(message || 'مقدرناش نجيب البيانات دي.') +
     ' <button type="button" class="block-error-retry">حاول تاني</button>';
@@ -1079,6 +1081,7 @@ async function renderDashboard() {
           </div>`).join('')
       : `<p class="dash-activity-empty">لسه مفيش أي نشاط مسجّل — اسأل أول سؤال ليك!</p>`;
   } catch (err) {
+    dashActivityNum.textContent = '—';
     showBlockError(dashActivityList, err.message, renderDashboard);
   }
 

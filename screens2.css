@@ -882,3 +882,4 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
 /* خطأ داخل كارت واحد: سطر صغير وزرار يحاول تاني، بدل ما الكارت يفضل أصفار */
 .block-error{font-size:.8rem;color:var(--txt-3);line-height:1.9;margin:6px 0 0}
 .block-error-retry{background:none;border:0;padding:0;color:var(--ink-m);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+.block-error[data-inline]{grid-column:1/-1; text-align:center}
