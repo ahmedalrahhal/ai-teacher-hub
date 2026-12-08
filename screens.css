@@ -166,6 +166,22 @@
   border-radius:10px !important;
   color:var(--txt-2) !important; font-weight:600 !important; line-height:1.85;
 }
+.response-body .answer-table-wrap{
+  margin:1em 0 1.15em; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid var(--hair); border-radius:12px; background:var(--color-surface,#fff);
+}
+.response-body table.answer-table{
+  width:100%; border-collapse:collapse; font-size:.86rem; direction:rtl;
+}
+.response-body table.answer-table thead th{
+  background:rgba(14,110,99,.08); color:var(--txt-1); font-weight:800;
+  padding:9px 12px; text-align:start; border-bottom:1px solid var(--hair); white-space:nowrap;
+}
+.response-body table.answer-table tbody td{
+  padding:9px 12px; border-top:1px solid var(--br-g); color:var(--txt-2); line-height:1.7;
+}
+.response-body table.answer-table tbody tr:first-child td{border-top:none}
+.response-body table.answer-table tbody tr:nth-child(even){background:rgba(10,30,43,.025)}
 .response-body > hr{margin:1.15em 0 !important}
 .response-body code{
   font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;

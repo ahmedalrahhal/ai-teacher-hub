@@ -1987,6 +1987,17 @@ function looksLikeFormula(line) {
 
 // معادلة جوه سطر عربي: بنلف الجزء اللاتيني/الرياضي بس
 const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF(])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30})/g;
+// رياضة جوه السطر: أوامر LaTeX بتترسم بـKaTeX، والباقي بالرموز البسيطة
+function inlineMathHtml(tex) {
+  const t = String(tex == null ? '' : tex);
+  if (window.katex && /\\[A-Za-z]+/.test(t)) {
+    try {
+      return window.katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false, output: 'html' });
+    } catch (e) {}
+  }
+  return mathScripts(mathEsc(t));
+}
+
 function mathInline(html) {
   return String(html)
     .split(/(<code>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]{1,400}\$)/g)
@@ -1994,7 +2005,7 @@ function mathInline(html) {
       if (i % 2 === 1) return chunk;
       const store = [];
       const iso = (txt) => {
-        store.push('<span class="math-inline" dir="ltr">' + mathScripts(mathEsc(txt)) + '</span>');
+        store.push('<span class="math-inline" dir="ltr">' + inlineMathHtml(txt) + '</span>');
         return '\u0001' + (store.length - 1) + '\u0001';
       };
       const UNITS = 'm\\/s\\^?2?|km\\/h\\^?2?|kg\\/m\\^?3?|N\\/m\\^?2?|cm\\/s\\^?2?|mol\\/L|m\\/s';
@@ -2022,7 +2033,8 @@ function mathInline(html) {
 
 function inlineMd(str) {
   const html = String(str)
-    .replace(/(^|[^$])\$([^$\n]{1,80})\$(?!\$)/g, '$1$2')
+    // $...$ بيفضل زي ما هو عشان KaTeX يرسمه في renderMathHtml، إلا لو جواه عربي (ده مش رياضة)
+    .replace(/(^|[^$])\$([^$\n]{1,80})\$(?!\$)/g, (m, pre, body) => /[\u0600-\u06FF]/.test(body) ? pre + body : m)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -2080,7 +2092,8 @@ function formatAiTextRaw(raw) {
     out.push('<div class="code-block">' + label + '<pre dir="ltr"><code>' + code.buf.join('\n') + '</code></pre></div>');
     code = null;
   };
-  for (const rawLine of lines) {
+  for (let ln = 0; ln < lines.length; ln++) {
+    const rawLine = lines[ln];
     const trimmed = rawLine.trim();
     const fence = trimmed.match(/^```\s*([A-Za-z0-9+#._-]{0,14})\s*$/);
     if (code) {
@@ -2097,6 +2110,22 @@ function formatAiTextRaw(raw) {
     if (h) { closeList(); out.push('<h3>' + inlineMd(h[1]) + '</h3>'); continue; }
     const li = line.match(/^(?:[-•*+]|\d+[.)])\s+(.+)$/);
     if (li) { (list = list || []).push('<li>' + inlineMd(li[1]) + '</li>'); continue; }
+    // جدول ماركداون: سطر |...| وتحته سطر فاصل |---|---|
+    if (/^\|/.test(line) && ln + 1 < lines.length && /^\|[:\-\s|]+\|?$/.test(lines[ln + 1].trim())) {
+      closeList();
+      const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const head = cells(line);
+      const rows = [];
+      let j = ln + 2;
+      while (j < lines.length && /^\|/.test(lines[j].trim())) { rows.push(cells(lines[j].trim())); j++; }
+      ln = j - 1;
+      const cellDir = (c) => (/[A-Za-z0-9]/.test(c) && !/[\u0600-\u06FF]/.test(c)) ? ' dir="ltr"' : '';
+      out.push('<div class="answer-table-wrap"><table class="answer-table"><thead><tr>' +
+        head.map(c => '<th' + cellDir(c) + '>' + inlineMd(c) + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + r.map(c => '<td' + cellDir(c) + '>' + inlineMd(c) + '</td>').join('') + '</tr>').join('') +
+        '</tbody></table></div>');
+      continue;
+    }
     if (looksLikeFormula(line)) {
       closeList();
       out.push('<div class="math-block" dir="ltr">' + mathScripts(mathEsc(line)) + '</div>');
