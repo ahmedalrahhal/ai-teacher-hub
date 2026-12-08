@@ -1699,112 +1699,6 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <p class="footer-credit">مبادرة الانطلاقة الرقمية — <strong>اتحاد طلاب مدارس محافظة القاهرة</strong> برعاية <strong>مؤسسة شباب القادة (YLF)</strong></p>
  </footer>
  
- <div class="a11y-panel-overlay hidden" id="a11yPanelOverlay">
- <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="لوحة ذوي الإعاقة">
- <div class="a11y-panel-header">
- <span class="a11y-panel-title"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg> ذوي الإعاقة</span>
- <button class="a11y-panel-close" id="a11yPanelClose" title="إغلاق اللوحة" aria-label="إغلاق لوحة ذوي الإعاقة"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
- </div>
- <a class="a11y-panel-page-link" href="/accessibility.html">صفحة سهولة الوصول الكاملة — شرح كل إعداد ←</a>
- <div class="a11y-panel-row a11y-panel-master">
- <span class="a11y-panel-label"> تفعيل وضع ذوي الإعاقة الشامل</span>
- <button class="a11y-panel-switch" id="a11yMasterToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-divider"></div>
- <div class="a11y-group-label">قراءة صوتية</div>
- <div class="a11y-panel-row a11y-panel-read">
- <span class="a11y-panel-label"> قراءة الصفحة بصوت عالٍ</span>
- <div class="a11y-panel-btns">
- <button id="a11yReadBtn" title="اقرأ محتوى الصفحة الحالية" aria-label="ابدأ قراءة الصفحة بصوت عالٍ"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-play"/></svg></button>
- <button id="a11yStopBtn" title="إيقاف القراءة" aria-label="إيقاف القراءة الصوتية"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-stop"/></svg></button>
- </div>
- </div>
- <div class="a11y-voice-diag" id="a11yVoiceDiag">
- <button class="a11y-voice-check-btn" id="a11yVoiceCheckBtn"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-search"/></svg> فحص الصوت العربي المتاح على جهازك</button>
- <p class="a11y-voice-diag-result hidden" id="a11yVoiceDiagResult"></p>
- <div class="select-wrap hidden" id="a11yVoicePickerWrap">
- <select id="a11yVoicePicker" class="selector"></select>
- <span class="select-arrow">▾</span>
- </div>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> حجم الخط</span>
- <div class="a11y-panel-btns">
- <button id="a11yFontDown" title="تصغير الخط">A-</button>
- <button id="a11yFontReset" title="الحجم الافتراضي">A</button>
- <button id="a11yFontUp" title="تكبير الخط">A+</button>
- </div>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> سرعة القراءة الصوتية</span>
- <div class="a11y-panel-btns">
- <button id="a11ySpeedSlow" title="بطيء">بطيء</button>
- <button id="a11ySpeedNormal" title="عادي" class="active">عادي</button>
- <button id="a11ySpeedFast" title="سريع">سريع</button>
- </div>
- </div>
- <div class="a11y-panel-divider"></div>
- <div class="a11y-group-label">شكل الصفحة</div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> خط سهل لعسر القراءة</span>
- <button class="a11y-panel-switch" id="a11yDyslexiaToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> تدرج رمادي (حساسية الألوان)</span>
- <button class="a11y-panel-switch" id="a11yGrayscaleToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> مؤشر أكبر</span>
- <button class="a11y-panel-switch" id="a11yCursorToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> إلغاء الشفافية والضبابية</span>
- <button class="a11y-panel-switch" id="a11yOpaqueToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> مسطرة تتبّع القراءة</span>
- <button class="a11y-panel-switch" id="a11yRulerToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> تسطير الروابط والأزرار</span>
- <button class="a11y-panel-switch" id="a11yUnderlineToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> قراءة ردود المعلم تلقائيًا</span>
- <button class="a11y-panel-switch" id="a11yAutoReadToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> تباين عالي</span>
- <button class="a11y-panel-switch" id="a11yContrastToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> تباعد النص</span>
- <button class="a11y-panel-switch" id="a11ySpacingToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> تقليل الحركة</span>
- <button class="a11y-panel-switch" id="a11yMotionToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <div class="a11y-panel-divider"></div>
- <div class="a11y-switch-scan-box">
- <div class="a11y-panel-row">
- <span class="a11y-panel-label"> وضع المسح بمفتاح واحد</span>
- <button class="a11y-panel-switch" id="a11ySwitchScanToggle" role="switch" aria-checked="false"><span class="a11y-switch-dot"></span></button>
- </div>
- <p class="a11y-switch-scan-hint">لذوي الإعاقة الحركية الشديدة اللي مقدرش يستخدم ماوس أو كيبورد عادي — الموقع بيضيء العناصر أوتوماتيك واحد واحد، ودوس <strong>مسافة (Space)</strong>، أو المس أي حتة في الشاشة على الموبايل، لاختيار اللي مضيء.</p>
- <div class="a11y-panel-row">
- <span class="a11y-panel-label">سرعة المسح</span>
- <div class="a11y-panel-btns">
- <button id="a11yScanSlow" title="بطيء">بطيء</button>
- <button id="a11yScanNormal" title="عادي" class="active">عادي</button>
- <button id="a11yScanFast" title="سريع">سريع</button>
- </div>
- </div>
- </div>
- <div class="a11y-panel-divider"></div>
- <button class="a11y-panel-reset-all" id="a11yResetAll"> إعادة ضبط كل الإعدادات</button>
- </div>
- </div>
  <div class="a11y-reading-ruler hidden" id="a11yReadingRuler"></div>
  <div class="a11y-switch-scan-indicator hidden" id="a11ySwitchScanIndicator"> وضع المسح شغّال — دوس <kbd>مسافة</kbd> أو انقر في أي مكان للاختيار
  <button id="a11ySwitchScanStop">إيقاف</button>
@@ -1977,7 +1871,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <button class="tabbar-btn" data-goto="ministry"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ministry"/></svg><span>الوزارة</span></button>
  <button class="tabbar-btn" data-goto="lessons"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lessons"/></svg><span>الدروس</span></button>
  <button class="tabbar-btn" data-goto="about"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg><span>المبادرة</span></button>
- <button class="tabbar-btn" id="moreSheetA11y" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span>ذوي الإعاقة</span></button>
+ <a class="more-sheet-item" id="moreSheetA11y" href="/accessibility"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span>ذوي الإعاقة</span></a>
  <button class="more-sheet-item" id="moreSheetAuth"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg><span>دخول / حسابي</span></button>
  </div>
  </div>

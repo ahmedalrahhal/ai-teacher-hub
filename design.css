@@ -196,6 +196,8 @@ html.a11y-mode .a11y-panel-overlay{background:rgba(11,26,22,.86) !important}
   font-family:inherit; font-size:.9rem; font-weight:800; color:var(--color-ink-2); cursor:pointer; text-align:right;
 }
 .more-sheet-item .ico{width:20px;height:20px;color:var(--color-brand-deep)}
+/* الرابط اللي جوه الشيت لازم يبان زي باقي الأزرار، مش لينك متسطّر */
+a.more-sheet-item{text-decoration:none;color:inherit}
 @media (max-width:900px){
   .header-nav{display:none !important}
   .tabbar{

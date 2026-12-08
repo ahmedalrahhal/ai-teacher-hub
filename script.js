@@ -75,37 +75,9 @@ const ttsBtn          = document.getElementById('ttsBtn');
 const copyBtn         = document.getElementById('copyBtn');
 const toast           = document.getElementById('toast');
 const simpleToggle    = document.getElementById('simpleToggle');
-const a11yPanelOverlay = document.getElementById('a11yPanelOverlay');
-const a11yPanel        = document.getElementById('a11yPanel');
-const a11yPanelClose   = document.getElementById('a11yPanelClose');
-const a11yMasterToggle = document.getElementById('a11yMasterToggle');
-const a11yReadBtn      = document.getElementById('a11yReadBtn');
-const a11yStopBtn      = document.getElementById('a11yStopBtn');
-const a11yFontDown     = document.getElementById('a11yFontDown');
-const a11yFontReset    = document.getElementById('a11yFontReset');
-const a11yFontUp       = document.getElementById('a11yFontUp');
-const a11ySpeedSlow    = document.getElementById('a11ySpeedSlow');
-const a11ySpeedNormal  = document.getElementById('a11ySpeedNormal');
-const a11ySpeedFast    = document.getElementById('a11ySpeedFast');
-const a11yDyslexiaToggle  = document.getElementById('a11yDyslexiaToggle');
-const a11yGrayscaleToggle = document.getElementById('a11yGrayscaleToggle');
-const a11yCursorToggle    = document.getElementById('a11yCursorToggle');
-const a11yOpaqueToggle    = document.getElementById('a11yOpaqueToggle');
-const a11yRulerToggle     = document.getElementById('a11yRulerToggle');
-const a11yUnderlineToggle = document.getElementById('a11yUnderlineToggle');
-const a11yAutoReadToggle  = document.getElementById('a11yAutoReadToggle');
-const a11yVoiceCheckBtn    = document.getElementById('a11yVoiceCheckBtn');
-const a11yVoiceDiagResult  = document.getElementById('a11yVoiceDiagResult');
-const a11yVoicePickerWrap  = document.getElementById('a11yVoicePickerWrap');
-const a11yVoicePicker      = document.getElementById('a11yVoicePicker');
-const a11ySwitchScanToggle    = document.getElementById('a11ySwitchScanToggle');
-const a11yScanSlow            = document.getElementById('a11yScanSlow');
-const a11yScanNormal          = document.getElementById('a11yScanNormal');
-const a11yScanFast            = document.getElementById('a11yScanFast');
 const a11ySwitchScanIndicator = document.getElementById('a11ySwitchScanIndicator');
 const a11ySwitchScanStop      = document.getElementById('a11ySwitchScanStop');
 const a11yReadingRuler    = document.getElementById('a11yReadingRuler');
-const a11yResetAll        = document.getElementById('a11yResetAll');
 const simpleOverlay   = document.getElementById('simpleOverlay');
 const simpleClose     = document.getElementById('simpleClose');
 const simpleContent   = document.getElementById('simpleContent');
@@ -1808,7 +1780,7 @@ async function askAI(mode, reuse) {
         setUIState('response');
         recordStreakActivity();
         if (isSimpleMode) openSimpleMode(lastResponse);
-        if (a11yState.autoRead && lastResponse) speak(lastResponse, a11yReadBtn);
+        if (a11yState.autoRead && lastResponse) speak(lastResponse, null);
         return;
       }
     } catch (streamErr) {
@@ -1855,7 +1827,7 @@ async function askAI(mode, reuse) {
     setUIState('response');
     recordStreakActivity();
     if(isSimpleMode) openSimpleMode(lastResponse);
-    if(a11yState.autoRead && lastResponse) speak(lastResponse, a11yReadBtn);
+    if(a11yState.autoRead && lastResponse) speak(lastResponse, null);
   } catch(err) {
     // لو المعلم مشغول أو الخدمة وقعت، بنعرض رسالة عربية عادية في مكان الإجابة نفسها
     const raw = String(err && err.message || '');
@@ -2324,22 +2296,6 @@ function applyA11yState() {
   html.classList.toggle('a11y-speak-focus', !!a11yState.speakFocus);
   ttsRate = a11yState.speed === 'slow' ? 0.65 : a11yState.speed === 'fast' ? 1.25 : 0.9;
 
-  setSwitch(a11yMasterToggle, a11yState.master);
-  setSwitch(a11yDyslexiaToggle, a11yState.dyslexia);
-  setSwitch(a11yGrayscaleToggle, a11yState.grayscale);
-  setSwitch(a11yCursorToggle, a11yState.cursor);
-  setSwitch(a11yOpaqueToggle, a11yState.opaque);
-  setSwitch(a11yRulerToggle, a11yState.ruler);
-  setSwitch(a11yUnderlineToggle, a11yState.underline);
-  setSwitch(a11yAutoReadToggle, a11yState.autoRead);
-  setSwitch(a11ySwitchScanToggle, a11yState.switchScan);
-  setSwitch(document.getElementById('a11yContrastToggle'), !!a11yState.contrast);
-  setSwitch(document.getElementById('a11ySpacingToggle'), !!a11yState.spacing);
-  setSwitch(document.getElementById('a11yMotionToggle'), !!a11yState.reduceMotion);
-  simpleToggle.classList.toggle('active', a11yState.master);
-  simpleToggle.setAttribute('aria-pressed', a11yState.master ? 'true' : 'false');
-  [a11ySpeedSlow,a11ySpeedNormal,a11ySpeedFast].forEach(b=>b.classList.remove('active'));
-  ({slow:a11ySpeedSlow,normal:a11ySpeedNormal,fast:a11ySpeedFast}[a11yState.speed]||a11ySpeedNormal).classList.add('active');
 
   toggleReadingRuler(a11yState.ruler);
   if (a11yState.switchScan && !switchScan.active) startSwitchScan();
@@ -2417,108 +2373,21 @@ document.addEventListener('click', (e) => {
   activateScanElement();
 }, true);
 
-a11ySwitchScanToggle.addEventListener('click', () => {
-  a11yState.switchScan = !a11yState.switchScan;
-  setSwitch(a11ySwitchScanToggle, a11yState.switchScan);
-  saveA11yState();
-  if (a11yState.switchScan) { startSwitchScan(); showToast(' وضع المسح بمفتاح واحد شغّال — دوس مسافة للاختيار', 'success'); }
-  else stopSwitchScan();
-});
-a11ySwitchScanStop.addEventListener('click', () => { a11yState.switchScan = false; setSwitch(a11ySwitchScanToggle, false); saveA11yState(); stopSwitchScan(); });
 
-function setScanSpeed(ms, btn) {
-  switchScan.speedMs = ms;
-  [a11yScanSlow, a11yScanNormal, a11yScanFast].forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  if (switchScan.active) { clearInterval(switchScan.timer); switchScan.timer = setInterval(advanceScan, ms); }
-}
-a11yScanSlow.addEventListener('click', () => setScanSpeed(3200, a11yScanSlow));
-a11yScanNormal.addEventListener('click', () => setScanSpeed(2000, a11yScanNormal));
-a11yScanFast.addEventListener('click', () => setScanSpeed(1100, a11yScanFast));
+a11ySwitchScanStop.addEventListener('click', () => { a11yState.switchScan = false; saveA11yState(); stopSwitchScan(); });
+
 
 loadA11yState();
 applyA11yState();
 isSimpleMode = a11yState.master; // التوافق مع منطق "الوضع المبسّط" الأصلي لعرض إجابات الـ AI
 
-simpleToggle.addEventListener('click', ()=>{ a11yPanelOverlay.classList.toggle('hidden'); });
-a11yPanelClose.addEventListener('click', ()=> a11yPanelOverlay.classList.add('hidden'));
-a11yPanelOverlay.addEventListener('click', (e)=>{ if(e.target===a11yPanelOverlay) a11yPanelOverlay.classList.add('hidden'); });
-document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !a11yPanelOverlay.classList.contains('hidden')) a11yPanelOverlay.classList.add('hidden'); });
-
-// قفل التنقل بالتاب جوه اللوحة بس وهي مفتوحة، ونقل التركيز لها فورًا — يضمن إنك تقدر توصل لزرار الإغلاق دايمًا
-const a11yPanelObserver = new MutationObserver(() => {
-  if (!a11yPanelOverlay.classList.contains('hidden')) {
-    requestAnimationFrame(() => a11yPanelClose.focus());
-  }
-});
-a11yPanelObserver.observe(a11yPanelOverlay, { attributes: true, attributeFilter: ['class'] });
-
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Tab' || a11yPanelOverlay.classList.contains('hidden')) return;
-  const focusables = a11yPanel.querySelectorAll('button, [href], input, select, [tabindex]:not([tabindex="-1"])');
-  if (!focusables.length) return;
-  const first = focusables[0], last = focusables[focusables.length - 1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-});
-
-a11yMasterToggle.addEventListener('click', ()=>{
-  a11yState.master = !a11yState.master; isSimpleMode = a11yState.master;
-  applyA11yState(); saveA11yState();
-  showToast(a11yState.master?' وضع ذوي الإعاقة الشامل مفعّل':'تم تعطيل الوضع الشامل','success');
-  if (isSimpleMode && lastResponse) openSimpleMode(lastResponse);
-});
-a11yDyslexiaToggle.addEventListener('click', ()=>{ a11yState.dyslexia=!a11yState.dyslexia; applyA11yState(); saveA11yState(); });
-a11yGrayscaleToggle.addEventListener('click', ()=>{ a11yState.grayscale=!a11yState.grayscale; applyA11yState(); saveA11yState(); });
-a11yCursorToggle.addEventListener('click', ()=>{ a11yState.cursor=!a11yState.cursor; applyA11yState(); saveA11yState(); });
-a11yOpaqueToggle.addEventListener('click', ()=>{ a11yState.opaque=!a11yState.opaque; applyA11yState(); saveA11yState(); });
-a11yRulerToggle.addEventListener('click', ()=>{ a11yState.ruler=!a11yState.ruler; applyA11yState(); saveA11yState(); });
-a11yUnderlineToggle.addEventListener('click', ()=>{ a11yState.underline=!a11yState.underline; applyA11yState(); saveA11yState(); });
-a11yAutoReadToggle.addEventListener('click', ()=>{ a11yState.autoRead=!a11yState.autoRead; applyA11yState(); saveA11yState(); });
-
-a11yVoiceCheckBtn.addEventListener('click', async () => {
-  a11yVoiceCheckBtn.textContent = '⏳ بيفحص…';
-  await ensureVoicesLoaded();
-  const arVoices = getAllArabicVoices();
-  a11yVoiceCheckBtn.textContent = ' فحص الصوت العربي المتاح على جهازك';
-  a11yVoiceDiagResult.classList.remove('hidden', 'ok', 'warn');
-
-  if (arVoices.length === 0) {
-    a11yVoiceDiagResult.classList.add('warn');
-    a11yVoiceDiagResult.textContent = ' مفيش أي صوت عربي متاح على جهازك دلوقتي. لازم تضيف صوت عربي من إعدادات نظام التشغيل (الوقت واللغة ← الكلام، على ويندوز مثلًا)، وبعدين رجّع افتح الصفحة تاني.';
-    a11yVoicePickerWrap.classList.add('hidden');
-  } else {
-    a11yVoiceDiagResult.classList.add('ok');
-    a11yVoiceDiagResult.textContent = ` لقينا ${arVoices.length} صوت عربي على جهازك. اختار اللي عايزه من القائمة تحت لو حابب تحدد صوت بعينه:`;
-    a11yVoicePicker.innerHTML = arVoices.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('');
-    if (a11yState.manualVoiceURI) a11yVoicePicker.value = a11yState.manualVoiceURI;
-    a11yVoicePickerWrap.classList.remove('hidden');
-  }
-});
-
-a11yVoicePicker.addEventListener('change', () => {
-  a11yState.manualVoiceURI = a11yVoicePicker.value || null;
-  saveA11yState();
-  showToast(' تم اختيار الصوت، جرّب زرار القراءة دلوقتي', 'success');
-});
-
-a11yFontUp.addEventListener('click', ()=>{ a11yState.fontLevel=Math.min(2,a11yState.fontLevel+1); applyA11yState(); saveA11yState(); });
-a11yFontDown.addEventListener('click', ()=>{ a11yState.fontLevel=Math.max(0,a11yState.fontLevel-1); applyA11yState(); saveA11yState(); });
-a11yFontReset.addEventListener('click', ()=>{ a11yState.fontLevel=0; applyA11yState(); saveA11yState(); });
-
-a11ySpeedSlow.addEventListener('click', ()=>{ a11yState.speed='slow'; applyA11yState(); saveA11yState(); });
-a11ySpeedNormal.addEventListener('click', ()=>{ a11yState.speed='normal'; applyA11yState(); saveA11yState(); });
-a11ySpeedFast.addEventListener('click', ()=>{ a11yState.speed='fast'; applyA11yState(); saveA11yState(); });
+// زر ذوي الإعاقة بقى رابط لصفحة سهولة الوصول — اللوحة القديمة اتشالت من الموقع
+simpleToggle.setAttribute('role','link');
+simpleToggle.addEventListener('click', ()=>{ location.href = '/accessibility'; });
 
 
-a11yResetAll.addEventListener('click', ()=>{
-  a11yState = { master:false, fontLevel:0, speed:'normal', dyslexia:false, grayscale:false, cursor:false, opaque:false, ruler:false, underline:false, autoRead:false, manualVoiceURI:null, switchScan:false };
-  isSimpleMode = false;
-  applyA11yState(); saveA11yState();
-  a11yVoiceDiagResult.classList.add('hidden');
-  a11yVoicePickerWrap.classList.add('hidden');
-  showToast('↺ تم إرجاع كل إعدادات ذوي الإعاقة للوضع الافتراضي','');
-});
+
+
 
 // مسطرة تتبّع القراءة — بتتحرك مع الماوس ولوحة المفاتيح (تفيد عسر القراءة وصعوبات التركيز)
 function toggleReadingRuler(on) {
@@ -2530,25 +2399,7 @@ function moveReadingRuler(e) {
   a11yReadingRuler.style.top = (e.clientY - 19) + 'px';
 }
 
-function getReadablePageText() {
-  const activePanel = document.querySelector('.tab-panel.active');
-  if (!activePanel) return '';
-  // نتجاهل عناصر الإدخال والأزرار المكررة، ونركّز على النص الفعلي المقروء
-  const clone = activePanel.cloneNode(true);
-  clone.querySelectorAll('input,select,textarea,svg,button').forEach(el => el.remove());
-  return clone.textContent.replace(/\s+/g, ' ').trim().slice(0, 3000);
-}
 
-a11yReadBtn.addEventListener('click', () => {
-  const text = getReadablePageText();
-  if (!text) { showToast('مفيش محتوى نصي هنا للقراءة', ''); return; }
-  speak(text, a11yReadBtn);
-});
-a11yStopBtn.addEventListener('click', () => {
-  window.speechSynthesis && window.speechSynthesis.cancel();
-  isSpeaking = false;
-  a11yReadBtn.classList.remove('active');
-});
 
 simpleClose.addEventListener('click', ()=>{ simpleOverlay.classList.add('hidden'); window.speechSynthesis&&window.speechSynthesis.cancel(); isSpeaking=false; });
 simpleTtsBtn.addEventListener('click', ()=>speak(lastResponse,simpleTtsBtn));
@@ -2725,12 +2576,6 @@ function initTabBar() {
         sheet.classList.add('hidden');
         const a = document.getElementById('authLoggedOutBtn');
         if (a) a.click();
-        return;
-      }
-      if (e.target.closest('#moreSheetA11y')) {
-        sheet.classList.add('hidden');
-        const t = document.getElementById('simpleToggle');
-        if (t) t.click();
         return;
       }
       if (e.target === sheet) sheet.classList.add('hidden');
