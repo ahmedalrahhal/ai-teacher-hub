@@ -1720,11 +1720,17 @@ async function askAI(mode) {
   const canStream = !selectedImage && mode !== 'quiz' && mode !== 'homework';
   if (canStream) {
     try {
+      // لو البث ما ردّش بسرعة، بنقطعه ونروح للمسار العادي بدل ما الشاشة تقف
+      const streamCtl = typeof AbortController === 'function' ? new AbortController() : null;
+      let streamTimer = setTimeout(() => { if (streamCtl) streamCtl.abort(); }, 15000);
       const sres = await fetch('/ask-ai/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, mode, lesson: lesson || null, thread_id: window.__threadId || null })
+        body: JSON.stringify({ question, mode, lesson: lesson || null, thread_id: window.__threadId || null }),
+        signal: streamCtl ? streamCtl.signal : undefined
       });
+      clearTimeout(streamTimer);
+      streamTimer = null;
       const ctype = sres.headers.get('content-type') || '';
       if (sres.ok && sres.body && ctype.includes('text/event-stream')) {
         let acc = '', buf = '', failed = null, paintedAt = 0;
@@ -1748,6 +1754,10 @@ async function askAI(mode) {
         const reader = sres.body.getReader();
         const dec = new TextDecoder();
         while (true) {
+          if (streamCtl) {
+            if (streamTimer) clearTimeout(streamTimer);
+            streamTimer = setTimeout(() => streamCtl.abort(), 25000);
+          }
           const chunkRead = await reader.read();
           if (chunkRead.done) break;
           buf += dec.decode(chunkRead.value, { stream: true });
@@ -1763,6 +1773,7 @@ async function askAI(mode) {
             else if (ev.error) failed = ev.error;
           }
         }
+        if (streamTimer) { clearTimeout(streamTimer); streamTimer = null; }
         if (!acc.trim()) throw new Error(failed || 'empty stream');
         lastResponse = acc;
         rememberTurn(question, acc);
@@ -1774,7 +1785,8 @@ async function askAI(mode) {
         return;
       }
     } catch (streamErr) {
-      // أي فشل في البث بيرجع للمسار العادي بدل ما يسيب شاشة فاضية
+      // أي فشل أو تعليق في البث بيرجع للمسار العادي بدل ما يسيب شاشة فاضية
+      if (typeof streamTimer !== 'undefined' && streamTimer) { clearTimeout(streamTimer); streamTimer = null; }
       setUIState('loading');
     }
   }
