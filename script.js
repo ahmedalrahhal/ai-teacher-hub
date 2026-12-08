@@ -1990,10 +1990,15 @@ function looksLikeFormula(line) {
 const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF(])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30})/g;
 // رياضة جوه السطر: أوامر LaTeX بتترسم بـKaTeX، والباقي بالرموز البسيطة
 function inlineMathHtml(tex) {
-  const t = String(tex == null ? '' : tex);
-  if (window.katex && /\\[A-Za-z]+/.test(t)) {
+  let t = String(tex == null ? '' : tex);
+  // علامات الاتجاه المخفية (RLM/LRM) بتكسر KaTeX
+  t = t.replace(/[\u200e\u200f\u061c\u202a-\u202e]/g, '');
+  // MATH_RUN بيقف عند أول حرف عربي، فممكن يسيب \text{ مفتوح من غير قفلة
+  t = t.replace(/\\(text|mathrm|operatorname)\{[^{}]*$/, '').trim();
+  if (window.katex && /\\[A-Za-z]+/.test(t) && !mathHasArabic(t)) {
     try {
-      return window.katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false, output: 'html' });
+      const html = window.katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false, output: 'html' });
+      if (html.indexOf('katex-error') === -1) return html;
     } catch (e) {}
   }
   return mathScripts(mathEsc(t));
@@ -2088,7 +2093,9 @@ function renderMathHtml(html) {
   if (!html) return html;
   let out = String(html);
   if (window.katex) {
-    const draw = (tex, display) => {
+    const draw = (rawTex, display) => {
+      // علامات الاتجاه المخفية بتكسر KaTeX
+      const tex = String(rawTex == null ? '' : rawTex).replace(/[\u200e\u200f\u061c\u202a-\u202e]/g, '');
       const hasAr = mathHasArabic(tex);
       const plain = () => '<span class="math-plain" dir="ltr">' + plainMath(tex) + '</span>';
       const opts = { displayMode: display, throwOnError: false, strict: false, output: 'html' };
