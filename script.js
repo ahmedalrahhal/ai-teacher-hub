@@ -587,10 +587,19 @@ async function syncStreakForLoggedInUser() {
       });
     }
     const res = await fetch('/api/streak');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     renderStreak({ currentStreak: data.currentStreak, longestStreak: data.longestStreak, points: data.points }, data.didToday);
     localStorage.removeItem(STREAK_STORAGE_KEY); // بقت البيانات على الحساب، مفيش داعي للنسخة المحلية
-  } catch {}
+  } catch (err) {
+    /* صفر مش نتيجة: لو الطلب وقع، الأرقام بتتشال وبيتقال إننا مش عارفين،
+       بدل ما "٠ يوم متتالي" تتقرا كأنها تقدمه الحقيقي */
+    ['streakCount', 'streakBest', 'streakPoints'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '—';
+    });
+    appendBlockError(document.getElementById('streakCount'), 'مقدرناش نجيب تقدمك دلوقتي.', syncStreakForLoggedInUser);
+  }
 }
 
 // بيتنادى بعد كل رد ناجح من الـ AI
@@ -715,10 +724,14 @@ async function generateStudyPlan() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `خطأ من الخادم (${res.status})`);
 
-    await saveStudyPlan(data.plan);
+    /* الخطة بتترسم مهما حصل: لو الحفظ بس هو اللي فشل، الطالب يشوف جدوله
+       ويتقاله إنه مش متسجل، بدل ما يخسر الجدول عشان الحفظ وقع */
+    let saveErr = null;
+    try { await saveStudyPlan(data.plan); } catch (err) { saveErr = err; }
     renderStudyPlan(data.plan);
     recordStreakActivity();
-    showToast(' جدولك جاهز!', 'success');
+    if (saveErr) showToast(' جدولك اتظبط بس مش اتسجل على حسابك — جرّب تحفظه تاني', 'error');
+    else showToast(' جدولك جاهز!', 'success');
   } catch (err) {
     plannerSummary.innerHTML = `<p style="color:var(--terra-l)"> ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
     showToast(err.message || 'حصل خطأ، حاول تاني', 'error');
@@ -729,16 +742,21 @@ async function generateStudyPlan() {
 }
 
 async function saveStudyPlan(plan) {
+  /* بترمي لو الحفظ فشل: النداء اللي فوق هو اللي بيقول للطالب، لأن الخطة نفسها
+     بتترسم على الشاشة في الحالتين */
   if (currentUser) {
-    try {
-      await fetch('/api/study-plan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan })
-      });
-    } catch {}
+    const res = await fetch('/api/study-plan', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan })
+    });
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     return;
   }
-  try { localStorage.setItem(STUDY_PLAN_STORAGE_KEY, JSON.stringify(plan)); } catch {}
+  try {
+    localStorage.setItem(STUDY_PLAN_STORAGE_KEY, JSON.stringify(plan));
+  } catch (err) {
+    throw new Error('مقدرناش نحفظ الخطة على الجهاز');
+  }
 }
 
 async function renderSavedStudyPlan() {
@@ -2118,12 +2136,21 @@ function gradeQuiz(quiz, wrapEl) {
   }
 
   if (currentUser) {
-    fetch('/api/quiz/submit-score', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score, total, topic: quiz.topic || '' })
-    }).then(r => r.json()).then(data => {
-      if (data.ok) showToast(`+${arCount(data.bonusPoints, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}! `, 'success');
-    }).catch(() => {});
+    /* النقاط كانت بتضيع في صمت لما التسجيل يفشل: محاولة تانية، وبعدها كلمة للطالب */
+    const quizBody = JSON.stringify({ score, total, topic: quiz.topic || '' });
+    const sendScore = () => fetch('/api/quiz/submit-score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: quizBody
+    }).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    const scoreOk = (data) => {
+      if (data && data.ok) showToast(`+${arCount(data.bonusPoints, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}! `, 'success');
+    };
+    sendScore().then(scoreOk).catch(() => {
+      setTimeout(() => {
+        sendScore().then(scoreOk).catch(() => {
+          showToast('نتيجتك ظاهرة هنا بس مش اتسجلت في نقاطك — جرّب تسلّم الاختبار تاني', 'error');
+        });
+      }, 1500);
+    });
   } else {
     showToast('سجّل دخول عشان نقاطك ونتيجتك تتحفظ ', '');
   }
