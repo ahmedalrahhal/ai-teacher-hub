@@ -282,7 +282,8 @@ button,select,textarea{font-family:var(--font)}
 .planner-field{margin-bottom:18px}
 .planner-field:last-of-type{margin-bottom:0}
 .planner-label{display:block;font-size:.82rem;font-weight:800;color:var(--txt-1);margin-bottom:9px}
-.day-pills{display:flex;flex-wrap:wrap;gap:8px}
+/* شبكة مش سطر بيلف: الخانات بتتقفل على أعمدة متساوية بدل صفوف ٣-٢-٢ متفاوتة */
+.day-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .day-pill{padding:8px 14px;border:1.5px solid var(--br);border-radius:var(--r-pill);background:rgba(23,51,47,.04);color:var(--txt-2);font-size:.78rem;font-weight:700;cursor:pointer;transition:var(--t);white-space:nowrap}
 .day-pill:hover{border-color:var(--br-hi);color:var(--txt-1)}
 .day-pill.active{background:linear-gradient(135deg,var(--ink-d),var(--ink-m));border-color:transparent;color:#fff;box-shadow:var(--sh-teal)}

@@ -38,3 +38,12 @@
   font-size: var(--type-caption);
   font-weight: var(--wt-bold);
 }
+
+/* ═══ على الموبايل: العمود جوه الكارت ═══
+   على شاشة 364 عمود المحتوى 252px (تابل-بانل بيسيب 56px للكتاب العايم، وده مش
+   بنلمسه)، والكارت كان بياخد 22px من كل ناحية، فالنص بيفضل 208px بس. 16px بيدّي
+   220px من غير ما نلمس حاجة بره الكارت. */
+@media (max-width:600px){
+  :root{ --card-pad: var(--space-4); }
+  .day-pill{ width:auto; text-align:center; padding-inline: var(--space-1); }
+}
