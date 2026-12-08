@@ -121,10 +121,12 @@ html.wm-lock,html.wm-lock body{overflow:hidden !important; touch-action:none}
 }
 
 /* تخطّي واضح: أي لمسة بتقفل الشاشة، وده زرار بيقولها */
+/* مكان ثابت فوق في النص: بعيد عن الكتاب اللي في نص الشاشة على أي ارتفاع،
+   وبره مساحة الهاتف السفلية اللي فيها شريط النظام */
 .welcome-skip{
   position:absolute; z-index:3;
-  top:max(14px, env(safe-area-inset-top));
-  inset-inline-end:14px;
+  top:max(12px, env(safe-area-inset-top));
+  left:50%; transform:translateX(-50%);
   min-height:44px; padding:0 18px;
   border-radius:999px;
   background:rgba(255,255,255,.16);
