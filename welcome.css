@@ -1,0 +1,121 @@
+/* ═══ شاشة الترحيب: الكتاب بيفتح والاسم بيتكوّن، وبعدها بينزل على مكانه ═══ */
+.welcome{
+  position:fixed; inset:0; z-index:9990;
+  display:grid; place-items:center;
+  background:
+    radial-gradient(120% 90% at 50% 18%, #14685C 0%, #0B3B36 46%, #072B27 100%);
+  opacity:1; pointer-events:auto;
+  contain:strict;
+}
+/* الطبقة مش بتعمل fade-in: أول رسمة على الشاشة هي هي، مفيش صفحة بتبان من وراها */
+.welcome.wm-out{opacity:0; transition:opacity .32s ease-out}
+.welcome-stage{
+  position:relative; display:grid; place-items:center; gap:36px;
+  width:min(360px, 84vw); text-align:center;
+  padding-top:14px;
+}
+/* الكتاب: نسخة من كتاب الدوك، مكبّرة في النص */
+.welcome-book{
+  position:relative; width:60px; height:60px;
+  perspective:760px;
+  transform:scale(1.9) translateZ(0);
+  transition:transform .34s cubic-bezier(.2,.9,.25,1);
+}
+.welcome-book .fg-book{
+  position:absolute; left:50%; top:50%; width:58px; height:74px; margin:-42px 0 0 -29px;
+  animation:none !important;
+  transform:rotateX(16deg) rotateY(-30deg) rotateZ(-3deg);
+  transition:transform .78s cubic-bezier(.22,1,.28,1);
+}
+.welcome.is-open .welcome-book .fg-book{transform:rotateX(8deg) rotateY(-6deg) rotateZ(0deg)}
+.welcome .fg-book-cover{transition:transform .78s cubic-bezier(.22,1,.28,1)}
+.welcome.is-open .fg-book-cover{transform:translateZ(9px) rotateY(52deg)}
+.welcome.is-open .fg-book-leaf{transform:translateZ(4px) rotateY(-34deg)}
+.welcome .fg-orb-shadow{
+  position:absolute; left:-8px; right:-8px; top:74px; height:22px; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(4,26,23,.6), rgba(4,26,23,0) 78%);
+  opacity:0; transition:opacity .5s ease-out;
+}
+.welcome.is-open .fg-orb-shadow{opacity:.75}
+/* النوع: الاسم والسطر بيتكوّنوا */
+.welcome-type{display:grid; gap:10px; justify-items:center}
+.welcome-wordmark{
+  font-family:var(--font); font-size:1.9rem; font-weight:900; color:#FBFAF7;
+  line-height:1.1; letter-spacing:0;
+  opacity:0; transform:translateY(10px); filter:blur(6px);
+  transition:opacity .5s ease-out .1s, transform .6s cubic-bezier(.16,1,.3,1) .1s, filter .6s ease-out .1s;
+}
+.welcome-line{
+  margin:0; font-family:var(--font); font-size:.95rem; font-weight:700; line-height:1.9;
+  color:rgba(251,250,247,.82); letter-spacing:0;
+  opacity:0; transform:translateY(8px);
+  transition:opacity .5s ease-out .26s, transform .6s cubic-bezier(.16,1,.3,1) .26s;
+}
+.welcome-type .welcome-rule{
+  width:44px; height:2px; border-radius:2px; margin-top:2px;
+  background:linear-gradient(90deg,rgba(198,124,63,0),#D08A4E,rgba(198,124,63,0));
+  opacity:0; transform:scaleX(.4);
+  transition:opacity .5s ease-out .3s, transform .6s cubic-bezier(.16,1,.3,1) .3s;
+}
+.welcome.wm-type .welcome-wordmark{opacity:1; transform:none; filter:none}
+.welcome.wm-type .welcome-line{opacity:1; transform:none}
+.welcome.wm-type .welcome-rule{opacity:.9; transform:none}
+/* الرحلة للدوك */
+.welcome.wm-fly .welcome-stage{transition:none}
+.welcome.wm-fly .welcome-book{transition:transform .52s cubic-bezier(.4,0,.2,1)}
+.welcome.wm-fly .welcome-type{opacity:0; transition:opacity .24s linear}
+html.wm-lock,html.wm-lock body{overflow:hidden !important; touch-action:none}
+/* تقليل الحركة: مفيش فتح كتاب ولا رحلة، بس ظهور واختفاء */
+@media (prefers-reduced-motion: reduce){
+  .welcome-book .fg-book,.welcome .fg-book-cover,.welcome .fg-book-leaf{transition:none !important}
+  .welcome.wm-fly .welcome-book{transition:opacity .3s linear}
+  .welcome-wordmark,.welcome-line,.welcome-type .welcome-rule{transition:opacity .28s linear !important; transform:none !important; filter:none !important}
+}
+
+/* الدوك مخفي فوق 900px وطبقات الكتاب معرّفة جوه ميديا الكوير بتاعته،
+   فالترحيب بياخد نسخة من الطبقات هنا عشان يبان على أي عرض. */
+@media (min-width:901px){
+  .welcome .fg-book-back{position:absolute; inset:0; border-radius:3px 6px 6px 3px;
+    background:linear-gradient(160deg,#8A4A1C,#3E1D0B); transform:translateZ(-6px)}
+  .welcome .fg-book-pages{position:absolute; inset:2px 4px 2px 3px; border-radius:2px;
+    background:repeating-linear-gradient(180deg,#FCF7EC 0 3px,#F0E6D2 3px 4px);
+    box-shadow:inset 0 0 0 1px rgba(140,104,60,.22); transform:translateZ(0)}
+  .welcome .fg-book-edge{position:absolute; left:0; top:2px; height:calc(100% - 4px); width:18px;
+    transform-origin:0 50%; transform:rotateY(-90deg);
+    background:repeating-linear-gradient(90deg,#FCF7EC 0 2px,#E3D6BC 2px 3px);
+    border-radius:2px 0 0 2px; box-shadow:inset 0 0 0 1px rgba(140,104,60,.18)}
+  .welcome .fg-book-spine{position:absolute; right:0; top:0; height:100%; width:18px;
+    transform-origin:100% 50%; transform:rotateY(90deg);
+    background:linear-gradient(90deg,#8A4A1C,#C67C3F 55%,#E2A268);
+    box-shadow:inset 0 0 0 1px rgba(90,44,16,.5)}
+  .welcome .fg-book-leaf{position:absolute; inset:3px 6px 3px 5px; border-radius:2px;
+    transform-origin:100% 50%; transform:translateZ(4px) rotateY(0deg);
+    background:linear-gradient(180deg,#FCF7EC,#F3E9D6);
+    box-shadow:0 1px 3px rgba(90,60,20,.18)}
+  .welcome .fg-book-cover{position:absolute; inset:0; border-radius:3px 6px 6px 3px;
+    transform:translateZ(9px); transform-origin:100% 50%;
+    background:radial-gradient(120% 90% at 22% 12%, rgba(255,236,214,.85), rgba(255,236,214,0) 46%),
+      linear-gradient(150deg,#F3B77F 0%,#D48C4E 38%,#A65F2E 76%,#7C3F16 100%);
+    box-shadow:inset 0 0 0 1px rgba(90,44,16,.55), inset 0 1px 0 rgba(255,240,220,.7),
+      inset 0 -2px 6px -2px rgba(60,26,6,.6), 0 2px 6px rgba(60,26,6,.35);
+    overflow:hidden}
+  .welcome .fg-book-band{position:absolute; left:7px; right:9px; top:11px; height:2px; border-radius:2px;
+    background:linear-gradient(90deg,rgba(255,235,210,.15),rgba(255,238,216,.9),rgba(255,235,210,.15))}
+  .welcome .fg-book-seal{position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px;
+    border-radius:50%; border:1.5px solid rgba(255,232,204,.85);
+    box-shadow:0 0 6px rgba(255,214,170,.55), inset 0 0 4px rgba(255,214,170,.45)}
+  .welcome .fg-book-sweep{position:absolute; inset:-20% -40%;
+    background:linear-gradient(100deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.62) 48%, rgba(255,255,255,0) 62%);
+    animation:fg-book-sweep 6.4s ease-in-out infinite; mix-blend-mode:screen}
+  .welcome.is-open .fg-book-cover{transform:translateZ(9px) rotateY(52deg)}
+  .welcome.is-open .fg-book-leaf{transform:translateZ(4px) rotateY(-34deg)}
+}
+
+/* على الشاشات الكبيرة اللوك-أب بيتكبر عشان يفضل هو مركز الشاشة */
+@media (min-width:901px){
+  .welcome-stage{width:min(540px, 74vw); gap:62px}
+  .welcome-book{transform:scale(2.6) translateZ(0)}
+  .welcome-wordmark{font-size:2.5rem}
+  .welcome-line{font-size:1.05rem}
+  .welcome-type .welcome-rule{width:56px}
+}

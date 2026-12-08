@@ -805,8 +805,34 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 <link rel="stylesheet" href="palette-emerald.css" />
 <link rel="stylesheet" href="motion-fg.css" />
 <link rel="stylesheet" href="first-minute.css" />
+<link rel="stylesheet" href="welcome.css" />
 </head>
 <body>
+<!-- شاشة الترحيب: الكتاب بيفتح والاسم بيتكوّن، وبعدها بينزل على مكانه في الدوك -->
+<div class="welcome" id="welcome" aria-hidden="true">
+ <div class="welcome-stage">
+  <div class="welcome-book">
+   <span class="fg-book">
+    <span class="fg-book-back"></span>
+    <span class="fg-book-edge"></span>
+    <span class="fg-book-spine"></span>
+    <span class="fg-book-pages"></span>
+    <span class="fg-book-leaf"></span>
+    <span class="fg-book-cover">
+     <span class="fg-book-band"></span>
+     <span class="fg-book-seal"></span>
+     <span class="fg-book-sweep"></span>
+    </span>
+   </span>
+   <span class="fg-orb-shadow"></span>
+  </div>
+  <div class="welcome-type">
+   <div class="welcome-wordmark">AI Teacher</div>
+   <p class="welcome-line">مدرسك الذكي بين إيديك</p>
+   <span class="welcome-rule"></span>
+  </div>
+ </div>
+</div>
 <svg class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
 <symbol id="ic-ask" viewBox="0 0 24 24"><path d="M2 9.2 12 4l10 5.2-10 5.2L2 9.2Z"/><path d="M6 11.6V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.4"/><path d="M22 9.2v5"/></symbol>
@@ -1906,6 +1932,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  
  <script src="script.js"></script>
  <script src="first-minute.js"></script>
+<script src="welcome.js"></script>
  <script src="depth.js" defer></script>
  <script src="motion.js" defer></script>
  <script src="floaters.js" defer></script>
