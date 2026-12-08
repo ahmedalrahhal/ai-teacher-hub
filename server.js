@@ -58,7 +58,7 @@ const PROVIDERS = [
   {
     id: 'groq',
     enabled: () => !!process.env.GROQ_API_KEY,
-    model: () => process.env.GROQ_MODEL || 'openai/gpt-oss-120b'
+    model: () => GROQ_TEXT_MODEL()
   },
   {
     id: 'openrouter',
@@ -183,12 +183,16 @@ async function callGemini({ messages, maxTokens, responseFormat }) {
   return { ok: true, content, model: process.env.GEMINI_MODEL || 'gemini-3-flash-preview' };
 }
 
-async function callGroq({ messages, maxTokens, responseFormat }) {
+const GROQ_TEXT_MODEL = () => process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+const GROQ_VISION_MODEL = () => process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b';
+
+async function callGroq({ messages, maxTokens, responseFormat, vision }) {
+  const groqModel = vision ? GROQ_VISION_MODEL() : GROQ_TEXT_MODEL();
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+      model: groqModel,
       messages,
       max_tokens: maxTokens || 1500,
       ...(responseFormat ? { response_format: responseFormat } : {})
@@ -199,7 +203,7 @@ async function callGroq({ messages, maxTokens, responseFormat }) {
   if (!r.ok) return { ok: false, quota: looksLikeQuota(r.status, text), error: `groq ${r.status}` };
   const content = data?.choices?.[0]?.message?.content;
   if (!content || !String(content).trim()) return { ok: false, quota: false, error: 'groq empty' };
-  return { ok: true, content, model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile' };
+  return { ok: true, content, model: groqModel };
 }
 
 async function callOpenRouter({ messages, maxTokens, responseFormat }) {
@@ -228,14 +232,14 @@ async function callOpenRouter({ messages, maxTokens, responseFormat }) {
 }
 
 // الاسم القديم محفوظ عشان بقية الملف بينادي عليه
-async function openRouterChat({ messages, maxTokens, responseFormat }) {
+async function openRouterChat({ messages, maxTokens, responseFormat, vision }) {
   const errors = [];
   for (const p of PROVIDERS) {
     if (!p.enabled()) continue;
     if (await isExhausted(p.id)) { errors.push(`${p.id}: quota (skipped today)`); continue; }
     try {
       const fn = p.id === 'gemini' ? callGemini : p.id === 'groq' ? callGroq : callOpenRouter;
-      const res = await fn({ messages, maxTokens, responseFormat });
+      const res = await fn({ messages, maxTokens, responseFormat, vision });
       if (res.ok) {
         const n = bumpUsage(p.id);
         console.log(`AI answered by ${p.id} (${res.model}) — ${n} calls today`);
@@ -1361,6 +1365,7 @@ app.post('/ask-ai', async (req, res) => {
 
   try {
     const ai = await openRouterChat({
+      vision: !!parsedImage,
       messages,
       maxTokens: parsedImage ? Math.max(AI_MAX_TOKENS, 2000) : (cleanMode === 'voice' ? 400 : cleanMode === 'quiz' ? 1800 : AI_MAX_TOKENS),
       responseFormat: cleanMode === 'quiz' ? { type: 'json_object' } : null
