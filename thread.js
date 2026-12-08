@@ -139,6 +139,12 @@
     turn.className = 'turn ai';
     var b = document.createElement('div');
     b.className = 'bubble ai-live';
+    /* كارت الرد واحد بيتنقل بين الأدوار: لازم يتفضّى قبل ما يتنقل.
+       من غير التفريغ، أي مسار ما بيكتبش نص جديد (زي فشل البث + فشل المسار العادي)
+       بيسيب إجابة الدور اللي قبله في الدور الجديد، وfinalize بتقراها كأنها إجابة. */
+    if (respBody) respBody.innerHTML = '';
+    var staleErr = respCard.querySelector('.error-state');
+    if (staleErr) staleErr.classList.add('hidden');
     b.appendChild(respCard);
     turn.appendChild(b);
     list.appendChild(turn);
@@ -187,14 +193,18 @@
     if (typing) typing.parentNode.removeChild(typing);
     bubble.classList.remove('ai-live');
     if (!txt) {
-      if (!bubble.querySelector('.error-state:not(.hidden)')) {
-        bubble.innerHTML = '<div class="th-fail"><span>مقدرتش أجيب إجابة. جرّب تاني.</span>'
-          + '<button type="button" class="th-retry">أعد المحاولة</button></div>';
-        var rb = bubble.querySelector('.th-retry');
-        if (rb) rb.addEventListener('click', function () {
-          if (typeof retryPayload !== 'undefined' && retryPayload) ask(retryPayload.mode, retryPayload.payload);
-        });
-      }
+      /* الفشل دايمًا بشكل الخيط الجديد، مش بكارت الخطأ القديم.
+         رسالة السيرفر بتتسجل في الكونسول للتشخيص، مش بتتعرض للطالب:
+         الواجهة عربية بالكامل ورسالة السيرفر إنجليزي غالبًا. */
+      var em = document.getElementById('errorMsg');
+      var detail = em ? (em.innerText || '').trim() : '';
+      if (detail && window.console) console.warn('[ask-ai] failure:', detail);
+      bubble.innerHTML = '<div class="th-fail"><span>مقدرتش أجيب إجابة. جرّب تاني.</span>'
+        + '<button type="button" class="th-retry">أعد المحاولة</button></div>';
+      var rb = bubble.querySelector('.th-retry');
+      if (rb) rb.addEventListener('click', function () {
+        if (typeof retryPayload !== 'undefined' && retryPayload) ask(retryPayload.mode, retryPayload.payload);
+      });
       return;
     }
     var snap = document.createElement('div');
