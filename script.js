@@ -2022,7 +2022,7 @@ function mathInline(html) {
 
 function inlineMd(str) {
   const html = String(str)
-    .replace(/\$([^$\n]{1,80})\$/g, '$1')
+    .replace(/(^|[^$])\$([^$\n]{1,80})\$(?!\$)/g, '$1$2')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');

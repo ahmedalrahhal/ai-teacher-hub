@@ -46,3 +46,19 @@
 @media (min-width:901px){.tab-panel{padding-top:24px}}
 /* سطح السؤال عنده مسافته الخاصة (متغيّر ارتفاع الشريط في thread.css) */
 #tab-ask.th-thread{padding-top:0}
+
+/* السطح بيرجع أول ما الصفحة تتحرّك: المحتوى ما يعديش من ورا اللوجو */
+@media (min-width:768px){
+  .header{
+    transition:background-color 180ms var(--ease-out,ease-out),
+      box-shadow 180ms var(--ease-out,ease-out),
+      -webkit-backdrop-filter 180ms linear,
+      backdrop-filter 180ms linear;
+  }
+  .header.is-scrolled{
+    background:rgba(251,247,238,.86) !important;
+    -webkit-backdrop-filter:blur(20px) saturate(1.5) !important;
+    backdrop-filter:blur(20px) saturate(1.5) !important;
+    box-shadow:var(--elev-1) !important;
+  }
+}

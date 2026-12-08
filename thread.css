@@ -14,6 +14,9 @@
 #tab-ask.th-thread{padding-bottom:0}
 /* الزخارف العايمة بتتشال والخيط شغّال عشان الشاشة تفضل محادثة */
 body.th-ask .floaters{display:none}
+/* الأدوات السريعة مالهاش لازمة على سطح السؤال: أوامرها التلاتة موجودة في الشريط تحتها،
+   وواحدة منهم بتقف على الشريط نفسه على الموبايل. بتفضل على باقي التبويبات. */
+body.th-ask #fgDock{display:none !important}
 .th-original{display:none !important}
 
 /* ── الخيط ── */
