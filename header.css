@@ -21,7 +21,7 @@
 }
 
 /* اللابتوب: صف واحد بضبط المقاسات بدل ما يلف على تلات صفوف */
-@media (min-width:901px){
+@media (min-width:900px){
   .header-nav{flex-wrap:wrap; row-gap:8px; column-gap:0; padding-inline:6px}
   .header-nav > *{padding-inline:7px; white-space:nowrap}
   .header-nav .nav-pill, .header-nav .simple-toggle, .header-nav .auth-btn{font-size:.76rem}
@@ -43,7 +43,7 @@
 /* كل تبويب بيبدأ بكارت: مسافة تحت الشريط المثبّت عشان الكارت ما يلزقش فيه */
 .tab-panel{padding-top:16px}
 @media (min-width:768px){.tab-panel{padding-top:20px}}
-@media (min-width:901px){.tab-panel{padding-top:24px}}
+@media (min-width:900px){.tab-panel{padding-top:24px}}
 /* سطح السؤال عنده مسافته الخاصة (متغيّر ارتفاع الشريط في thread.css) */
 #tab-ask.th-thread{padding-top:0}
 

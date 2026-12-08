@@ -244,7 +244,7 @@ html.fg-lit .fg-depth::after{
 
 /* ── عمق الموقع كله: خلفية < لوحة < كارت ───────────────────── */
 html.fg-3d .tab-panel{perspective:1600px; transform-style:preserve-3d}
-@media (min-width:601px){
+@media (min-width:600px){
   html.fg-3d .fg-depth{translate:0 0 14px}
 }
 /* ── الديوراما: ٦ مستويات في الهيرو ───────────────────────── */
@@ -262,7 +262,7 @@ html.fg-3d .hero-desc{transform:translate3d(0,0,24px)}
 html.fg-3d .hero-stats{transform:translate3d(0,0,42px)}
 html.fg-3d .hero::before{translate:0 0 -70px}
 html.fg-3d .hero::after{translate:0 0 -130px}
-@media (max-width:600px){
+@media (max-width:599.98px){
   html.fg-3d .hero-badge{transform:translate3d(0,0,16px)}
   html.fg-3d .hero-title{transform:translate3d(0,0,30px)}
   html.fg-3d .hero-desc{transform:translate3d(0,0,12px)}

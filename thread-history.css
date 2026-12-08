@@ -87,7 +87,7 @@
 .th-sheet-empty{margin:6px 0; font-size:.85rem; opacity:.7; text-align:center}
 
 /* على 364 بالظبط: الصف بيفضل صف واحد، والعنوان هو اللي بيقص */
-@media (max-width:380px){
+@media (max-width:419.98px){
   .th-head{gap:6px}
   .th-head-btn{width:34px; height:34px}
   .th-head-title{font-size:.78rem}

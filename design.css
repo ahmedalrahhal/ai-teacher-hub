@@ -166,7 +166,7 @@ html.a11y-mode .a11y-panel-overlay{background:rgba(11,26,22,.86) !important}
 .btn-icon-wrap .ico{width:24px;height:24px}
 .ico-flame{width:1.6rem;height:1.6rem;stroke:none;fill:#E8894A}
 .streak-widget:not(.active) .ico-flame{fill:var(--color-copper)}
-@media (max-width:600px){
+@media (max-width:599.98px){
   .header-nav{flex-wrap:wrap; justify-content:center; overflow:visible; gap:6px; padding-bottom:6px}
   .nav-pill{flex:0 0 auto}
 }
@@ -191,7 +191,7 @@ html.a11y-mode .a11y-panel-overlay{background:rgba(11,26,22,.86) !important}
 .more-sheet-item .ico{width:20px;height:20px;color:var(--color-brand-deep)}
 /* الرابط اللي جوه الشيت لازم يبان زي باقي الأزرار، مش لينك متسطّر */
 a.more-sheet-item{text-decoration:none;color:inherit}
-@media (max-width:900px){
+@media (max-width:899.98px){
   .header-nav{display:none !important}
   .tabbar{
     display:flex; position:fixed; inset-inline:0; bottom:0; z-index:900;
@@ -213,13 +213,13 @@ html.a11y-mode .tabbar-btn{color:var(--color-ink-mid) !important; font-size:.7re
 html.a11y-mode .tabbar-btn.active{background:var(--color-ink-0) !important; color:var(--color-surface) !important}
 html.a11y-mode .more-sheet-inner{background:var(--color-on-brand) !important; border-top:2px solid var(--color-ink-neutral) !important}
 html.a11y-mode .more-sheet-item{background:var(--color-surface) !important; border:2px solid var(--color-ink-neutral) !important; color:var(--color-ink-0) !important}
-@media (max-width:900px){
+@media (max-width:899.98px){
   .tabbar-btn span{white-space:nowrap; font-size:.6rem; line-height:1.2}
   .tabbar-btn{padding:7px 0}
 }
 
 /* الديسكتوب: النافبار بيلف بدل ما يقطع آخر زرار */
-@media (min-width:601px){
+@media (min-width:600px){
   .header-nav{flex-wrap:wrap; justify-content:center; overflow:visible; row-gap:8px}
 }
 

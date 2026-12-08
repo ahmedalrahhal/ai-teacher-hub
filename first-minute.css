@@ -82,7 +82,7 @@ body{font-size:15px;line-height:1.9}
 /* 8 · الكتاب مبيغطيش أي عنصر */
 .fg-dock.fm-dim{opacity:.35;transition:opacity .18s linear}
 
-@media (max-width:600px){
+@media (max-width:599.98px){
   .hero{padding:10px 0 10px}
   .hero-title{font-size:1.34rem}
   .fm-stats-strip{gap:12px;padding:8px 10px}
@@ -93,4 +93,4 @@ body{font-size:15px;line-height:1.9}
 }
 
 .logos-bar{justify-content:center;gap:0}
-@media (max-width:600px){.hero-title{font-size:1.18rem}}
+@media (max-width:599.98px){.hero-title{font-size:1.18rem}}

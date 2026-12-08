@@ -196,7 +196,7 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:var(--color-sur
 }
 
 /* الموبايل: عمق أقل وحركة أخف */
-@media (max-width:640px){
+@media (max-width:599.98px){
   .depth-field .df-grid{height:52%;opacity:.4}
   .depth-field .df-dot-3, .depth-field .df-dot-5{display:none}
   .card.depth-lift, .dstat-card.depth-lift, .lesson-grid-card.depth-lift{translate:0 -2px}
@@ -292,7 +292,7 @@ input::placeholder,textarea::placeholder{color:var(--color-ink-soft) !important;
 .tab-panel.active .card{animation:none}
 
 /* على الشاشات الضيقة بنقلل المستويات عشان نفضل سريعين */
-@media (max-width:760px){
+@media (max-width:767.98px){
   .df-plane-b, .df-plane-c{display:none}
   .df-plane-a{opacity:.4}
 }

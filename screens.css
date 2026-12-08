@@ -96,7 +96,7 @@
 }
 .badge-card.earned .badge-icon{background:rgba(208, 138, 78,.22)}
 
-@media (max-width:600px){
+@media (max-width:599.98px){
   .dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
   .dstat-num{font-size:1.4rem}
   .dashboard-welcome{font-size:1.08rem !important; margin:16px 0 12px !important}
@@ -189,7 +189,7 @@
   background:rgba(16,38,60,.06) !important; border:1px solid var(--hair) !important;
   border-radius:6px !important; padding:1px 6px !important;
 }
-@media (max-width:600px){
+@media (max-width:599.98px){
   .response-body{padding:18px 16px 20px !important; font-size:.97rem; line-height:1.9}
   .response-body > h3{font-size:1.02rem !important}
   .response-header{padding:10px 12px !important}

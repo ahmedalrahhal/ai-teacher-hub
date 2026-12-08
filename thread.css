@@ -212,7 +212,7 @@ html.a11y-contrast .composer .action-btn.active-btn .btn-text{color:var(--color-
 .katex-display>.katex{font-size:var(--type-math,1.18em)}
 
 /* مساحة على اليمين للكتاب العايم تحت 900px: المحتوى مايمشيش تحته */
-@media (max-width:900px){
+@media (max-width:899.98px){
   /* المحتوى في نص الشاشة: جَتَر متساوي على الناحيتين، والكتاب بيقعد في اليمين
      اللي بيتسابهوله. الجَتَر = عرض الكتاب (44) + حافة (8) + 4 مسافة. */
   #mainContent{padding-inline:0}
@@ -237,7 +237,7 @@ body.th-ask .logos-bar .th-head{
   flex:1 1 auto; min-width:0;
   margin:0; padding:0; border:0; background:transparent;
 }
-@media (max-width:899px){
+@media (max-width:899.98px){
   body.th-ask .brand-text{display:none}
   body.th-ask .logos-bar{gap:8px; justify-content:flex-start}
 }

@@ -59,7 +59,7 @@
 .fl-o-cap{left:60px; top:770px; width:112px; height:84px; animation-delay:-4s}
 
 /* ── الموبايل والتابلت: أجسام أكبر على الأطراف، تبان وهي متقطوعة ── */
-@media (max-width:900px){
+@media (max-width:899.98px){
   .fl-o-sphere{right:-78px; top:96px; width:196px; height:196px}
   .fl-o-torus{left:-52px; top:auto; bottom:230px; width:150px; height:150px}
   .fl-o-poly{left:auto; right:-44px; top:auto; bottom:96px; width:146px; height:146px}
@@ -84,11 +84,11 @@ html.a11y-reduce-motion .floaters{display:none !important}
 /* ── الموبايل: أجسام جوه كارت الهيرو نفسه، في الأركان الفاضية ── */
 .fl-hero-obj{display:none}
 
-@media (max-width:900px){
+@media (max-width:899.98px){
   .hero > *:not(.fl-hero-obj){position:relative; z-index:1}
 }
 
-@media (max-width:600px){
+@media (max-width:599.98px){
   /* هامش حقيقي على الجانبين، والكارت مابيمتدش عليه */
   .main{padding-left:26px; padding-right:26px}
   .hero{padding-left:16px !important; padding-right:16px !important}
@@ -126,7 +126,7 @@ html.a11y-reduce-motion .fl-hero-obj{display:none !important}
 @media (prefers-reduced-motion: reduce){ }
 
 /* الهيدر على الموبايل: الشريط يفضل بعرض الشاشة كله، والشعارات الأربعة تدخل بمساحة */
-@media (max-width:600px){
+@media (max-width:599.98px){
   .header-inner{padding-left:8px; padding-right:8px}
   .logos-bar{gap:4px; padding:6px 0 5px}
   .org-logo-img img{height:28px; padding:3px}

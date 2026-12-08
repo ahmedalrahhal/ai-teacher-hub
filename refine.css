@@ -32,7 +32,7 @@ body{color:var(--txt-1)}
 
 /* ── الهيرو: كارت أبيض محدد بدل لوحة الزجاج الباهتة ── */
 .hero{padding:40px 22px 34px !important}
-@media(min-width:601px){ .hero{padding:58px 40px 46px !important} }
+@media (min-width:600px){ .hero{padding:58px 40px 46px !important} }
 .hero::before{
   background:var(--color-surface) !important;
   border:1px solid var(--hair) !important;
@@ -69,7 +69,7 @@ body{color:var(--txt-1)}
   color:var(--txt-1) !important; font-size:1.5rem !important;
 }
 .stat-lbl{color:var(--txt-3) !important; font-size:.7rem !important; font-weight:700 !important}
-@media(max-width:420px){
+@media (max-width:419.98px){
   .stat{padding:10px 14px !important}
   .stat-num{font-size:1.25rem !important}
 }
@@ -184,14 +184,14 @@ body{color:var(--txt-1)}
 
 /* ── تصحيحات المراجعة ─────────────────────────────────────── */
 .hero{padding:36px 22px 28px !important}
-@media(min-width:601px){ .hero{padding:46px 40px 38px !important} }
+@media (min-width:600px){ .hero{padding:46px 40px 38px !important} }
 .hero-title{background:none !important; -webkit-text-fill-color:var(--txt-1) !important; color:var(--txt-1) !important}
 .card::before{display:none !important}
 .stat + .stat::before{display:none !important}
 .stat-divider{display:block !important; width:1px; background:var(--hair); align-self:stretch; margin:9px 0}
 .header{background:var(--color-surface) !important}
 .simple-toggle{margin-inline-start:0 !important}
-@media(min-width:601px){ .header-nav{column-gap:6px} }
+@media (min-width:600px){ .header-nav{column-gap:6px} }
 .voice-entry-arrow .ico{width:16px; height:16px; stroke-width:2.1; color:var(--txt-2)}
 .voice-entry-arrow::before{display:none !important}
 

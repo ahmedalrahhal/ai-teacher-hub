@@ -145,7 +145,7 @@
 }
 .leaderboard-row.top1 .leaderboard-points b{color:var(--color-copper-deep)}
 
-@media (max-width:480px){
+@media (max-width:419.98px){
   .leaderboard-row{
     grid-template-columns:26px 36px minmax(0,1fr) auto;
     gap:9px;
@@ -290,7 +290,7 @@
   margin-top:.62em;
 }
 
-@media (max-width:600px){
+@media (max-width:599.98px){
   .plan-table-wrap{border:none;background:transparent;box-shadow:none;border-radius:0}
   .plan-table tbody tr.plan-day-band{
     display:block;
@@ -440,7 +440,7 @@
   font-variant-numeric:tabular-nums;
 }
 
-@media (max-width:600px){
+@media (max-width:599.98px){
   .ministry-school-row{grid-template-columns:minmax(0,1fr);gap:7px}
   .ministry-school-stats{flex-wrap:wrap}
   .ministry-grade-label{width:82px;font-size:.72rem}
@@ -735,14 +735,14 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
   border-radius:0 !important;padding:14px 16px !important;
 }
 .lb-board .leaderboard-list{padding:6px 10px 12px}
-@media(min-width:768px){
+@media (min-width:768px){
   .lb-greet{padding:44px 8px 26px}
   .lb-board .my-rank-card{padding:16px 20px !important}
   .lb-board .leaderboard-list{padding:8px 14px 16px}
 }
 /* على الموبايل عمود المحتوى 252px بس (تابل-بانل بيسيب 56px للكتاب العايم)،
    فالصف محتاج ياخد من الأجزاء الثابتة عشان عمود الاسم يفضل مقروء. */
-@media(max-width:480px){
+@media (max-width:419.98px){
   .lb-board .leaderboard-list{padding:4px 4px 8px}
   .lb-board .leaderboard-row{grid-template-columns:24px 32px minmax(0,1fr) auto;gap:7px;padding:10px 6px}
   .lb-board .school-person-avatar{width:32px;height:32px;font-size:.8rem}
@@ -788,7 +788,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-top:1px solid var(--br) !important}
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(2),
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-inline-start:1px solid var(--br) !important}
-@media(min-width:768px){
+@media (min-width:768px){
   .dash-surface .dashboard-stats-grid .dstat-card:nth-child(3),
   .dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-top:0 !important}
   .dash-surface .dashboard-stats-grid .dstat-card:nth-child(3){border-inline-start:1px solid var(--br) !important}
@@ -803,7 +803,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
 }
 .dash-surface .dash-sec .card-label{color:var(--txt-1)}
 .dash-surface .dash-sec.hidden{display:none}
-@media(min-width:768px){
+@media (min-width:768px){
   .dash-greet{padding:44px 8px 26px}
   .dash-surface .dashboard-stats-grid{grid-template-columns:repeat(4,1fr)}
   .dash-surface .dstat-card:nth-child(n+3){border-top:0 !important}
@@ -859,7 +859,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
   line-height:1.4;font-size:.82rem;
 }
-@media(min-width:768px){
+@media (min-width:768px){
   .app-greet{padding:44px 8px 26px}
   .app-surface .dashboard-stats-grid{grid-template-columns:repeat(4,1fr)}
   .app-surface .dashboard-stats-grid .dstat-card:nth-child(3),

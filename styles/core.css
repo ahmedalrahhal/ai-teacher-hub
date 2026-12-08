@@ -59,7 +59,7 @@ button,select,textarea{font-family:var(--font)}
 .csu-img img{background:#FFFFFF}
 .ylf-img img{background:#FFFFFF}
 .logo-label{font-size:.58rem;font-weight:700;color:var(--txt-3);white-space:nowrap;text-align:center;max-width:76px;display:none}
-@media(min-width:640px){.logo-label{display:block}}
+@media (min-width:600px){.logo-label{display:block}}
 
 /* Centre brand */
 .header-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
@@ -142,7 +142,7 @@ button,select,textarea{font-family:var(--font)}
 @keyframes mic-pulse-voice2{0%,100%{box-shadow:0 0 0 0 rgba(14,110,99,.5)}50%{box-shadow:0 0 0 14px rgba(14,110,99,0)}}
 .voice-mic-btn:disabled{opacity:.4;cursor:not-allowed}
 .simple-label{display:none}
-@media(min-width:480px){.simple-label{display:inline}}
+@media (min-width:600px){.simple-label{display:inline}}
 
 /* ══════════ MAIN ══════════ */
 .main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 var(--px) 80px}
@@ -178,7 +178,10 @@ button,select,textarea{font-family:var(--font)}
 .streak-widget.active .streak-today{color:var(--ink-l);background:rgba(23,51,47,.12);border-color:var(--br-hi)}
 .streak-widget.milestone{animation:streakcelebrate .6s var(--spring)}
 @keyframes streakcelebrate{0%{transform:scale(1)}30%{transform:scale(1.04)}60%{transform:scale(.99)}100%{transform:scale(1)}}
-@media(max-width:380px){.streak-today{display:none}}
+/* كان بيلغي شارة السلسلة تحت 380، ولما نقاط الانكسار بقت أربعة (420 كأصغر
+   نقطة) كان هيخفيها على 390 و393 و412 كمان، وهي شارة فيها معلومة مش زينة.
+   فبقى بيصغّرها بدل ما يشيلها. */
+@media (max-width:419.98px){.streak-today{font-size:.66rem;padding:4px 7px}}
 
 .voice-entry-btn{display:flex;align-items:center;gap:12px;width:100%;background:linear-gradient(135deg,rgba(23,51,47,.1),rgba(14,110,99,.08));border:1.5px solid var(--br-hi);border-radius:var(--r-xl);padding:14px 16px;margin-bottom:14px;cursor:pointer;transition:var(--ts);text-align:right}
 .voice-entry-btn:hover{transform:translateY(-2px);box-shadow:var(--sh-teal)}
@@ -205,8 +208,8 @@ button,select,textarea{font-family:var(--font)}
 
 /* ══════════ SELECTORS ══════════ */
 .selectors{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:480px){.selectors{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:680px){.selectors{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:600px){.selectors{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:600px){.selectors{grid-template-columns:repeat(3,1fr)}}
 .select-wrap{position:relative}
 .selector{width:100%;padding:12px 36px 12px 14px;background:rgba(23,51,47,.05);border:1.5px solid var(--br);border-radius:var(--r-md);color:var(--txt-1);font-size:.87rem;font-weight:500;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none;transition:var(--t);min-height:46px}
 .selector:focus,.selector:hover{border-color:var(--br-hi);background:rgba(23,51,47,.1);box-shadow:var(--sh-f)}
@@ -334,7 +337,7 @@ button,select,textarea{font-family:var(--font)}
 .dash-activity-body{flex:1;min-width:0}
 .dash-activity-snippet{font-size:.8rem;color:var(--txt-1);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dash-activity-time{font-size:.68rem;color:var(--txt-3);margin-top:1px}
-@media(max-width:480px){.dashboard-stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:419.98px){.dashboard-stats-grid{grid-template-columns:repeat(2,1fr)}}
 
 .school-people-list{display:flex;flex-direction:column}
 .school-person-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--br)}
@@ -471,7 +474,7 @@ button,select,textarea{font-family:var(--font)}
 .soon-cta-count{font-size:.76rem;color:var(--txt-3);margin-bottom:16px}
 .soon-notify-btn{max-width:260px;margin:0 auto}
 .soon-notify-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
-@media(max-width:420px){.soon-features-grid{grid-template-columns:1fr}}
+@media (max-width:419.98px){.soon-features-grid{grid-template-columns:1fr}}
 
 /* ══════════ FOCUS (كل المستخدمين، مش بس وضع سهولة الوصول) ══════════ */
 :focus-visible{outline:3px solid var(--ink-m);outline-offset:2px;border-radius:4px}
@@ -660,8 +663,8 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
 /* ══════════ LESSONS GRID ══════════ */
 .lessons-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
-@media(min-width:520px){.lessons-grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:780px){.lessons-grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:600px){.lessons-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:768px){.lessons-grid{grid-template-columns:repeat(3,1fr)}}
 .lesson-grid-card{background:var(--bg-card);border:1px solid var(--br);border-radius:var(--r-xl);padding:16px;position:relative;overflow:hidden;box-shadow:var(--sh);transition:var(--ts);animation:cin .45s var(--spring) both}
 .lesson-grid-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ink-d),var(--sand-l));transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease)}
 .lesson-grid-card:hover{border-color:var(--br-hi);transform:translateY(-4px);box-shadow:var(--sh-h)}
@@ -675,7 +678,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
 /* ══════════ ABOUT ══════════ */
 .about-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px;margin-bottom:18px}
-@media(min-width:520px){.about-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:600px){.about-grid{grid-template-columns:repeat(2,1fr)}}
 .about-card{background:var(--bg-card);border:1px solid var(--br);border-radius:var(--r-xl);padding:20px 16px;text-align:center;box-shadow:var(--sh);transition:var(--ts);animation:cin .45s var(--spring) both}
 .about-card:hover{border-color:var(--br-hi);transform:translateY(-4px);box-shadow:var(--sh-h)}
 .about-icon-wrap{width:48px;height:48px;margin:0 auto 10px;background:rgba(23,51,47,.1);border:1.5px solid var(--br-hi);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
@@ -711,14 +714,14 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
 /* ══════════ SIMPLE MODE (Bottom Sheet on mobile) ══════════ */
 .simple-overlay{position:fixed;inset:0;background:rgba(10,11,15,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:ovin .25s var(--ease) both}
-@media(min-width:600px){.simple-overlay{align-items:center;padding:24px}}
+@media (min-width:600px){.simple-overlay{align-items:center;padding:24px}}
 @keyframes ovin{from{opacity:0}to{opacity:1}}
 .simple-overlay.hidden{display:none}
 .simple-card{background:var(--bg2);border:1px solid var(--br-hi);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:24px 18px 36px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 -8px 40px rgba(0,0,0,.5);animation:sheetup .35s var(--spring) both}
-@media(min-width:600px){.simple-card{border-radius:var(--r-xl);max-width:680px;padding:30px 26px;box-shadow:var(--sh-h);animation:cin .35s var(--spring) both}}
+@media (min-width:600px){.simple-card{border-radius:var(--r-xl);max-width:680px;padding:30px 26px;box-shadow:var(--sh-h);animation:cin .35s var(--spring) both}}
 @keyframes sheetup{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
 .simple-card::before{content:'';display:block;width:40px;height:4px;background:var(--br-hi);border-radius:2px;margin:0 auto 18px}
-@media(min-width:600px){.simple-card::before{display:none}}
+@media (min-width:600px){.simple-card::before{display:none}}
 .simple-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:.94rem;font-weight:800;color:var(--ink-l)}
 .simple-close{width:32px;height:32px;background:rgba(16,38,60,.05);border:1px solid var(--br);color:var(--txt-3);border-radius:8px;cursor:pointer;font-size:.85rem;transition:var(--t);display:flex;align-items:center;justify-content:center}
 .simple-close:hover{background:rgba(14,110,99,.1);border-color:rgba(14,110,99,.4);color:var(--teal-text)}
@@ -746,7 +749,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 :focus-visible{outline:2px solid var(--ink-m);outline-offset:3px;border-radius:var(--r-sm)}
 
 /* ══════════ RESPONSIVE ══════════ */
-@media(max-width:380px){
+@media (max-width:419.98px){
  .hero-title{font-size:1.5rem}
  .hero-stats{gap:12px}
  .stat-num{font-size:1.3rem}
@@ -757,11 +760,11 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  .btn-hint{display:none}
  .action-btn{min-height:68px;padding:11px 6px}
 }
-@media(min-width:640px){
+@media (min-width:600px){
  :root{--px:22px;--cp:22px}
  .hero{padding:40px 0 32px}
 }
-@media(min-width:900px){
+@media (min-width:900px){
  :root{--px:28px;--cp:26px}
  .hero{padding:52px 0 42px}
  .su-img img{height:46px}

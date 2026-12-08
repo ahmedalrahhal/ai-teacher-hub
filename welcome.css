@@ -74,7 +74,7 @@ html.wm-lock,html.wm-lock body{overflow:hidden !important; touch-action:none}
 
 /* الدوك مخفي فوق 900px وطبقات الكتاب معرّفة جوه ميديا الكوير بتاعته،
    فالترحيب بياخد نسخة من الطبقات هنا عشان يبان على أي عرض. */
-@media (min-width:901px){
+@media (min-width:900px){
   .welcome .fg-book-back{position:absolute; inset:0; border-radius:3px 6px 6px 3px;
     background:linear-gradient(160deg,var(--color-copper-deep),#3E1D0B); transform:translateZ(-6px)}
   .welcome .fg-book-pages{position:absolute; inset:2px 4px 2px 3px; border-radius:2px;
@@ -112,7 +112,7 @@ html.wm-lock,html.wm-lock body{overflow:hidden !important; touch-action:none}
 }
 
 /* على الشاشات الكبيرة اللوك-أب بيتكبر عشان يفضل هو مركز الشاشة */
-@media (min-width:901px){
+@media (min-width:900px){
   .welcome-stage{width:min(540px, 74vw); gap:62px}
   .welcome-book{transform:scale(2.6) translateZ(0)}
   .welcome-wordmark{font-size:2.5rem}

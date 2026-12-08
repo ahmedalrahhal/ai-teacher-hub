@@ -10,7 +10,8 @@
     "build:css": "node scripts/build-css.mjs",
     "check:css": "node scripts/build-css.mjs --check",
     "build:js": "node scripts/build-js.mjs",
-    "check:js": "node scripts/build-js.mjs --check"
+    "check:js": "node scripts/build-js.mjs --check",
+    "check:bp": "node scripts/check-breakpoints.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

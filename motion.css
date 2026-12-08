@@ -135,7 +135,7 @@ html.a11y-mode .planner-generate-btn, html.a11y-mode .lgc-use-btn, html.a11y-mod
 }
 
 /* ── 8. الموبايل: طبقتين شفق بس، وميل أخف ─────────────────── */
-@media (max-width:600px){
+@media (max-width:599.98px){
   .aurora-3{display:none}
   .aurora{opacity:.85}
   .aurora-1{width:96vw; height:96vw; top:-4%; right:-14%}
@@ -147,4 +147,4 @@ html.a11y-mode .planner-generate-btn, html.a11y-mode .lgc-use-btn, html.a11y-mod
   content:''; position:absolute; inset:0 0 auto 0; height:150px; pointer-events:none;
   background:linear-gradient(180deg, #F7F1E4 0%, rgba(247,250,250,0) 100%);
 }
-@media (max-width:600px){ .aurora::after{height:90px} }
+@media (max-width:599.98px){ .aurora::after{height:90px} }

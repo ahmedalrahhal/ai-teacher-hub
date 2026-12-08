@@ -294,7 +294,7 @@ html.a11y-contrast .streak-today{background:var(--color-surface) !important; bor
 /* ── 13. الموبايل: مفيش شريط فوق الهيدر ───────────────────────
    شريط "نسخة تجريبية للعرض" بيفضل على الديسكتوب زي ما هو، وبيتشال
    على الموبايل عشان الهيدر يبقى ملزوق في أول الصفحة من غير أي فراغ. */
-@media (max-width:640px){
+@media (max-width:599.98px){
   .demo-strip{display:none !important; height:0 !important; padding:0 !important}
   html,body{padding-top:0 !important; margin-top:0 !important}
   .header{top:0 !important; margin-top:0 !important}

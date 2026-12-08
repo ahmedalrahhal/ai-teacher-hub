@@ -32,7 +32,7 @@
 .plan-pdf-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* الموبايل: نفس الجدول بس بصفوف مكدّسة، من غير تمرير أفقي */
-@media (max-width:600px){
+@media (max-width:599.98px){
   .plan-table-wrap{border-radius:var(--radius-md)}
   .plan-table{min-width:0}
   .plan-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -87,7 +87,7 @@
 #plannerFormCard .planner-field{margin-bottom:20px}
 #plannerFormCard .planner-label{display:block;margin-bottom:10px}
 #plannerFormCard .day-pill{padding:8px 11px;font-size:.78rem}
-@media(min-width:768px){
+@media (min-width:768px){
   .pl-greet{padding:44px 8px 26px}
   #plannerFormCard{padding:24px 22px 20px}
 }
