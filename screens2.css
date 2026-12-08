@@ -778,9 +778,11 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
 }.dash-surface .dashboard-welcome::before,.dash-surface .dashboard-welcome::after{display:none !important}
 .dash-surface .request-actions{gap:6px !important}
 .dash-surface .request-approve-btn,.dash-surface .request-reject-btn{
-  width:34px !important;height:34px !important;min-width:0 !important;
-  /* a11y-extra بيحط min-height:46px على أهداف اللمس، فالدواير كانت بتطلع 34×46 */
-  min-height:34px !important;
+  /* 44px هو الحد اللي اتفقنا عليه لهدف اللمس: القرارين دول مهمّين والغلط فيهم بيكلف طالب طلب ولي أمر */
+  width:44px !important;height:44px !important;min-width:0 !important;min-height:44px !important;
+}
+html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .request-reject-btn{
+  width:46px !important;height:46px !important;min-height:46px !important;
 }
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(3),
 .dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-top:1px solid var(--br) !important}
