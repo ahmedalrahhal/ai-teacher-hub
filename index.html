@@ -1329,10 +1329,9 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
  <!-- TAB: LEADERBOARD -->
  <section class="tab-panel" id="tab-leaderboard">
- <div class="hero">
- <div class="hero-badge"><span class="badge-dot"></span>منافسة ودّية</div>
- <h1 class="hero-title">لوحة <span class="gradient-text">الصدارة</span></h1>
- <p class="hero-desc">شوف ترتيبك بين زمايلك</p>
+ <div class="lb-greet">
+ <h1 class="lb-greet-title">الصدارة</h1>
+ <p class="lb-greet-sub">شوف ترتيبك بين زمايلك.</p>
  </div>
 
  <div class="card dashboard-login-cta" id="leaderboardLoginCta">
@@ -1348,15 +1347,14 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <button class="voice-lang-btn" data-scope="school" id="lbScopeSchool"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-school"/></svg> مدرستي</button>
  </div>
 
- <div class="card my-rank-card hidden" id="myRankCard">
+ <div class="card dashboard-section-card lb-board">
+ <div class="my-rank-card hidden" id="myRankCard">
  <span class="my-rank-num" id="myRankNum">#-</span>
  <div class="my-rank-info">
  <div class="my-rank-title">ترتيبك</div>
  <div class="my-rank-points" id="myRankPoints">0 نقطة</div>
  </div>
  </div>
-
- <div class="card dashboard-section-card">
  <div id="leaderboardList" class="leaderboard-list"></div>
  </div>
  </div>
