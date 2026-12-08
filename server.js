@@ -286,7 +286,7 @@ async function isExhausted(provider) {
 const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
 
 // ── حارس اللغة: ممنوع كلمة لاتينية داخل إجابة عربية (غير الرموز والوحدات) ──
-const PROMPT_VERSION = 'v4-latex';
+const PROMPT_VERSION = 'v5-nomention-options';
 const LATIN_ALLOW = new Set(['kg','cm','mm','km','ml','hz','ph','dna','rna','atp','n','j','w','v','a','f','m','s','g','l','c','k','mol','pa','sin','cos','tan','log','ln','x','y','z','ohm','ml','gm','mmhg','nm','kj','kw','kwh']);
 function latinWordsIn(text) {
   const words = String(text || '').match(/[A-Za-z][A-Za-z0-9/²³.\-]*/g) || [];
@@ -1257,7 +1257,8 @@ function buildSystemPrompt(mode, lesson, hasImage, voiceLang) {
 اكتب بالعربي المصري المبسّط بالكامل. ممنوع أي كلمة إنجليزية داخل الجملة (زي proportional أو accelerate). لو مصطلح علمي مالوش مقابل عربي شائع، اكتب المصطلح العربي وبعده المصطلح الإنجليزي بين قوسين مرة واحدة بس. الرموز والوحدات زي F و m و a و kg و m/s و N مسموحة زي ما هي.
 اكتب الوحدات بالشكل الصحيح: كيلوجرام، نيوتن، متر، ثانية، م/ث². ممنوع كيوجرام أو كجم مختصرة غلط.
 خلّي الصياغة مصرية طبيعية زي مدرس بيشرح لطالبه (يعني بنقسم، بنعوّض، الناتج)، وممنوع صياغة مترجمة حرفياً زي "قانون نيوتن الثاني للتحرك".
-اكتب المعادلات بصيغة رياضية بين $...$ (مثال: $a = F / m$) عشان تتزرع صح على الصفحة.`;
+اكتب المعادلات بصيغة رياضية بين $...$ (مثال: $a = F / m$) عشان تتزرع صح على الصفحة.
+لو المسألة في الصورة مفيهاش اختيارات (أ ب ج د)، اكتب الحل على طول وممنوع تقول "من بين الخيارات" أو تذكر اختيارات مش موجودة.`;
 
   const imageInstructions = (hasImage && mode !== 'homework') ? `
 ## تعليمات إضافية بخصوص الصورة المرفقة
@@ -1831,6 +1832,105 @@ app.post('/api/curriculum/check', async (req, res) => {
 
 app.get('/api/lessons', async (req, res) => {
   res.json(LESSONS_DB);
+});
+
+// ──────────────────────────────────────────────────────────────
+// تدريب عند الطلب: نولّد أسئلة من أي موضوع، نصحّح على السيرفر، ونشرح الغلط
+// ──────────────────────────────────────────────────────────────
+function practicePrompt(topic, grade, count) {
+  return `أنت مدرس علوم مصري. اكتب ${count} أسئلة اختيار من متعدد عن موضوع: "${topic}" لمستوى الصف ${grade}.
+لازم كل سؤال يكون له ٤ اختيارات وإجابة صحيحة واحدة بس وشرح قصير ليه هي صح.
+اكتب الشرح بالعربي المصري المبسّط، وممنوع كلمات إنجليزية غير الرموز والوحدات.
+رجّع JSON بالشكل ده بالظبط:
+{"questions":[{"question":"نص السؤال","options":["أ","ب","ج","د"],"correctIndex":0,"explanation":"ليه الإجابة دي صح"}]}`;
+}
+
+function validatePractice(parsed, count) {
+  if (!parsed || !Array.isArray(parsed.questions) || !parsed.questions.length) return null;
+  const qs = parsed.questions.filter(q => q && typeof q.question === 'string' && Array.isArray(q.options) &&
+    q.options.length === 4 && q.options.every(o => typeof o === 'string') &&
+    Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex <= 3 &&
+    typeof q.explanation === 'string' && q.explanation.trim().length > 3);
+  if (!qs.length) return null;
+  return qs.slice(0, count);
+}
+
+app.post('/api/practice/start', async (req, res) => {
+  const topic = String((req.body && req.body.topic) || '').trim().slice(0, 120);
+  const grade = parseInt((req.body && req.body.grade), 10) || 10;
+  const count = Math.min(Math.max(parseInt((req.body && req.body.count), 10) || 5, 3), 10);
+  if (!topic) return res.status(400).json({ error: 'اكتب الموضوع اللي عايز تتدرب عليه' });
+
+  const sessionId = 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  let questions = null;
+  let source = 'ai';
+
+  try {
+    const ai = await openRouterChat({
+      messages: [{ role: 'user', content: practicePrompt(topic, grade, count) }],
+      maxTokens: 1600,
+      responseFormat: { type: 'json_object' }
+    });
+    if (ai.ok) {
+      let parsed = null;
+      try { parsed = JSON.parse(ai.content); } catch { const m = (ai.content || '').match(/\{[\s\S]*\}/); if (m) { try { parsed = JSON.parse(m[0]); } catch {} } }
+      questions = validatePractice(parsed, count);
+    }
+  } catch {}
+
+  // لو الحصة خلصت أو التوليد فشل: نرجع لبنك الأسئلة المحفوظ لو فيه موضوع قريب
+  if (!questions) {
+    source = 'bank';
+    try {
+      const rows = await db.prepare(`SELECT q.id, q.prompt, q.options_json, q.correct_index, q.explanation
+        FROM question_bank q JOIN curriculum_lessons l ON l.id = q.lesson_id
+        WHERE l.title LIKE ? OR l.summary LIKE ? OR ? LIKE '%' || l.title || '%'
+        ORDER BY RANDOM() LIMIT ?`).all(`%${topic}%`, `%${topic}%`, topic, count);
+      if (rows.length) {
+        questions = rows.map(r => ({ question: r.prompt, options: JSON.parse(r.options_json || '[]'), correctIndex: r.correct_index, explanation: r.explanation || '' }));
+      }
+    } catch {}
+  }
+
+  if (!questions || !questions.length) {
+    return res.status(503).json({ error: 'مش قادر أولّد أسئلة دلوقتي. جرّب موضوع تاني أو استنى الحصة تتجدد.' });
+  }
+
+  try {
+    await db.prepare('INSERT INTO practice_sessions (id, user_id, topic, payload_json) VALUES (?, ?, ?, ?)')
+      .run(sessionId, null, topic, JSON.stringify({ grade, questions }));
+  } catch (e) {
+    return res.status(500).json({ error: 'تعذّر حفظ التدريب' });
+  }
+
+  res.json({
+    session_id: sessionId,
+    topic,
+    source,
+    count: questions.length,
+    questions: questions.map((q, i) => ({ index: i, prompt: q.question, options: q.options }))
+  });
+});
+
+app.post('/api/practice/check', async (req, res) => {
+  const sessionId = String((req.body && req.body.session_id) || '').trim();
+  const answers = (req.body && req.body.answers) || {};
+  if (!sessionId || typeof answers !== 'object') return res.status(400).json({ error: 'بيانات ناقصة' });
+  try {
+    const row = await db.prepare('SELECT payload_json, topic FROM practice_sessions WHERE id = ?').get(sessionId);
+    if (!row) return res.status(404).json({ error: 'التدريب ده مش موجود، ابدأ واحد جديد' });
+    const payload = JSON.parse(row.payload_json);
+    let score = 0;
+    const results = payload.questions.map((q, i) => {
+      const chosen = Number(answers[i]);
+      const ok = Number.isInteger(chosen) && chosen === q.correctIndex;
+      if (ok) score++;
+      return { index: i, chosen: Number.isInteger(chosen) ? chosen : null, correct_index: q.correctIndex, ok, explanation: q.explanation || '' };
+    });
+    res.json({ session_id: sessionId, topic: row.topic, score, total: payload.questions.length, results });
+  } catch (e) {
+    res.status(500).json({ error: 'تعذّر تصحيح التدريب' });
+  }
 });
 
 // أي مسار /api مش موجود يرجّع JSON 404 — مش صفحة HTML، عشان الفرونت إند ما يقعش في خطأ parse

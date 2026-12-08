@@ -101,6 +101,13 @@ CREATE TABLE IF NOT EXISTS question_bank (
 );
 CREATE INDEX IF NOT EXISTS idx_lessons_subject ON curriculum_lessons(subject_id);
 CREATE INDEX IF NOT EXISTS idx_questions_lesson ON question_bank(lesson_id);
+CREATE TABLE IF NOT EXISTS practice_sessions (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER,
+  topic TEXT,
+  payload_json TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS feature_interest (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,

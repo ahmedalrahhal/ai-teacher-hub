@@ -1016,7 +1016,11 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <line x1="8" y1="23" x2="16" y2="23"/>
  </svg>
  </button>
- <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
+ <style>
+  /* خانة رفع الصورة: مخفية بصريًا لكن موجودة في شجرة الوصول عشان تتقدر تتجرب وتتاخد بالكيبورد */
+  #imageInput.vh-file { position:absolute; width:2px; height:2px; opacity:0.01; border:0; padding:0; margin:-1px; overflow:hidden; }
+</style>
+ <input type="file" id="imageInput" class="vh-file" accept="image/png,image/jpeg,image/webp" aria-label="ارفع صورة الواجب">
  </div>
  <button type="button" class="image-attach-prompt" id="imageAttachPrompt">
  <span class="iap-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-camera"/></svg></span>
