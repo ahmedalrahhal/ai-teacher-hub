@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>سهولة الوصول — AI Teacher Hub</title>
+<meta name="description" content="صفحة سهولة الوصول: كل إعدادات الموقع في مكان واحد، بشرح بسيط لولي الأمر." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="palette-emerald.css" />
+<link rel="stylesheet" href="design.css" />
+<link rel="stylesheet" href="a11y-extra.css" />
+<style>
+/* الأسماء المختصرة اللي الموقع بيعرّفها في index.html مش موجودة هنا، فبنعرّفها من التوكنز */
+html{
+  --bg:var(--color-bg,#FBF7EE); --bg2:var(--color-surface,#FFFFFF);
+  --br:var(--color-border,#DDE3E0); --br-hi:var(--color-border-strong,#C6CFCB);
+  --r-sm:var(--radius-sm,10px); --r-md:var(--radius-md,12px); --r-lg:var(--radius-lg,16px);
+  --r-xl:var(--radius-xl,22px); --r-pill:var(--radius-pill,999px);
+  --font:'Cairo',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{direction:rtl}
+body{font-family:var(--font);background:var(--bg);color:var(--txt-1);margin:0;line-height:1.8;overflow-x:hidden}
+a{color:var(--color-brand-deep)}
+.acc-wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+@media(min-width:768px){.acc-wrap{padding:28px 24px 64px}}
+
+.acc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.acc-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--br);border-radius:var(--r-pill);background:var(--color-surface);color:var(--txt-1);font-weight:800;font-size:.85rem;text-decoration:none}
+.acc-back:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:2px}
+.acc-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(10,79,71,.08);color:var(--color-brand-deep);flex:0 0 auto}
+.acc-mark svg{width:22px;height:22px}
+
+h1{font-size:clamp(1.35rem,6vw,1.7rem);line-height:1.35;margin:0 0 8px;font-weight:900;letter-spacing:0}
+.acc-lead{margin:0 0 18px;color:var(--txt-2);font-size:.95rem;line-height:1.95}
+
+.acc-block{background:var(--color-surface);border:1px solid var(--br);border-radius:var(--r-lg);padding:14px;margin-bottom:14px}
+.acc-block h2{font-size:1rem;margin:0 0 4px;font-weight:900;letter-spacing:0}
+.acc-block .acc-hint{margin:0 0 6px;color:var(--txt-2);font-size:.85rem;line-height:1.85}
+
+.acc-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--br)}
+.acc-row:first-of-type{border-top:0}
+.acc-row-txt{min-width:0;flex:1 1 auto}
+.acc-lbl{display:block;font-weight:800;font-size:.95rem;line-height:1.6}
+.acc-desc{display:block;margin-top:3px;color:var(--txt-2);font-size:.84rem;line-height:1.8}
+.acc-ctl{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+
+/* مفتاح */
+.acc-sw{position:relative;width:56px;height:32px;min-height:32px;border-radius:999px;border:1.5px solid var(--br-hi);background:rgba(23,51,47,.10);cursor:pointer;transition:background .18s ease,border-color .18s ease;padding:0}
+.acc-sw[aria-checked="true"]{background:var(--color-brand-deep);border-color:var(--color-brand-deep)}
+.acc-sw span{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .18s ease}
+.acc-sw[aria-checked="true"] span{right:26px}
+.acc-sw:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:3px}
+
+/* أزرار مجموعة */
+.acc-seg{display:flex;gap:6px;flex-wrap:wrap}
+.acc-seg button{min-height:44px;padding:0 12px;border:2px solid var(--br-hi) !important;border-radius:var(--r-pill);background:var(--color-surface);color:var(--txt-1);font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+.acc-seg button[aria-pressed="true"]{background:var(--color-brand-deep) !important;border-color:var(--color-brand-deep) !important;color:#fff !important}
+.acc-seg button:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:3px}
+
+/* معاينة حيّة */
+.acc-preview{border:2px dashed var(--br-hi);border-radius:var(--r-lg);padding:14px;margin-bottom:16px;background:var(--color-surface)}
+.acc-preview-tag{display:inline-block;font-size:.72rem;font-weight:900;color:var(--color-brand-deep);background:rgba(10,79,71,.10);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.acc-sample{font-size:.95rem;line-height:1.95;margin:0 0 10px}
+.acc-sample p{margin:0 0 8px}
+.acc-sample-svg{display:block;width:100%;max-width:320px;height:auto;margin:0 0 12px}
+.acc-sample a{display:inline-block;margin-inline-end:12px}
+.acc-sample .acc-sample-btn{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:var(--r-pill);background:var(--color-brand-deep);color:#fff;font-weight:800;font-size:.85rem;text-decoration:none}
+
+/* الفيديو */
+.acc-video-slot{margin-top:6px}
+.acc-video-box{width:100%;max-width:640px;aspect-ratio:16/9;border:2px dashed var(--br-hi);border-radius:var(--r-lg);background:rgba(23,51,47,.03);display:grid;place-items:center;text-align:center;padding:14px}
+.acc-video-box span{display:block;color:var(--txt-2);font-size:.84rem;line-height:1.8;font-weight:700}
+.acc-video-box small{display:block;color:var(--txt-3);font-size:.74rem;margin-top:4px}
+
+.acc-foot{margin-top:18px;color:var(--txt-3);font-size:.8rem;line-height:1.85}
+.acc-reset{min-height:48px;width:100%;padding:0 16px;border:2px solid #B23A34;border-radius:var(--r-lg);background:rgba(178,58,52,.07);color:#8E2B26;font-family:inherit;font-weight:900;font-size:.92rem;cursor:pointer}
+.acc-reset:focus-visible{outline:3px solid #B23A34;outline-offset:3px}
+
+/* شريط القراءة */
+#accRuler{position:fixed;left:0;right:0;height:44px;background:rgba(10,79,71,.14);border-top:2px solid rgba(10,79,71,.35);border-bottom:2px solid rgba(10,79,71,.35);pointer-events:none;z-index:60;display:none}
+html.a11y-ruler #accRuler{display:block}
+
+/* مسح بمفتاح واحد */
+html.a11y-scan .acc-sw,html.a11y-scan .acc-seg button,html.a11y-scan .acc-reset{outline:3px solid transparent}
+html.a11y-scan .acc-scan-hit{outline:4px solid var(--color-brand-deep) !important;outline-offset:3px;background:rgba(10,79,71,.10)}
+</style>
+</head>
+<body>
+<div id="accRuler" aria-hidden="true"></div>
+<div class="acc-wrap">
+
+  <div class="acc-top">
+    <a class="acc-back" href="/">→ الموقع</a>
+    <div class="acc-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M12 7v6"/><path d="M6 10h12"/><path d="M9 21l3-6 3 6"/></svg></div>
+  </div>
+
+  <h1>سهولة الوصول</h1>
+  <p class="acc-lead">الصفحة دي بتخلي الموقع على مقاس ابنك. كل حاجة هنا بتتحفظ على الجهاز نفسه، وبتفضل زي ما هي لما تفتح الموقع تاني. تقدر تشغّل أي إعداد لوحده، أو تشغّل الوضع الكامل مرة واحدة.</p>
+
+  <div class="acc-preview" aria-label="معاينة">
+    <span class="acc-preview-tag">معاينة — بتتغير مع كل إعداد</span>
+    <div class="acc-sample" id="accSample">
+      <svg class="acc-sample-svg" viewBox="0 0 320 120" role="img" aria-label="شكل توضيحي: كتلة عليها سهم قوة" xmlns="http://www.w3.org/2000/svg">
+        <rect x="18" y="34" width="96" height="56" rx="8" fill="#0A4F47" opacity="0.12" stroke="#0A4F47" stroke-width="2"/>
+        <text x="66" y="70" text-anchor="middle" font-family="Cairo, sans-serif" font-size="17" font-weight="700" fill="#0A4F47">٢ كجم</text>
+        <path d="M120 62 h96" stroke="#B4530A" stroke-width="4" stroke-linecap="round"/>
+        <path d="M216 62 l-12 -7 v14 z" fill="#B4530A"/>
+        <text x="168" y="46" text-anchor="middle" font-family="Cairo, sans-serif" font-size="15" font-weight="700" fill="#B4530A">٤ نيوتن</text>
+        <path d="M240 92 h60" stroke="#5A6B71" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="270" y="86" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" fill="#5A6B71">الاتجاه</text>
+      </svg>
+      <p>القوة بتقاس بالنيوتن، والنيوتن هو القوة اللي بتدي كتلة كيلوجرام واحد تسارع متر في الثانية تربيع.</p>
+      <p>مثال: لو دفعت عربية بكتلة ٢ كجم بقوة ٤ نيوتن، التسارع هيبقى ٢ متر في الثانية تربيع.</p>
+      <a href="#" id="accSampleLink">افتح الدرس</a>
+      <a href="#" id="accSampleBtn" class="acc-sample-btn">ابدأ الاختبار</a>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>تشغيل كل حاجة مع بعض</h2>
+    <p class="acc-hint">بيفتح الوضع الكامل: خط أكبر، تباين أعلى، حركة أقل، ومسافات أوسع. تقدر تعدّل أي حاجة بعده.</p>
+    <div class="acc-row" style="border-top:0">
+      <div class="acc-row-txt"><span class="acc-lbl">وضع سهولة الوصول الكامل</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-master" role="switch" aria-checked="false" aria-label="وضع سهولة الوصول الكامل"><span></span></button></div>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>القراءة والخط</h2>
+    <p class="acc-hint">لو ابنك بيقرّب من الشاشة، أو بيفقد مكانه في السطر، ابدأ من هنا.</p>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">حجم الخط</span><span class="acc-desc">بيكبّر كل النص في الموقع.</span></div>
+      <div class="acc-ctl"><div class="acc-seg" id="seg-font">
+        <button type="button" data-v="0" aria-pressed="true">عادي</button>
+        <button type="button" data-v="1" aria-pressed="false">كبير</button>
+        <button type="button" data-v="2" aria-pressed="false">أكبر</button>
+      </div></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">مسافة أكبر بين السطور</span><span class="acc-desc">بيفرّق السطور عن بعضها، عشان العين تلاقي أول السطر الجديد بسهولة.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-spacing" role="switch" aria-checked="false" aria-label="تباعد النص"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">مسافات أوسع بين الحروف والكلمات</span><span class="acc-desc">بيفرّق حروف الكلمة الواحدة والكلمات عن بعضها، وبيريّح العين لو الحروف بتلزق.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-letters" role="switch" aria-checked="false" aria-label="مسافات أوسع بين الحروف والكلمات"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">خط أتخن</span><span class="acc-desc">بيخلي حروف الكلام أتخن، عشان الخط الرفيع ما يبقاش صعب.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-bold" role="switch" aria-checked="false" aria-label="خط أعرض"><span></span></button></div>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>الألوان والإضاءة</h2>
+    <p class="acc-hint">لو الضوء أو الألوان بتتعب عينه أو بتشتّته.</p>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">تباين عالي</span><span class="acc-desc">أسود وأبيض واضحين، بحدود قوية على كل حاجة.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-contrast" role="switch" aria-checked="false" aria-label="تباين عالي"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">ألوان أوضح للي مش بيفرّق بين الألوان</span><span class="acc-desc">بيستبدل الأخضر بدرجات أزرق وبرتقالي بينهم فرق واضح.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-cb" role="switch" aria-checked="false" aria-label="ألوان أوضح لعمى الألوان"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">أبيض وأسود</span><span class="acc-desc">بيشيل كل الألوان من الموقع.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-grayscale" role="switch" aria-checked="false" aria-label="أبيض وأسود"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">خلفيات صلبة</span><span class="acc-desc">بيشيل الشفافية والظلال، فمفيش نص ورا نص.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-opaque" role="switch" aria-checked="false" aria-label="سطوح مصمتة"><span></span></button></div>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>الحركة والتركيز</h2>
+    <p class="acc-hint">لو الحركة أو المؤشر أو الضياع في الشاشة مشكلة.</p>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">إيقاف الحركة</span><span class="acc-desc">بيوقف الحركة والانتقالات اللي في الموقع.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-motion" role="switch" aria-checked="false" aria-label="تقليل الحركة"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">مؤشر الماوس أكبر</span><span class="acc-desc">بيكبّر سهم الماوس عشان ما يتوهش على الشاشة.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-cursor" role="switch" aria-checked="false" aria-label="مؤشر أكبر"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">شريط القراءة</span><span class="acc-desc">شريط بيمشي مع السطر اللي بتقرأه، عشان العين ما تقفزش.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-ruler" role="switch" aria-checked="false" aria-label="شريط القراءة"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">إظهار اللينكات</span><span class="acc-desc">كل لينك بيبان بخط تحته، وكل حاجة تتضغط ليها حدود باينة، من غير ما تعتمد على اللون.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-underline" role="switch" aria-checked="false" aria-label="إبراز الروابط"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">زراير أكبر</span><span class="acc-desc">كل الزراير بتبقى أكبر وبينها مسافة، عشان الدوس بالغلط يقل.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-tap" role="switch" aria-checked="false" aria-label="أهداف لمس أكبر"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">إخفاء الصور</span><span class="acc-desc">بيشيل الصور من الشرح، ويسيب النص بس.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-images" role="switch" aria-checked="false" aria-label="إخفاء الصور"><span></span></button></div>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>الصوت</h2>
+    <p class="acc-hint">لو ابنك بيسمع أحسن ما بيقرأ.</p>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">قراءة الإجابة بصوت</span><span class="acc-desc">الموقع بيقرأ الإجابة بعد ما تظهر.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-autoread" role="switch" aria-checked="false" aria-label="قراءة الإجابة بصوت"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">قراءة العنصر اللي عليه المؤشر</span><span class="acc-desc">لما تحرّك الماوس على زرار أو لينك، الموقع بيقراه بصوت.</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-speakfocus" role="switch" aria-checked="false" aria-label="قراءة عند الوقوف"><span></span></button></div>
+    </div>
+
+    <div class="acc-row">
+      <div class="acc-row-txt"><span class="acc-lbl">سرعة القراءة</span><span class="acc-desc">سرعة الصوت لما الموقع يقرأ.</span></div>
+      <div class="acc-ctl"><div class="acc-seg" id="seg-speed">
+        <button type="button" data-v="slow" aria-pressed="false">بطيء</button>
+        <button type="button" data-v="normal" aria-pressed="true">عادي</button>
+        <button type="button" data-v="fast" aria-pressed="false">سريع</button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>المسح بمفتاح واحد</h2>
+    <p class="acc-hint">لطالب مش بيستخدم ماوس ولا كيبورد عادي: العناصر بتضيء واحد واحد، وبضغطة على المسافة أو لمسة على الشاشة تختار اللي مضيء.</p>
+    <div class="acc-row" style="border-top:0">
+      <div class="acc-row-txt"><span class="acc-lbl">تشغيل المسح</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-scan" role="switch" aria-checked="false" aria-label="تشغيل المسح بمفتاح واحد"><span></span></button></div>
+    </div>
+  </div>
+
+  <div class="acc-block acc-video-slot" id="accVideo">
+    <h2>فيديو: إزاي تظبط الموقع لابنك</h2>
+    <p class="acc-hint">فيديو قصير بالمصري بيمشي على كل إعداد في الصفحة دي خطوة خطوة.</p>
+    <div class="acc-video-box" role="group" aria-label="مكان الفيديو">
+      <div>
+        <span>مكان الفيديو — ١٦:٩</span>
+        <small>الفيديو هيتحط هنا.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block">
+    <h2>ترجيع كل حاجة</h2>
+    <p class="acc-hint">بيرجّع كل الإعدادات زي أول مرة.</p>
+    <button type="button" class="acc-reset" id="accReset">إعادة ضبط كل الإعدادات</button>
+  </div>
+
+  <p class="acc-foot">الإعدادات بتتحفظ على الجهاز ده بس، ومش مربوطة بحساب. لو غيّرت الجهاز، هتظبطها تاني من هنا.</p>
+</div>
+
+<script src="accessibility.js" defer></script>
+</body>
+</html>

@@ -2312,6 +2312,11 @@ function applyA11yState() {
   html.classList.toggle('a11y-contrast', !!a11yState.contrast);
   html.classList.toggle('a11y-spacing', !!a11yState.spacing);
   html.classList.toggle('a11y-reduce-motion', !!a11yState.reduceMotion);
+  html.classList.toggle('a11y-hide-images', !!a11yState.hideImages);
+  html.classList.toggle('a11y-cb', !!a11yState.colorBlind);
+  html.classList.toggle('a11y-bold', !!a11yState.boldText);
+  html.classList.toggle('a11y-tap', !!a11yState.bigTargets);
+  html.classList.toggle('a11y-speak-focus', !!a11yState.speakFocus);
   ttsRate = a11yState.speed === 'slow' ? 0.65 : a11yState.speed === 'fast' ? 1.25 : 0.9;
 
   setSwitch(a11yMasterToggle, a11yState.master);

@@ -166,3 +166,63 @@ html.a11y-reduce-motion .lesson-grid-card.depth-lift{ translate:0 0 !important; 
 /* زرار إغلاق لوحة سهولة الوصول: دايرة صغيرة زي باقي أيقونات اللوحة */
 .a11y-panel-close{ border-radius:50% !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; padding:0 !important;
   width:32px !important; height:32px !important; min-width:32px !important; min-height:32px !important; }
+
+/* ══════════ إعدادات صفحة سهولة الوصول (تُطبَّق على <html>) ══════════ */
+/* إخفاء الصور: النص بس */
+html.a11y-hide-images img,
+html.a11y-hide-images picture,
+html.a11y-hide-images video,
+html.a11y-hide-images .th-photo-bubble,
+html.a11y-hide-images .floaters,
+html.a11y-hide-images .hero-art{display:none !important}
+
+/* خط أعرض */
+html.a11y-bold body{font-weight:600}
+html.a11y-bold .acc-desc,html.a11y-bold .acc-hint{font-weight:500}
+
+/* أهداف لمس أكبر: ٥٢px على الأقل */
+html.a11y-tap button,
+html.a11y-tap a.nav-pill,
+html.a11y-tap .action-btn,
+html.a11y-tap .acc-sw,
+html.a11y-tap .acc-seg button,
+html.a11y-tap input,html.a11y-tap select,html.a11y-tap textarea{min-height:52px !important}
+html.a11y-tap .acc-seg{gap:10px}
+
+/* ألوان أوضح لعمى الألوان: أزرق/برتقالي بدل الأخضر والدرجات المتشابهة */
+html.a11y-cb{
+  --color-brand:#0B5FA5; --color-brand-deep:#0B4A82; --color-brand-deeper:#083A66;
+  --color-brand-tint:rgba(11,95,165,.16);
+  --accent:#0B5FA5; --accent-deep:#0B4A82;
+  --emerald:#0B4A82; --emerald-deep:#083A66; --emerald-mid:#0B5FA5;
+  --ink-d:#083A66; --ink-m:#0B4A82; --ink-l:#0B5FA5;
+  --sand-d:#0B4A82; --sand-m:#0B5FA5; --sand-l:#0B5FA5;
+}
+html.a11y-cb .acc-sample-btn,html.a11y-cb .acc-sw[aria-checked="true"]{background:#B4530A !important;border-color:#B4530A !important;color:#fff}
+
+/* إبراز الروابط: لينكات حقيقية، وزرار باين إنه زرار من غير لون */
+html.a11y-underline a,
+html.a11y-underline .acc-sample-btn,
+html.a11y-underline .nav-pill,
+html.a11y-underline .th-starter,
+html.a11y-underline button:not(.acc-sw){
+  text-decoration:underline !important;
+  text-decoration-thickness:2px !important;
+  text-underline-offset:3px !important;
+}
+html.a11y-underline .acc-sample-btn,
+html.a11y-underline .nav-pill,
+html.a11y-underline button:not(.acc-sw){border:2px solid currentColor !important}
+
+/* قراءة عند الوقوف: مؤشر بصري للعنصر المقروء */
+html.a11y-speak-focus :focus-visible{outline:4px solid var(--accent) !important;outline-offset:3px !important}
+
+/* لينك صفحة سهولة الوصول جوه اللوحة */
+.a11y-panel-page-link{
+  display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;
+  border:2px solid var(--ink-m);border-radius:var(--r-md);background:var(--bg2);
+  color:var(--ink-m);font-weight:900;font-size:.82rem;text-decoration:none;text-align:center;line-height:1.6;
+}
+.a11y-panel-page-link:hover{background:rgba(23,51,47,.08)}
+.a11y-panel-page-link:focus-visible{outline:4px solid var(--ink-m);outline-offset:3px}
+html.a11y-hide-images .acc-sample-svg{display:none !important}

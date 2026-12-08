@@ -24,6 +24,10 @@
     {
       "source": "/health/ai",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/accessibility",
+      "destination": "/accessibility.html"
     }
   ]
 }
