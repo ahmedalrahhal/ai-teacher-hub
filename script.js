@@ -1050,6 +1050,7 @@ async function renderDashboard() {
   if (currentUser.role === 'student') {
     try {
       const res = await fetch('/api/student/pending-requests');
+      if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
       const data = await res.json();
       const requests = data.requests || [];
       dashParentRequestsCard.classList.toggle('hidden', requests.length === 0);
@@ -1076,6 +1077,7 @@ async function renderDashboard() {
   // Streak + Points
   try {
     const res = await fetch('/api/streak');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     const num = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? '—' : v;
     dashStreakNum.textContent = num(data.currentStreak);
@@ -1092,6 +1094,7 @@ async function renderDashboard() {
   // Study Plan preview
   try {
     const res = await fetch('/api/study-plan');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     if (data.plan) {
       const daysWithWork = (data.plan.days || []).filter(d => d.blocks && d.blocks.length).length;
@@ -1108,6 +1111,7 @@ async function renderDashboard() {
   // Activity log
   try {
     const res = await fetch('/api/activity');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     const activity = data.activity || [];
     dashActivityNum.textContent = activity.length;
@@ -1129,6 +1133,7 @@ async function renderDashboard() {
   // Badges
   try {
     const res = await fetch('/api/badges');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     // الرد ممكن يرجع من غير العدادات (مثلًا 401 أو شكل قديم)، فمنكتبش undefined
     const badgeList = Array.isArray(data.badges) ? data.badges : [];
