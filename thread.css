@@ -1,0 +1,139 @@
+/* ═══ سطح السؤال كخيط محادثة ═══
+   فقاعات للطالب والمعلم، وشريط كتابة مثبّت تحت فيه كل الأوضاع.
+   القيم اللونية مؤقتة لحد ما توكنز الدفعة الأولى تنزل. */
+.thread-root{position:relative; padding:6px 14px 0; padding-bottom:calc(var(--composer-h,96px) + 18px)}
+/* على تبويب «اسأل» الخيط هو الشاشة: بنخفي الهيرو والكروت القديمة */
+#tab-ask.th-thread > *:not(.thread-root){display:none !important}
+#tab-ask.th-thread{padding-bottom:0}
+/* الزخارف العايمة بتتشال والخيط شغّال عشان الشاشة تفضل محادثة */
+body.th-ask .floaters{display:none}
+.th-original{display:none !important}
+
+/* ── الخيط ── */
+.thread{display:flex; flex-direction:column; gap:14px; padding:4px 0 0; min-height:0}
+.turn{display:flex; max-width:100%}
+.turn.user{justify-content:flex-start}
+.turn.ai{justify-content:flex-end}
+.bubble{
+  position:relative; max-width:min(88%,680px); border-radius:18px; padding:13px 15px;
+  font-size:.95rem; line-height:1.9; letter-spacing:0; word-break:break-word;
+}
+.turn.user .bubble{
+  background:linear-gradient(160deg,#F7E3CE,#EFD2B4); color:#3E1D0B;
+  border:1px solid rgba(166,95,46,.26); border-bottom-left-radius:6px;
+  box-shadow:0 1px 2px rgba(60,26,6,.10), 0 8px 18px -12px rgba(60,26,6,.5);
+}
+.turn.ai .bubble{
+  background:#FFFFFF; color:var(--txt-1,#12211F);
+  border:1px solid rgba(18,33,31,.10); border-bottom-right-radius:6px;
+  box-shadow:0 1px 2px rgba(18,33,31,.06), 0 12px 28px -20px rgba(18,33,31,.6);
+}
+.th-text{white-space:pre-wrap}
+.th-photo-bubble{display:block; width:100%; max-width:220px; border-radius:12px; margin-bottom:8px}
+
+/* الإجابة جوه الفقاعة */
+.bubble.ai-live .card{box-shadow:none; border:0; background:transparent; padding:0; margin:0}
+.bubble.ai-live .empty-state{display:none}
+.bubble.ai-live .response-header{display:none}
+.th-answer{margin:0}
+/* الرياضيات دايمًا من الشمال لليمين، وإلا علامة = وترتيب الأطراف بيتقلبوا جوه صفحة RTL */
+.katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+.th-answer > *:first-child{margin-top:0}
+.th-fail{color:#8A3A1C; font-weight:700; font-size:.88rem}
+
+/* أدوات الفقاعة */
+.th-tools{display:flex; gap:6px; margin-top:10px}
+.th-tools button{
+  border:1px solid rgba(18,33,31,.14); background:rgba(10,79,71,.04);
+  border-radius:999px; padding:5px 11px; font:inherit; font-size:.72rem; font-weight:800;
+  color:#0A4F47; cursor:pointer;
+}
+
+/* ── الحالة الفاضية ── */
+.th-empty{display:grid; gap:14px; justify-items:center; padding:clamp(28px,14vh,120px) 4px 8px; text-align:center}
+.th-empty h3{margin:0; font-size:1.02rem; font-weight:900; color:var(--txt-1,#12211F)}
+.th-starters{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.th-starter{
+  border:1px solid rgba(10,79,71,.18); background:rgba(255,255,255,.85);
+  border-radius:999px; padding:9px 15px; font:inherit; font-size:.85rem; font-weight:800;
+  color:#0A4F47; cursor:pointer; box-shadow:0 6px 14px -12px rgba(10,79,71,.7);
+}
+
+/* ── شريط الكتابة ── */
+.composer{
+  position:fixed; inset-inline:0; bottom:calc(var(--tabbar-h,0px) + var(--kb,0px)); z-index:900;
+  display:grid; gap:8px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#FFFFFF,#FBFAF7);
+  border-top:1px solid rgba(18,33,31,.09);
+  box-shadow:0 -22px 44px -38px rgba(18,33,31,.75);
+}
+.th-attach{display:flex; gap:8px; align-items:center; margin:2px 0 2px; flex-wrap:wrap}
+.th-attach:empty{display:none}
+.th-attach.th-off{display:none}
+.th-attach .char-count.th-hide{display:none}
+.th-attach .char-count{margin:0; font-size:.7rem; opacity:.6}
+.th-attach .image-preview{margin:0; max-width:none; display:inline-flex; align-items:center; gap:8px;
+  padding:4px 8px 4px 4px; border-radius:12px; background:#FFFFFF; border:1px solid rgba(18,33,31,.12)}
+.th-attach .image-preview img{width:44px; height:44px; border-radius:8px; object-fit:cover}
+.th-attach .image-preview-info{display:flex; flex-direction:column; gap:1px}
+.th-attach .image-preview-label{font-size:.72rem; font-weight:800}
+.th-attach .image-preview-hint{display:none}
+.th-attach .image-remove-btn{position:static; width:24px; height:24px}
+
+/* أوضاع السؤال كشرايط أفقية */
+.composer .action-buttons{
+  display:flex; gap:6px; margin:0; padding:2px 2px 4px; overflow-x:auto;
+  scrollbar-width:none; -ms-overflow-style:none; grid-template-columns:none;
+}
+.composer .action-buttons::-webkit-scrollbar{display:none}
+.composer .action-btn{
+  flex:0 0 auto; min-height:0; flex-direction:row; gap:6px; padding:8px 13px;
+  border-radius:999px; font-size:.78rem; font-weight:800; background:#FFFFFF;
+  border:1px solid rgba(10,79,71,.18); box-shadow:none;
+}
+.composer .action-btn .btn-icon-wrap,
+.composer .action-btn .btn-hint,
+.composer .action-btn .btn-glow{display:none}
+.composer .action-btn .btn-text{font-size:.78rem; font-weight:800}
+.composer .action-btn.active-btn{background:#0A4F47; color:#FBFAF7; border-color:#0A4F47}
+.composer .action-btn.active-btn .btn-text{color:#FBFAF7}
+
+/* الصف: صورة + حقل + إرسال */
+.th-bar{display:flex; gap:8px; align-items:flex-end}
+.composer .textarea-wrap{
+  flex:1 1 auto; min-width:0; position:relative;
+  border:1px solid rgba(18,33,31,.16); border-radius:22px; background:#FFFFFF;
+  box-shadow:0 1px 2px rgba(18,33,31,.05);
+}
+.composer .question-input{
+  width:100%; height:44px; min-height:44px; max-height:124px; padding:11px 12px 11px 50px; overflow-y:auto;
+  border:0; background:transparent; resize:none; font:inherit; font-size:.95rem;
+  line-height:1.6; letter-spacing:0; color:var(--txt-1,#12211F); border-radius:22px;
+}
+.composer .question-input:focus{outline:none}
+.composer .voice-btn{left:7px; bottom:6px; width:32px; height:32px; border-radius:50%; border-width:1px}
+.composer .voice-btn svg{width:15px; height:15px}
+.composer .th-photo{
+  flex:0 0 auto; width:42px; height:42px; min-height:0; padding:0; margin:0;
+  border-radius:50%; border:1px solid rgba(18,33,31,.16); background:#FFFFFF;
+  display:grid; place-items:center; color:#0A4F47;
+}
+.composer .th-photo .iap-text{display:none}
+.th-btn{
+  flex:0 0 auto; width:42px; height:42px; border-radius:50%;
+  display:grid; place-items:center; border:1px solid rgba(18,33,31,.14);
+  background:#FFFFFF; color:#0A4F47; cursor:pointer; padding:0;
+}
+.th-btn svg{width:19px; height:19px}
+.th-send{background:linear-gradient(160deg,#0A4F47,#063B36); color:#FBFAF7; border-color:transparent}
+.th-send[disabled]{opacity:.45; cursor:default}
+
+@media (min-width:901px){
+  .thread-root{width:min(760px,92vw); margin:0 auto; padding-inline:0; padding-top:178px}
+  .composer{
+    inset-inline:auto; left:50%; transform:translateX(-50%);
+    width:min(760px,92vw); border-radius:22px 22px 0 0;
+  }
+  .bubble{max-width:min(76%,640px)}
+}

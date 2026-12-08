@@ -1,0 +1,309 @@
+/* ═══ سطح السؤال كخيط محادثة ═══
+   مش بيعيد بناء منطق السؤال: بياخد بطاقة السؤال القديمة وبيحوّلها خيط فقاعات.
+   askAI الأصلي هو اللي بيجيب الإجابة (بث أو JSON)، وإحنا بس بنلفّه ونحط الناتج في فقاعة. */
+(function () {
+  'use strict';
+  var panel = document.getElementById('tab-ask');
+  var qInput = document.getElementById('questionInput');
+  var respCard = document.getElementById('responseCard');
+  if (!panel || !qInput || !respCard || !window.askAI) return;
+
+  var qCard = qInput.closest('.question-card');
+  var respBody = document.getElementById('responseBody');
+  var imagePreview = document.getElementById('imagePreview');
+  var imageThumb = document.getElementById('imagePreviewThumb');
+  var imageInput = document.getElementById('imageInput');
+  var imagePrompt = document.getElementById('imageAttachPrompt');
+  var charCount = document.getElementById('charCount');
+  var actionButtons = qCard ? qCard.querySelector('.action-buttons') : null;
+  qInput.rows = 1;
+  qInput.placeholder = 'اكتب سؤالك…';
+  var lastMode = 'explain';
+  var liveBubble = null;
+
+  /* ── الهيكل ── */
+  var root = document.createElement('div');
+  root.className = 'thread-root';
+  var list = document.createElement('div');
+  list.className = 'thread';
+  list.id = 'threadList';
+  list.setAttribute('role', 'log');
+  list.setAttribute('aria-live', 'polite');
+  list.setAttribute('aria-label', 'المحادثة مع المعلم الذكي');
+  root.appendChild(list);
+
+  var composer = document.createElement('div');
+  composer.className = 'composer';
+  composer.id = 'threadComposer';
+
+  var attachRow = document.createElement('div');
+  attachRow.className = 'th-attach';
+  if (imagePreview) attachRow.appendChild(imagePreview);
+  if (charCount) attachRow.appendChild(charCount);
+
+  composer.appendChild(attachRow);
+  if (actionButtons) { actionButtons.classList.add('th-modes'); composer.appendChild(actionButtons); }
+
+  var bar = document.createElement('div');
+  bar.className = 'th-bar';
+  var wrap = qCard ? qCard.querySelector('.textarea-wrap') : null;
+  if (wrap) bar.appendChild(wrap);
+  var sendBtn = document.createElement('button');
+  sendBtn.type = 'button';
+  sendBtn.className = 'th-btn th-send';
+  sendBtn.id = 'threadSend';
+  sendBtn.setAttribute('aria-label', 'ابعت السؤال');
+  sendBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
+  bar.appendChild(sendBtn);
+  composer.appendChild(bar);
+  if (imagePrompt) { imagePrompt.classList.add('th-photo'); bar.insertBefore(imagePrompt, wrap); }
+
+  panel.appendChild(root);
+  panel.classList.add('th-thread');
+  function syncAsk() { document.body.classList.toggle('th-ask', panel.classList.contains('active')); }
+  syncAsk();
+  document.addEventListener('click', function () { setTimeout(syncAsk, 60); }, true);
+  document.body.appendChild(composer);
+  if (qCard) qCard.classList.add('th-original');
+
+  /* ── الحالة الفاضية ── */
+  var empty = document.createElement('div');
+  empty.className = 'th-empty';
+  empty.innerHTML = '<h3>اسأل، وارفع صورة، أو اختبر نفسك</h3>' +
+    '<div class="th-starters">' +
+    '<button type="button" class="th-starter" data-start="explain">اشرح لي درس</button>' +
+    '<button type="button" class="th-starter" data-start="homework">حل واجب من صورة</button>' +
+    '<button type="button" class="th-starter" data-start="quiz">اختبرني</button>' +
+    '</div>';
+  list.appendChild(empty);
+
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-start]');
+    if (!b) return;
+    var kind = b.getAttribute('data-start');
+    if (kind === 'homework') { ask('homework'); return; }
+    qInput.value = kind === 'quiz' ? 'اختبرني في ' : 'اشرح لي درس ';
+    qInput.focus();
+    qInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  /* ── فقاعات ── */
+  function nearBottom() {
+    return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
+  }
+  function toBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
+
+  function addUserTurn(text, thumb) {
+    if (empty.parentNode) empty.parentNode.removeChild(empty);
+    var turn = document.createElement('div');
+    turn.className = 'turn user';
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    if (thumb) {
+      var im = document.createElement('img');
+      im.className = 'th-photo-bubble';
+      im.src = thumb; im.alt = 'الصورة المرفقة';
+      im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); };
+      b.appendChild(im);
+    }
+    if (text) {
+      var p = document.createElement('div');
+      p.className = 'th-text';
+      p.textContent = text;
+      b.appendChild(p);
+    }
+    turn.appendChild(b);
+    list.appendChild(turn);
+    if (nearBottom()) toBottom();
+    return turn;
+  }
+
+  function addAiTurn() {
+    var turn = document.createElement('div');
+    turn.className = 'turn ai';
+    var b = document.createElement('div');
+    b.className = 'bubble ai-live';
+    b.appendChild(respCard);
+    turn.appendChild(b);
+    list.appendChild(turn);
+    if (nearBottom()) toBottom();
+    return turn;
+  }
+
+  function finalize(turn) {
+    if (!turn) return;
+    var bubble = turn.querySelector('.bubble');
+    if (!bubble) return;
+    var html = respBody ? respBody.innerHTML : '';
+    var txt = respBody ? (respBody.innerText || '').trim() : '';
+    var typing = bubble.querySelector('.th-typing');
+    if (typing) typing.parentNode.removeChild(typing);
+    bubble.classList.remove('ai-live');
+    if (!txt) {
+      if (!bubble.querySelector('.error-state:not(.hidden)')) {
+        bubble.innerHTML = '<div class="th-fail">مقدرتش أجيب إجابة. جرّب تاني.</div>';
+      }
+      return;
+    }
+    var snap = document.createElement('div');
+    snap.className = 'th-answer';
+    snap.innerHTML = html;
+    bubble.innerHTML = '';
+    bubble.appendChild(snap);
+    var tools = document.createElement('div');
+    tools.className = 'th-tools';
+    var copy = document.createElement('button');
+    copy.type = 'button'; copy.textContent = 'نسخ';
+    copy.addEventListener('click', function () {
+      navigator.clipboard.writeText(txt).then(function () {
+        copy.textContent = 'تم النسخ';
+        setTimeout(function () { copy.textContent = 'نسخ'; }, 1600);
+      });
+    });
+    var listen = document.createElement('button');
+    listen.type = 'button'; listen.textContent = 'استمع';
+    listen.addEventListener('click', function () { if (window.speak) window.speak(txt, listen); });
+    tools.appendChild(copy); tools.appendChild(listen);
+    bubble.appendChild(tools);
+    if (nearBottom()) toBottom();
+  }
+
+  /* ── اللف حول askAI ── */
+  var origAsk = window.askAI;
+  function ask(mode) {
+    lastMode = mode || lastMode;
+    var text = (qInput.value || '').trim();
+    var thumb = (imagePreview && !imagePreview.classList.contains('hidden') && imageThumb) ? (imageThumb.currentSrc || imageThumb.src) : null;
+    var willRun = !!(text || thumb);
+    if (!willRun) return origAsk.apply(window, arguments);
+    var userTurn = addUserTurn(text, thumb);
+    var aiTurn = addAiTurn();
+    liveBubble = aiTurn;
+    var out;
+    try { out = origAsk.apply(window, arguments); }
+    catch (e) { finalize(aiTurn); throw e; }
+    return Promise.resolve(out).then(function (r) {
+      finalize(aiTurn);
+      setTimeout(function () { if (respCard.parentNode === aiTurn.querySelector('.bubble')) { /* snapshot already taken */ } }, 0);
+      return r;
+    }, function (err) { finalize(aiTurn); throw err; });
+  }
+  window.askAI = ask;
+
+  sendBtn.addEventListener('click', function () { ask(lastMode); });
+  qInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(lastMode); }
+  });
+  if (actionButtons) {
+    actionButtons.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mode]');
+      if (b) lastMode = b.getAttribute('data-mode');
+    }, true);
+  }
+
+  /* ── الخيط على السيرفر: start / get ── */
+  var THREAD_KEY = 'aithread-v1';
+  window.__threadId = null;
+  function jpost(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function turnText(turn) { return (turn && typeof turn.text === 'string') ? turn.text : ''; }
+  function renderTurn(turn) {
+    if (!turn) return;
+    if (turn.role === 'user') {
+      addUserTurn(turnText(turn), (turn.image && turn.image.thumb_url) ? turn.image.thumb_url : null);
+      return;
+    }
+    var tr = document.createElement('div');
+    tr.className = 'turn ai';
+    var bb = document.createElement('div');
+    bb.className = 'bubble';
+    if (turn.status === 'pending') {
+      bb.innerHTML = '<div class="th-fail">جاري التصحيح…</div>';
+      tr.appendChild(bb); list.appendChild(tr); return;
+    }
+    var snap = document.createElement('div');
+    snap.className = 'th-answer response-body';
+    snap.innerHTML = window.formatAiText ? window.formatAiText(turnText(turn)) : '';
+    bb.appendChild(snap);
+    tr.appendChild(bb); list.appendChild(tr);
+  }
+  function boot() {
+    var stored = null;
+    try { stored = localStorage.getItem(THREAD_KEY); } catch (e) {}
+    if (stored) {
+      return fetch('/api/thread/' + encodeURIComponent(stored))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.thread_id) throw new Error('no thread');
+          window.__threadId = data.thread_id;
+          (data.turns || []).forEach(renderTurn);
+          if ((data.turns || []).length && empty.parentNode) empty.parentNode.removeChild(empty);
+        })
+        .catch(function () { try { localStorage.removeItem(THREAD_KEY); } catch (e) {} });
+    }
+    return jpost('/api/thread/start', {}).then(function (d) {
+      if (!d || !d.thread_id) return;
+      window.__threadId = d.thread_id;
+      try { localStorage.setItem(THREAD_KEY, d.thread_id); } catch (e) {}
+    });
+  }
+  boot();
+
+  /* ── متابعة البث ── */
+  var follow = 0;
+  function tick() {
+    if (!nearBottom()) return;
+    toBottom();
+  }
+  if (respBody && window.MutationObserver) {
+    new MutationObserver(function () {
+      var t = liveBubble;
+      if (!t || !t.querySelector('.bubble.ai-live')) return;
+      clearTimeout(follow);
+      follow = setTimeout(tick, 60);
+    }).observe(respBody, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ── الكيبورد على الموبايل: الشريط يفضل فوقه ── */
+  function tabBarH() {
+    var tabBar = document.getElementById('tabBar');
+    if (!tabBar) return 0;
+    var r = tabBar.getBoundingClientRect();
+    if (!r.height || r.bottom < window.innerHeight - 2) return 0;
+    return Math.round(r.height);
+  }
+  function sizeComposer() {
+    var tb = tabBarH();
+    document.documentElement.style.setProperty('--tabbar-h', tb + 'px');
+    var h = (composer.offsetHeight || 76) + tb;
+    document.documentElement.style.setProperty('--composer-h', h + 'px');
+  }
+  sizeComposer();
+  window.addEventListener('resize', sizeComposer);
+  window.addEventListener('load', function () { sizeComposer(); setTimeout(sizeComposer, 400); });
+  document.addEventListener('click', function (e) { if (e.target.closest('.tabbar-btn, [data-goto]')) setTimeout(sizeComposer, 260); }, true);
+  /* الحقل بيكبر مع الكتابة */
+  function grow() {
+    qInput.style.height = 'auto';
+    qInput.style.height = Math.min(124, Math.max(44, qInput.scrollHeight)) + 'px';
+    var hasText = !!(qInput.value || '').trim();
+    if (charCount) charCount.classList.toggle('th-hide', !hasText);
+    if (attachRow) attachRow.classList.toggle('th-off', !hasText && imagePreview && imagePreview.classList.contains('hidden'));
+    sizeComposer();
+  }
+  qInput.addEventListener('input', grow);
+  grow();
+  if (window.ResizeObserver) new ResizeObserver(sizeComposer).observe(composer);
+  if (window.visualViewport) {
+    var vv = window.visualViewport;
+    var applyKb = function () {
+      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      document.documentElement.style.setProperty('--kb', (kb > 90 ? kb : 0) + 'px');
+    };
+    vv.addEventListener('resize', applyKb);
+    vv.addEventListener('scroll', applyKb);
+    applyKb();
+  }
+})();

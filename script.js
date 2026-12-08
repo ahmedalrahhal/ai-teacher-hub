@@ -1704,7 +1704,7 @@ async function askAI(mode) {
 
   const lessonId=parseInt(lessonSelect.value);
   const lesson=lessonId?LESSONS_DB.find(l=>l.id===lessonId):null;
-  const payload={question,mode,lesson:lesson||null,image:selectedImage||null,history:threadHistory.slice(-8)};
+  const payload={question,mode,lesson:lesson||null,image:selectedImage||null,history:threadHistory.slice(-8),thread_id:window.__threadId||null};
   retryPayload={mode,payload}; lastMode=mode;
 
   setUIState('loading');
@@ -1723,7 +1723,7 @@ async function askAI(mode) {
       const sres = await fetch('/ask-ai/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, mode, lesson: lesson || null })
+        body: JSON.stringify({ question, mode, lesson: lesson || null, thread_id: window.__threadId || null })
       });
       const ctype = sres.headers.get('content-type') || '';
       if (sres.ok && sres.body && ctype.includes('text/event-stream')) {
@@ -1732,8 +1732,17 @@ async function askAI(mode) {
         responseBadge.className = 'response-badge';
         responseBody.innerHTML = '<span class="stream-caret"></span>';
         setUIState('response');
+        // المعادلة اللي لسه مفتوحة بتتشال من العرض لحد ما تقفل
+        const streamSafe = (s) => {
+          let out = s;
+          const dd = (out.match(/\$\$/g) || []).length;
+          if (dd % 2) out = out.slice(0, out.lastIndexOf('$$'));
+          const single = (out.replace(/\$\$/g, '').match(/\$/g) || []).length;
+          if (single % 2) { const i = out.lastIndexOf('$'); if (i > out.lastIndexOf('$$')) out = out.slice(0, i); }
+          return out;
+        };
         const paint = () => {
-          responseBody.innerHTML = formatAiText(acc) + '<span class="stream-caret"></span>';
+          responseBody.innerHTML = formatAiText(streamSafe(acc)) + '<span class="stream-caret"></span>';
           paintedAt = Date.now();
         };
         const reader = sres.body.getReader();
@@ -1968,7 +1977,7 @@ function looksLikeFormula(line) {
 const MATH_RUN = /(^|[^A-Za-z0-9\u0600-\u06FF(])([A-Za-z\u03b1-\u03c9][A-Za-z0-9_^{}]*\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30}|\d+(?:\.\d+)?\s*[+\-×÷*/]\s*\d+(?:\.\d+)?\s*=\s*[^\n،؛<>\u0600-\u06FF$]{1,30})/g;
 function mathInline(html) {
   return String(html)
-    .split(/(<code>[\s\S]*?<\/code>)/g)
+    .split(/(<code>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]{1,400}\$)/g)
     .map((chunk, i) => {
       if (i % 2 === 1) return chunk;
       const store = [];
