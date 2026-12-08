@@ -1303,7 +1303,8 @@ function parseImageDataUrl(image) {
 
 app.post('/ask-ai', async (req, res) => {
 
-  const { question, mode, lesson, image, history, lang } = req.body;
+  const { question, mode, lesson, image, history, lang, thread_id } = req.body;
+  const threadId = typeof thread_id === 'string' && thread_id.trim() ? thread_id.trim().slice(0, 60) : null;
 
   const rawQuestion = typeof question === 'string' ? question.trim() : '';
   let parsedImage = null;
@@ -1332,8 +1333,12 @@ app.post('/ask-ai', async (req, res) => {
   }
 
   // تاريخ محادثة قصير لوضع الصوت بس (آخر 3 تبادلات كحد أقصى)، عشان الـ AI يفتكر السياق
+  let thread = null;
+  if (threadId) thread = await loadThread(threadId);
   let cleanHistory = [];
-  if (Array.isArray(history)) {
+  if (thread && thread.turns.length) {
+    cleanHistory = threadHistoryFrom(thread.turns);
+  } else if (Array.isArray(history)) {
     cleanHistory = history
       .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string')
       .slice(-8)
@@ -1427,10 +1432,23 @@ app.post('/ask-ai', async (req, res) => {
       } catch {} // فشل تسجيل النشاط مايوقفش الرد على الطالب
     }
 
+    const userTurn = {
+      turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: cleanMode, lesson: lesson || null,
+      image: parsedImage ? { mime: parsedImage.mimeType, bytes: parsedImage.base64.length } : null,
+      model: null, cached: null, source: null, status: 'ok', error: null, created_at: new Date().toISOString()
+    };
+    const asstTurn = {
+      turn_id: newId('t'), role: 'assistant', text: answer, mode: cleanMode, lesson: lesson || null,
+      image: null, model: usedModel, cached: false, source: 'ai', status: 'ok', error: null, created_at: new Date().toISOString()
+    };
+    const rec = await recordTurns(threadId, userTurn, asstTurn);
+
     return res.json({
       answer,
       mode: cleanMode,
-      model: usedModel
+      model: usedModel,
+      thread_id: rec.thread_id,
+      turn_id: rec.turn_id
     });
 
   } catch (err) {
@@ -1587,8 +1605,12 @@ app.post('/ask-ai/stream', async (req, res) => {
   if (!rawQuestion) return res.status(400).json({ error: 'أدخل سؤالاً' });
   const cleanQuestion = rawQuestion.slice(0, 500);
 
+  let thread = null;
+  if (threadId) thread = await loadThread(threadId);
   let cleanHistory = [];
-  if (Array.isArray(history)) {
+  if (thread && thread.turns.length) {
+    cleanHistory = threadHistoryFrom(thread.turns);
+  } else if (Array.isArray(history)) {
     cleanHistory = history
       .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string')
       .slice(-8)
@@ -1640,7 +1662,10 @@ app.post('/ask-ai/stream', async (req, res) => {
       send({ error: exhausted ? QUOTA_MESSAGE : 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.', quota_exhausted: exhausted });
     } else {
       if (cacheKey && acc.trim() && !latinWordsIn(acc).length) writeCache(cacheKey, acc, ai.model);
-      send({ done: true, model: ai.model });
+      const userTurn = { turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: cleanMode, lesson: lesson || null, image: null, model: null, cached: null, source: null, status: 'ok', error: null, created_at: new Date().toISOString() };
+      const asstTurn = { turn_id: newId('t'), role: 'assistant', text: acc, mode: cleanMode, lesson: lesson || null, image: null, model: ai.model, cached: false, source: 'ai', status: 'ok', error: null, created_at: new Date().toISOString() };
+      const rec = await recordTurns(threadId, userTurn, asstTurn);
+      send({ done: true, model: ai.model, thread_id: rec.thread_id, turn_id: rec.turn_id });
       if (req.user) {
         try {
           await db.prepare('INSERT INTO activity_log (user_id, mode, snippet) VALUES (?, ?, ?)')
@@ -1832,6 +1857,62 @@ app.post('/api/curriculum/check', async (req, res) => {
 
 app.get('/api/lessons', async (req, res) => {
   res.json(LESSONS_DB);
+});
+
+// ──────────────────────────────────────────────────────────────
+// خيوط المحادثة: كل دور بيتخزن في Turso، والتاريخ اللي الموديل بيشوفه
+// بيتبني من نفس القائمة اللي الصفحة بترسمها — مفيش نسختين مختلفتين.
+// ──────────────────────────────────────────────────────────────
+const THREAD_MAX_TURNS = 60;
+function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+async function loadThread(id) {
+  try {
+    const row = await db.prepare('SELECT id, turns_json, created_at, updated_at FROM threads WHERE id = ?').get(id);
+    if (!row) return null;
+    let turns = [];
+    try { turns = JSON.parse(row.turns_json || '[]'); } catch {}
+    return { thread_id: row.id, created_at: row.created_at, updated_at: row.updated_at, turns: Array.isArray(turns) ? turns : [] };
+  } catch { return null; }
+}
+
+async function saveThread(id, turns) {
+  const trimmed = turns.slice(-THREAD_MAX_TURNS);
+  try {
+    await db.prepare("INSERT INTO threads (id, turns_json, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET turns_json = excluded.turns_json, updated_at = datetime('now')")
+      .run(id, JSON.stringify(trimmed));
+    return true;
+  } catch (e) { console.warn('thread save failed:', String(e && e.message || e).slice(0, 120)); return false; }
+}
+
+async function recordTurns(threadId, userTurn, assistantTurn) {
+  if (!threadId) return { thread_id: null, turn_id: assistantTurn ? assistantTurn.turn_id : null };
+  const t = (await loadThread(threadId)) || { turns: [] };
+  const turns = t.turns.slice();
+  if (userTurn) turns.push(userTurn);
+  if (assistantTurn) turns.push(assistantTurn);
+  await saveThread(threadId, turns);
+  return { thread_id: threadId, turn_id: assistantTurn ? assistantTurn.turn_id : (userTurn ? userTurn.turn_id : null) };
+}
+
+function threadHistoryFrom(turns) {
+  return (turns || [])
+    .filter(t => t && (t.role === 'user' || t.role === 'assistant') && typeof t.text === 'string' && t.status !== 'error')
+    .slice(-8)
+    .map(t => ({ role: t.role, content: String(t.text).slice(0, 900) }));
+}
+
+app.post('/api/thread/start', async (req, res) => {
+  const id = newId('th');
+  const ok = await saveThread(id, []);
+  if (!ok) return res.status(500).json({ error: 'تعذّر بدء المحادثة' });
+  res.json({ thread_id: id, turns: [] });
+});
+
+app.get('/api/thread/:id', async (req, res) => {
+  const t = await loadThread(req.params.id);
+  if (!t) return res.status(404).json({ error: 'المحادثة مش موجودة' });
+  res.json(t);
 });
 
 // ──────────────────────────────────────────────────────────────
