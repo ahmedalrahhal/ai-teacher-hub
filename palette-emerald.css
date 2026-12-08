@@ -20,14 +20,13 @@
   /* الذهب */
   --gold:var(--color-copper); --gold-deep:var(--color-copper-deep); --gold-soft:var(--color-copper-soft); --gold-g:var(--color-copper-tint);
   /* الحدود: دافية، مش رمادية */
-  --br:var(--color-border); --br-hi:var(--color-border-strong); --br-g:var(--color-rule-faint);
   --hair:var(--color-border); --hair-2:var(--color-border-strong);
   --rule:var(--color-rule);
   /* الظلال: حبر أخضر بدل البنفسجي */
-  --sh:0 1px 3px rgba(11,26,22,.09), 0 0 0 1px var(--br);
-  --sh-h:0 16px 36px -26px rgba(11,26,22,.55), 0 0 0 1px var(--br-hi);
-  --sh-teal:0 3px 10px rgba(6,59,54,.22), 0 1px 3px rgba(11,26,22,.07);
-  --sh-terra:0 3px 10px rgba(208, 138, 78,.26), 0 1px 3px rgba(11,26,22,.07);
+  --sh:var(--elev-1);
+  --sh-h:var(--elev-2);
+  --sh-teal:var(--elev-teal);
+  --sh-terra:var(--elev-copper);
   --sh-f:0 0 0 3px var(--color-focus);
 }
 

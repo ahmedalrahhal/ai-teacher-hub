@@ -71,10 +71,11 @@
   --elev-2: 0 16px 36px -26px rgba(11,26,22,.55), 0 0 0 1px var(--color-border-strong);
   --elev-3: 0 28px 60px -34px rgba(6,59,54,.55), 0 0 0 1px var(--color-border);
   --elev-teal: 0 3px 10px rgba(6,59,54,.22), 0 1px 3px rgba(11,26,22,.07);
+  --elev-copper: 0 3px 10px rgba(208,138,78,.26), 0 1px 3px rgba(11,26,22,.07);
 
   /* ── الاستدارة ── */
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 18px;
   --radius-xl: 22px;
   --radius-pill: 999px;

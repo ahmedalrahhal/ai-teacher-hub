@@ -385,8 +385,8 @@
   padding:4px 10px;
 }
 .school-person-streak.inactive{
-  color:#6B6478;
-  background:#F4F2F7;
+  color:var(--color-ink-soft);
+  background:var(--color-surface-2);
   border-color:var(--color-rule);
 }
 .school-list-empty{

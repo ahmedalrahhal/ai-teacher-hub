@@ -39,3 +39,10 @@
   border-color:rgba(251,250,247,.7);
   background:rgba(251,250,247,.18);
 }
+
+/* كل تبويب بيبدأ بكارت: مسافة تحت الشريط المثبّت عشان الكارت ما يلزقش فيه */
+.tab-panel{padding-top:16px}
+@media (min-width:768px){.tab-panel{padding-top:20px}}
+@media (min-width:901px){.tab-panel{padding-top:24px}}
+/* سطح السؤال عنده مسافته الخاصة (متغيّر ارتفاع الشريط في thread.css) */
+#tab-ask.th-thread{padding-top:0}

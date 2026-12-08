@@ -23,23 +23,23 @@
  ═══════════════════════════════════════════════════════════ */
 :root {
  /* ── الهوية الجديدة: بنفسجي غامق × كحلي رمادي × تركواز × نعناعي فاتح ── */
- --ink-d: #063B36; --ink-m: #17332F; --ink-l: #2A6B5F;
+ --ink-d: var(--color-brand-deeper); --ink-m: var(--color-ink-2); --ink-l: #2A6B5F;
  --ink-xl: #E4ECEF; --ink-g: rgba(23,51,47,.16);
- --sand-d: #0A4F47; --sand-m: #0E6E63; --sand-l: #0E6E63;
+ --sand-d: var(--color-brand-deep); --sand-m: var(--color-brand); --sand-l: var(--color-brand);
  /* تركواز غامق للنصوص على خلفية فاتحة (تباين 4.5:1+) */ --teal-text: #13605B;
- --sand-xl: #F6EFE2; --sand-g: rgba(14,110,99,.2);
- --bg: #FBF7EE; --bg2: #FFFFFF; --bg-card: rgba(255,255,255,.96);
- --txt-1: #2A1A3D; --txt-2: #5C5470; --txt-3: #6B6478; --txt-d: #FBF7EE;
- --br: rgba(11,26,22,.12); --br-hi: rgba(11,26,22,.24); --br-g: rgba(11,26,22,.05);
+ --sand-xl: var(--color-surface-2); --sand-g: rgba(14,110,99,.2);
+ --bg: var(--color-bg); --bg2: var(--color-surface); --bg-card: rgba(255,255,255,.96);
+ --txt-d: var(--color-bg);
+ --br: var(--color-border); --br-hi: var(--color-border-strong); --br-g: var(--color-rule-faint);
  --font: 'Cairo', system-ui, sans-serif;
  --px: 16px; --cp: 18px; --gap: 12px;
- --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 22px; --r-pill: 999px;
- --sh: 0 1px 3px rgba(11,26,22,.09), 0 0 0 1px var(--br);
- --sh-h: 0 12px 28px rgba(11,26,22,.16), 0 0 0 1px var(--br-hi);
- --sh-teal: 0 3px 10px rgba(11,26,22,.2), 0 1px 3px rgba(11,26,22,.07);
- --sh-terra:0 3px 10px rgba(14,110,99,.3), 0 1px 3px rgba(11,26,22,.07);
- --sh-f: 0 0 0 3px rgba(23,51,47,.26);
- --ease: cubic-bezier(.4,0,.2,1);
+ --r-sm: var(--radius-sm); --r-md: var(--radius-md); --r-lg: var(--radius-lg); --r-xl: var(--radius-xl); --r-pill: var(--radius-pill);
+ --sh: var(--elev-1);
+ --sh-h: var(--elev-2);
+ --sh-teal: var(--elev-teal);
+ --sh-terra: var(--elev-copper);
+ --sh-f: var(--color-focus);
+ --ease: var(--ease-in-out);
  --spring: cubic-bezier(.34,1.56,.64,1);
  --t: all .2s var(--ease); --ts: all .25s var(--ease);
 }

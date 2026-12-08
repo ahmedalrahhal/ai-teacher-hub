@@ -44,6 +44,25 @@
   composer.appendChild(attachRow);
   if (actionButtons) { actionButtons.classList.add('th-modes'); composer.appendChild(actionButtons); }
 
+  /* طرف مخفّف على الناحية اللي لسه فيها شرايط مستخبّية: بيظهر بس وهو محتاج */
+  if (actionButtons) {
+    var fadeRaf = 0;
+    var updateFade = function () {
+      var max = actionButtons.scrollWidth - actionButtons.clientWidth;
+      var pos = Math.abs(actionButtons.scrollLeft);
+      actionButtons.classList.toggle('fade-left', max > 2 && pos < max - 2);
+      actionButtons.classList.toggle('fade-right', max > 2 && pos > 2);
+    };
+    var queueFade = function () {
+      if (fadeRaf) return;
+      fadeRaf = requestAnimationFrame(function () { fadeRaf = 0; updateFade(); });
+    };
+    actionButtons.addEventListener('scroll', queueFade, { passive: true });
+    window.addEventListener('resize', queueFade);
+    updateFade();
+    setTimeout(updateFade, 400);
+  }
+
   var bar = document.createElement('div');
   bar.className = 'th-bar';
   var wrap = qCard ? qCard.querySelector('.textarea-wrap') : null;

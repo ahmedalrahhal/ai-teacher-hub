@@ -90,12 +90,25 @@ body.th-ask .floaters{display:none}
 
 /* أوضاع السؤال كشرايط أفقية */
 .composer .action-buttons{
-  display:flex; gap:6px; margin:0; padding:2px 2px 4px; overflow-x:auto;
+  display:flex; gap:6px; margin:10px 0 0; padding:2px 2px 4px; overflow-x:auto;
   scrollbar-width:none; -ms-overflow-style:none; grid-template-columns:none;
 }
 .composer .action-buttons::-webkit-scrollbar{display:none}
+/* طرف مخفّف على الناحية اللي لسه فيها شرايط مستخبّية. قناع بس: ما بيغيّرش أي مقاس ولا يزحزح حاجة */
+.composer .action-buttons.fade-left{
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%);
+}
+.composer .action-buttons.fade-right{
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent 100%);
+}
+.composer .action-buttons.fade-left.fade-right{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+}
 .composer .action-btn{
-  flex:0 0 auto; min-height:0; flex-direction:row; gap:6px; padding:8px 13px;
+  flex:0 0 auto; min-height:44px; align-items:center; flex-direction:row; gap:6px; padding:8px 13px;
   border-radius:var(--radius-pill); font-size:.78rem; font-weight:800; background:var(--color-surface);
   border:1px solid rgba(10,79,71,.18); box-shadow:none;
 }
