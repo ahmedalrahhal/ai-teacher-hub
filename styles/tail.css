@@ -1,0 +1,2 @@
+/* خانة رفع الصورة: مخفية بصريًا لكن موجودة في شجرة الوصول عشان تتقدر تتجرب وتتاخد بالكيبورد */
+  #imageInput.vh-file { position:absolute; width:2px; height:2px; opacity:0.01; border:0; padding:0; margin:-1px; overflow:hidden; }
