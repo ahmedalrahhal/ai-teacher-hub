@@ -373,6 +373,8 @@ function normDigits(s) {
 const WORKED_NAMES = /^(الحل الكامل|مثال محلول)(\s|—|:|$)/;
 const SECOND_NAMES = /^(مثال تاني)/;
 const SHORT_NAMES = /^(الإجابة المختصرة|الخلاصة|نص المسألة)/;
+// أي عنوان تاني بيقفل قسم الإجابة المختصرة، عشان أرقام خطوات الحل متتحسبش كإجابة
+const STEPS_NAMES = /^(الخطوات|الحل خطوة بخطوة|الطريقة|المعطيات|الحل|الأسئلة|الإجابات|النقاط الأساسية|اللي بيتسأل عليه)/;
 
 function numbersIn(s) {
   // بنشيل ترقيم السطور (1. / 2) ) عشان أرقام الترقيم متتحسبش كمعطيات
@@ -382,16 +384,28 @@ function numbersIn(s) {
 
 // بنقسّم الرد لسكشنز على أساس عناوين السطور، مش على أساس أول كلمة في النص،
 // عشان كلمة زي "الحل الكامل" لو جت جوه الشرح متقطعش الرد.
+// بنشيل علامات الماركداون (#، **، الترقيم، الشرطة) عشان نتعرف على عنوان القسم في أي شكل
+function headingText(line) {
+  return String(line || '')
+    .replace(/^\s*#{1,6}\s*/, '')
+    .replace(/\*\*/g, '')
+    .replace(/^\s*[-–—*+]\s+/, '')
+    .replace(/^\s*\d+\s*[.)]\s*/, '')
+    .replace(/[：:]\s*$/, '')
+    .trim();
+}
+
 function sectionsOf(t) {
   const lines = String(t || '').split('\n');
   const out = [];
   let cur = { key: null, lines: [] };
   for (const line of lines) {
-    const plain = line.replace(/\*\*/g, '').replace(/^\s*\d+\s*[.)]\s*/, '').replace(/^\s*[-–—]\s*/, '').trim();
+    const plain = headingText(line);
     let key = null;
     if (SHORT_NAMES.test(plain)) key = 'short';
     else if (WORKED_NAMES.test(plain)) key = 'worked';
     else if (SECOND_NAMES.test(plain)) key = 'second';
+    else if (STEPS_NAMES.test(plain)) key = 'steps';
     if (key) { out.push(cur); cur = { key, lines: [plain] }; }
     else cur.lines.push(line);
   }
@@ -406,16 +420,23 @@ function workedNumbersCheck(answer) {
   const short = secs.find(s => s.key === 'short');
   const wIdx = secs.findIndex(s => s.key === 'worked');
   if (!short || wIdx < 0) return { applicable: false, ok: true };
+  // قسم الحل الكامل بيقف بس عند قسم إجابة تاني أو مثال تاني، مش عند عناوين جواه
+  // زي "الحل خطوة بخطوة" اللي بتبقى جزء من الحل نفسه
   let workedLines = [];
   for (let i = wIdx; i < secs.length; i++) {
-    if (i > wIdx && secs[i].key) break;
+    if (i > wIdx && (secs[i].key === 'second' || secs[i].key === 'short')) break;
     workedLines = workedLines.concat(secs[i].lines);
   }
   const shortNums = numbersIn(short.lines.join('\n'));
   if (!shortNums.length) return { applicable: false, ok: true };   // سؤال مفهومي: مفيش أرقام تتطبّق
-  const primary = shortNums[0];
   const workedNums = numbersIn(workedLines.join('\n'));
-  const ok = workedNums.some(n => Math.abs(n - primary) <= Math.max(1e-9, Math.abs(primary) * 1e-6));
+  if (!workedNums.length) return { applicable: false, ok: true };  // مفيش أرقام في الحل: مش حالة الفحص
+  // تسامح 1% عشان التقريب (392 و 392.4 نفس الإجابة)
+  const close = (a, b) => Math.abs(a - b) <= Math.max(1e-9, Math.abs(b) * 0.01);
+  const found = n => workedNums.some(w => close(w, n));
+  // بنقبل لو أي رقم من الإجابة المختصرة ظهر في الحل الكامل، عشان مفيش حذف بالغلط
+  const ok = shortNums.some(found);
+  const primary = shortNums.slice().reverse().find(n => !found(n)) || shortNums[shortNums.length - 1];
   return { applicable: true, ok, primary, worked: workedNums.slice(-6) };
 }
 
@@ -425,7 +446,7 @@ function dropWorkedSection(answer) {
   const lines = t.split('\n');
   let dropFrom = -1, dropTo = lines.length;
   for (let i = 0; i < lines.length; i++) {
-    const plain = lines[i].replace(/\*\*/g, '').replace(/^\s*\d+\s*[.)]\s*/, '').replace(/^\s*[-–—]\s*/, '').trim();
+    const plain = headingText(lines[i]);
     if (dropFrom < 0 && WORKED_NAMES.test(plain)) { dropFrom = i; continue; }
     if (dropFrom >= 0 && (SHORT_NAMES.test(plain) || WORKED_NAMES.test(plain) || SECOND_NAMES.test(plain))) { dropTo = i; break; }
   }
