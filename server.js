@@ -211,7 +211,7 @@ async function callGroq({ messages, maxTokens, responseFormat, vision }) {
   const r = sent.res;
   const text = sent.text !== null ? sent.text : await r.text();
   let data = null; try { data = JSON.parse(text); } catch {}
-  if (!r.ok) return { ok: false, quota: sent.kind === 'daily', error: sent.kind === 'daily' ? 'groq 429 daily' : `groq ${r.status}` };
+  if (!r.ok) return { ok: false, quota: sent.kind === 'daily', rateLimited: sent.kind === 'transient', error: sent.kind === 'daily' ? 'groq 429 daily' : `groq ${r.status}` };
   const content = data?.choices?.[0]?.message?.content;
   if (!content || !String(content).trim()) return { ok: false, quota: false, error: 'groq empty' };
   return { ok: true, content, model: groqModel };
@@ -246,6 +246,7 @@ async function callOpenRouter({ messages, maxTokens, responseFormat }) {
 // الاسم القديم محفوظ عشان بقية الملف بينادي عليه
 async function openRouterChat({ messages, maxTokens, responseFormat, vision }) {
   const errors = [];
+  let minuteLimited = false;
   for (const p of PROVIDERS) {
     if (!p.enabled()) continue;
     if (await isExhausted(p.id)) { errors.push(`${p.id}: quota (skipped today)`); continue; }
@@ -257,6 +258,7 @@ async function openRouterChat({ messages, maxTokens, responseFormat, vision }) {
         console.log(`AI answered by ${p.id} (${res.model}) — ${n} calls today`);
         return res;
       }
+      if (res.rateLimited) minuteLimited = true;
       errors.push(`${p.id}: ${res.error}${res.quota ? ' (quota)' : ''}`);
       if (res.quota) await markExhausted(p.id, res.error);
       console.warn(`AI provider ${p.id} failed: ${res.error}${res.quota ? ' [quota]' : ''}`);
@@ -264,7 +266,7 @@ async function openRouterChat({ messages, maxTokens, responseFormat, vision }) {
       errors.push(`${p.id}: network`);
     }
   }
-  return { ok: false, error: errors.join(' | ') || 'no provider configured' };
+  return { ok: false, rateLimited: minuteLimited, error: errors.join(' | ') || 'no provider configured' };
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -296,6 +298,8 @@ async function isExhausted(provider) {
   return false;
 }
 const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
+/* الصور بتاكل توكنز أسرع من النص بكتير، فحد المعدل بيجيلها قبل ما الحصة اليومية تخلص */
+const PHOTO_RATE_MESSAGE = 'الصور محتاجة شوية وقت بين كل صورة، جرّب تاني بعد دقيقة.';
 
 // ── حارس اللغة: ممنوع كلمة لاتينية داخل إجابة عربية (غير الرموز والوحدات) ──
 const PROMPT_VERSION = 'v9-worked-solution';
@@ -1299,7 +1303,7 @@ function conversationNote(history) {
 ده استكمال لمحادثة شغالة مع نفس الطالب. آخر سؤال وآخر إجابة موجودين فوق. لو سؤاله الجديد فيه إشارة للي فات (زي "ليه هنا قسمنا على ٢" أو "وكمل من اللي وقفت عنده")، اربط بسؤالك السابق والإجابة السابقة وكمل من غير ما تعيد الشرح من الأول. لو سؤاله موضوع جديد، ابدأ من الأول عادي.`;
 }
 
-function buildSystemPrompt(mode, lesson, hasImage, voiceLang) {
+function buildSystemPrompt(mode, lesson, hasImage, voiceLang, compact) {
   let lessonContext = '';
 
   if (lesson) {
@@ -1384,6 +1388,17 @@ function buildSystemPrompt(mode, lesson, hasImage, voiceLang) {
 4. لو الصورة مش واضحة أو مش تعليمية، قول ذلك بأدب واطلب صورة أوضح.
 5. لو مفيش سؤال نصي مكتوب من الطالب، اعتبر طلبه هو "اشرح/حلّ محتوى هذه الصورة".` : '';
 
+  /* نسخة مختصرة لطلبات الصور: الموديل هنا بيقرأ صورة وبيحل مسألة،
+     فمش محتاج كل قواعد الصياغة اللي بتخص الردود النصية الطويلة.
+     اللي بيفضل: اللغة، الوحدات، وقاعدة إن العربي ممنوع جوه المعادلة. */
+  const compactPhotoRules = `
+
+## اللغة والمعادلات
+اكتب بالعربي المصري المبسّط. ممنوع أي كلمة إنجليزية إلا مصطلح علمي مالوش مقابل عربي شائع.
+الوحدات بالعربي في الشرح: كيلوجرام، نيوتن، متر، ثانية، م/ث².
+أي معادلة كاملة تتكتب لوحدها بين $$...$$، والرموز المفردة بين $...$، وممنوع أي حرف عربي جوه $...$ أو $$...$$.
+لو المسألة في الصورة مفيهاش اختيارات (أ ب ج د)، اكتب الحل على طول.`;
+
   return `
 أنت مدرس خبير.
 
@@ -1394,7 +1409,7 @@ ${imageInstructions}
 استخدم أسلوب بسيط وواضح.
 اكتب كل الرد بالعربي المصري المبسّط. ممنوع تستخدم أي كلمة من لغة تانية (روسي أو غيرها)، والكلمات الإنجليزية مسموحة بس لو مصطلح علمي مالوش مقابل عربي شائع.
 استخدم Markdown بسيط: عناوين بـ ##، نقاط بـ -، وتنسيق **غامق** للحاجات المهمة. ممنوع خطوط فاصلة زي --- أو علامات > في أول السطر.
-${arabicOnly}
+${compact ? compactPhotoRules : arabicOnly}
 `;
 }
 
@@ -1465,7 +1480,8 @@ app.post('/ask-ai', async (req, res) => {
     return res.status(503).json({ error: 'ضع API Key في .env' });
   }
 
-  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang) + gradeBandText(lesson) + answerStructure(cleanMode) + conversationNote(cleanHistory);
+  /* مع صورة: برومبت مختصر (الصورة لوحدها 2048 توكن) عشان الطلب يفضل جوّه حد الدقيقة */
+  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang, !!parsedImage) + gradeBandText(lesson) + answerStructure(cleanMode) + conversationNote(cleanHistory);
 
   // لو فيه صورة، نبني رسالة multimodal (نص + صورة) عشان الموديل يقدر "يشوفها"
   const userContent = parsedImage
@@ -1500,6 +1516,14 @@ app.post('/ask-ai', async (req, res) => {
       const allOut = await Promise.all(PROVIDERS.filter(p => p.enabled()).map(p => isExhausted(p.id)));
       if (allOut.length && allOut.every(Boolean)) {
         return res.status(503).json({ error: QUOTA_MESSAGE, quota_exhausted: true });
+      }
+      if (ai.rateLimited) {
+        /* حد المعدل مش عطل في الموديل: بنقول للطالب يستنى قد إيه بدل رسالة فشل عامة */
+        return res.status(429).json({
+          error: parsedImage ? PHOTO_RATE_MESSAGE : 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.',
+          rate_limited: 'minute',
+          photo: !!parsedImage
+        });
       }
       return res.status(503).json({ error: 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.' });
     }

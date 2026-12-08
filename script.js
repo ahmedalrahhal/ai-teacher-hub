@@ -1802,7 +1802,13 @@ async function askAI(mode, reuse) {
       body: JSON.stringify(payload)
     });
     const data=await res.json();
-    if(!res.ok) throw new Error(data.error||`خطأ من الخادم (${res.status})`);
+    if(!res.ok){
+      // بنشيل نوع الفشل مع الخطأ عشان الواجهة تفرّق بين حد المعدل وعطل حقيقي
+      const failErr=new Error(data.error||`خطأ من الخادم (${res.status})`);
+      failErr.rateLimited=data.rate_limited||null;
+      failErr.photo=!!data.photo;
+      throw failErr;
+    }
 
     if (mode === 'quiz') {
       responseActionsEl.classList.add('hidden');
@@ -1830,6 +1836,15 @@ async function askAI(mode, reuse) {
   } catch(err) {
     // لو المعلم مشغول أو الخدمة وقعت، بنعرض رسالة عربية عادية في مكان الإجابة نفسها
     const raw = String(err && err.message || '');
+    // حد المعدل الدقيقة للصور: مش عطل في الموديل، فبنقول للطالب يستنى قد إيه
+    // جوه فقاعة الفشل نفسها (thread.js بيقرا العلمين دول)
+    if (err && err.rateLimited === 'minute' && err.photo) {
+      window.__thFailKind = 'photo-minute';
+      window.__thFailText = raw || 'الصور محتاجة شوية وقت بين كل صورة، جرّب تاني بعد دقيقة.';
+      errorMsg.textContent = '';
+      setUIState('error');
+      return;
+    }
     // الحصة المجانية خلصت: بنقولها بصراحة ونفكّر إن الدروس والأسئلة والاختبارات شغالة
     if (/الحصة المجانية/.test(raw)) {
       renderResponse(raw, mode, null);

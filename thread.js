@@ -365,12 +365,25 @@
       var em = document.getElementById('errorMsg');
       var detail = em ? (em.innerText || '').trim() : '';
       if (detail && window.console) console.warn('[ask-ai] failure:', detail);
-      bubble.innerHTML = '<div class="th-fail"><span>مقدرتش أجيب إجابة. جرّب تاني.</span>'
-        + '<button type="button" class="th-retry">أعد المحاولة</button></div>';
-      var rb = bubble.querySelector('.th-retry');
-      if (rb) rb.addEventListener('click', function () {
+      /* حد المعدل مش عطل في الموديل: بنقول للطالب يستنى قد إيه بدل الرسالة العامة */
+      var special = (window.__thFailKind === 'photo-minute' && window.__thFailText) ? window.__thFailText : '';
+      window.__thFailKind = null;
+      window.__thFailText = null;
+      var failBox = document.createElement('div');
+      failBox.className = 'th-fail';
+      var failMsg = document.createElement('span');
+      failMsg.textContent = special || 'مقدرتش أجيب إجابة. جرّب تاني.';
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'th-retry';
+      rb.textContent = 'أعد المحاولة';
+      rb.addEventListener('click', function () {
         if (typeof retryPayload !== 'undefined' && retryPayload) ask(retryPayload.mode, retryPayload.payload);
       });
+      failBox.appendChild(failMsg);
+      failBox.appendChild(rb);
+      bubble.innerHTML = '';
+      bubble.appendChild(failBox);
       return;
     }
     var snap = document.createElement('div');
