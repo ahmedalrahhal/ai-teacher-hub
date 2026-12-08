@@ -293,3 +293,27 @@
   -webkit-text-fill-color:var(--color-lime) !important;
   color:var(--color-lime) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   05 — شريط أوضاع السؤال في «اسأل»
+
+   الشرايط الخمسة بتتسع في 364 وفي 320 من غير أي تمرير (اتقاس: 296px من
+   340px متاحة)، بس الـ JS كان بيحطّ كلاس fade-left/fade-right على الصف
+   على طول، فقناع الـ 26px كان بيعتّم أول شريط وآخر شريط ويخلّيهم يبانوا
+   مقصوصين. القناع اتشال من الصف ده؛ الصف لسه overflow-x:auto لو احتاج.
+
+   والشريط النشط كان بياخد برتقالي غامق + نص أبيض — ده فعل، والاختيار ليموني
+   زي باقي الشيبس. وحدود الشريط كانت أخضر قديم 18%.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.composer .action-buttons.th-modes{
+  -webkit-mask-image:none !important;
+  mask-image:none !important;
+}
+.composer .action-btn{border-color:var(--color-border-strong) !important}
+.composer .action-btn.active-btn{
+  background:var(--color-lime) !important;
+  border-color:var(--color-lime-600) !important;
+  color:var(--color-lime-ink) !important;
+}
+.composer .action-btn.active-btn .btn-text{color:var(--color-lime-ink) !important}
