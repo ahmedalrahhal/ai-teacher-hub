@@ -1907,6 +1907,7 @@ function renderQuiz(quiz) {
   responseBadge.textContent = 'اختبار تفاعلي';
   responseBadge.className = 'response-badge badge-quiz';
 
+  const quizId = 'qz' + (++quizSeq) + Date.now().toString(36);
   const questionsHtml = quiz.questions.map((q, qi) => `
     <div class="quiz-question-block" data-qindex="${qi}">
       <div class="quiz-question-num">سؤال ${qi+1} من ${quiz.questions.length}</div>
@@ -1914,7 +1915,7 @@ function renderQuiz(quiz) {
       <div class="quiz-options">
         ${q.options.map((opt, oi) => `
           <label class="quiz-option">
-            <input type="radio" name="quiz-q${qi}" value="${oi}">
+            <input type="radio" name="${quizId}-q${qi}" data-q="${qi}" value="${oi}">
             <span class="quiz-option-text">${escapeHtml(opt)}</span>
             <span class="quiz-option-icon" aria-hidden="true"></span>
           </label>`).join('')}
@@ -1922,7 +1923,6 @@ function renderQuiz(quiz) {
       <div class="quiz-explanation hidden"></div>
     </div>`).join('');
 
-  const quizId = 'qz' + (++quizSeq) + Date.now().toString(36);
   quizStore[quizId] = quiz;
 
   responseBody.innerHTML = `
@@ -1943,7 +1943,7 @@ function gradeQuiz(quiz, wrapEl) {
   let allAnswered = true;
 
   quiz.questions.forEach((q, qi) => {
-    const selected = wrap.querySelector(`input[name="quiz-q${qi}"]:checked`);
+    const selected = wrap.querySelector(`input[data-q="${qi}"]:checked`);
     if (!selected) { allAnswered = false; return; }
   });
 
@@ -1953,7 +1953,7 @@ function gradeQuiz(quiz, wrapEl) {
   }
 
   quiz.questions.forEach((q, qi) => {
-    const selected = wrap.querySelector(`input[name="quiz-q${qi}"]:checked`);
+    const selected = wrap.querySelector(`input[data-q="${qi}"]:checked`);
     const selectedIndex = Number(selected.value);
     const isCorrect = selectedIndex === q.correctIndex;
     if (isCorrect) score++;
