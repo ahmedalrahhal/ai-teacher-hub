@@ -208,6 +208,25 @@
     } catch (err) {}
   });
 
+  /* مكان الفيديو: بيتحجز بنفس المقاس من الأول، ولما الفيديو يوصل بيتحط بسطر واحد
+     window.accSetVideo('/video/accessibility.mp4') — وما بيزقّش حاجة على الصفحة. */
+  (function(){
+    var v = document.getElementById('accVideoPlayer');
+    var empty = document.getElementById('accVideoEmpty');
+    if (!v) return;
+    function sync(){
+      var has = !!(v.getAttribute('src') || v.querySelector('source'));
+      v.hidden = !has;
+      if (empty) empty.hidden = has;
+    }
+    sync();
+    window.accSetVideo = function(src, poster){
+      if (poster) v.setAttribute('poster', poster);
+      if (src) v.setAttribute('src', src);
+      sync();
+    };
+  })();
+
   apply();
   if (state.switchScan) startScan();
 })();
