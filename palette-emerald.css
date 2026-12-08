@@ -115,7 +115,7 @@ body{background:var(--bg) !important; color:var(--txt-1) !important}
 
 /* ── 5. أسطح: أبيض على عاجي، والحدود دافية ──────────────────── */
 .card,.dstat-card,.lesson-grid-card,.badge-card,.my-rank-card,
-.a11y-panel,.auth-card,.plan-table-wrap,.voice-entry-btn,.action-btn{
+.a11y-panel,.auth-card,.plan-table-wrap,.voice-entry-btn{
   background:var(--color-surface) !important;
   border-color:var(--br) !important;
 }

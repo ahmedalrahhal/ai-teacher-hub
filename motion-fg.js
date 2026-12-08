@@ -24,6 +24,15 @@
   var back = document.getElementById('fgDockList');
 
   var SIZE = 60, EDGE = 14, GAP = 10;
+  /* على الموبايل الكرة 48 مش 60: مساحة لمس كافية وجَتَر أضيق للمحتوى.
+     الحجم بيتكتب على العنصر نفسه عشان الـ CSS مايحتاجش يعرف. */
+  function syncSize() {
+    var phone = window.innerWidth < 900;
+    SIZE = phone ? 48 : 60;
+    EDGE = phone ? 10 : 14;
+    dock.style.width = SIZE + 'px';
+    dock.style.height = SIZE + 'px';
+  }
   var orb = {
     x: 0, y: 0, vx: 0, vy: 0, sx: 0, sy: 0,
     drag: false, id: null, moved: 0, gx: 0, gy: 0,
@@ -46,12 +55,21 @@
     tabTopAt = now;
     return tabTopCache;
   }
+  /* شريط السؤال ثابت فوق التاب بار: الكرة لازم تفضل فوقه هو كمان مش فوق التاب بار بس */
+  function composerTop() {
+    var c = document.getElementById('threadComposer');
+    if (!c) return vh();
+    var cs = getComputedStyle(c);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return vh();
+    var r = c.getBoundingClientRect();
+    return r.height ? r.top : vh();
+  }
   function limits() {
     return {
       minX: EDGE,
       maxX: Math.max(EDGE, vw() - SIZE - EDGE),
       minY: 62,
-      maxY: Math.max(62, tabTop() - SIZE - GAP)
+      maxY: Math.max(62, Math.min(tabTop(), composerTop()) - SIZE - GAP)
     };
   }
   function place(x, y) {
@@ -60,7 +78,7 @@
     dock.style.setProperty('--fg-oy', y.toFixed(1) + 'px');
   }
   function savePos() {
-    try { sessionStorage.setItem('fgOrb', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y) })); } catch (e) {}
+    try { sessionStorage.setItem('fgOrbV2', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y) })); } catch (e) {}
   }
 
   function setOpen(open, save) {
@@ -195,14 +213,15 @@
   }
 
   if (dock && handle) {
-    /* البداية: تحت على الشمال، فوق التاب بار، والذاكرة بتفوز */
+    syncSize();
+    /* البداية: على اليمين في نص الشاشة، والذاكرة بتفوز */
     var b0 = limits();
     var savedPos = null;
-    try { savedPos = JSON.parse(sessionStorage.getItem('fgOrb') || 'null'); } catch (e) {}
+    try { savedPos = JSON.parse(sessionStorage.getItem('fgOrbV2') || 'null'); } catch (e) {}
     if (savedPos && typeof savedPos.x === 'number') {
       place(clamp(savedPos.x, b0.minX, b0.maxX), clamp(savedPos.y, b0.minY, b0.maxY));
     } else {
-      place(b0.minX, b0.maxY);
+      place(b0.maxX, Math.round((b0.minY + b0.maxY) / 2));
     }
     orb.ready = true;
 
@@ -527,6 +546,6 @@
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { vhNow = window.innerHeight || 800; onScroll(); }, { passive: true });
+  window.addEventListener('resize', function () { syncSize(); vhNow = window.innerHeight || 800; onScroll(); }, { passive: true });
   if (allowed()) requestAnimationFrame(depth);
 })();

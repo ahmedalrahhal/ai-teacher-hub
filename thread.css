@@ -27,10 +27,7 @@ body.th-ask .header{background:var(--color-surface) !important; border-bottom:0 
 /* الشاشة سطح واحد: مفيش زخارف ولا حاجات عايمة تحت النص ولا حواليه */
 body.th-ask .floaters,
 body.th-ask .depth-field,
-body.th-ask .blob,
-body.th-ask #fgDock{display:none !important}
-/* الأدوات السريعة مالهاش لازمة على سطح السؤال: أوامرها التلاتة موجودة في الشريط تحتها */
-body.th-ask #fgDock{display:none !important}
+body.th-ask .blob{display:none !important}
 
 /* ── الخيط ── */
 .thread{display:flex; flex-direction:column; gap:20px; padding:0; min-height:0}
@@ -75,12 +72,18 @@ body.th-ask #fgDock{display:none !important}
 .th-answer li > p + p{margin-top:6px}
 .th-answer blockquote{margin:0; padding-inline-start:12px; border-inline-start:3px solid rgba(10,79,71,.25); color:var(--txt-2,#3B4B49)}
 .th-answer table{display:block; width:max-content; min-width:100%; max-width:100%; overflow-x:auto; border-collapse:collapse}
-.th-answer th,.th-answer td{border:1px solid rgba(18,33,31,.12); padding:6px 8px; text-align:start}
+.th-answer th,.th-answer td{border:1px solid rgba(18,33,31,.12); padding:6px 8px; text-align:start; min-width:72px}
 .th-answer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em}
 /* الرياضيات دايمًا من الشمال لليمين، وإلا علامة = وترتيب الأطراف بيتقلبوا جوه صفحة RTL */
 .katex{direction:ltr;unicode-bidi:isolate}
 .th-answer > *:first-child{margin-top:0}
-.th-fail{color:#8A3A1C; font-weight:700; font-size:.88rem}
+.th-fail{color:#8A3A1C; font-weight:700; font-size:.88rem; display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.th-retry{
+  font:inherit; font-size:.82rem; font-weight:800; cursor:pointer;
+  padding:7px 14px; border-radius:var(--radius-pill,999px);
+  border:1px solid rgba(10,79,71,.35); background:var(--color-surface); color:var(--color-brand-deep);
+}
+.th-retry:hover{border-color:var(--color-brand-deep)}
 
 /* أدوات الفقاعة */
 .th-tools{display:flex; gap:6px; margin-top:12px}
@@ -154,8 +157,15 @@ body:not(.th-ask) .composer{display:none !important}
 .composer .action-btn .btn-hint,
 .composer .action-btn .btn-glow{display:none}
 .composer .action-btn .btn-text{font-size:.76rem; font-weight:800}
-.composer .action-btn.active-btn{background:var(--color-brand-deep); color:var(--color-on-brand); border-color:var(--color-brand-deep)}
-.composer .action-btn.active-btn .btn-text{color:var(--color-on-brand)}
+.composer .action-btn.active-btn,
+html.a11y-mode .composer .action-btn.active-btn,
+html.a11y-contrast .composer .action-btn.active-btn{
+  background:var(--color-brand-deep); color:var(--color-on-brand);
+  border-color:var(--color-brand-deep);
+}
+.composer .action-btn.active-btn .btn-text,
+html.a11y-mode .composer .action-btn.active-btn .btn-text,
+html.a11y-contrast .composer .action-btn.active-btn .btn-text{color:var(--color-on-brand)}
 
 /* الصف: حقل واحد فيه الميكروفون والكاميرا، وزرار الإرسال جنبه */
 .th-bar{display:flex; align-items:flex-end; gap:8px}
@@ -165,7 +175,7 @@ body:not(.th-ask) .composer{display:none !important}
   box-shadow:none;
 }
 .composer .question-input{
-  display:block; width:100%; height:46px; min-height:46px; max-height:128px; padding:12px 82px 12px 14px; overflow-y:auto;
+  display:block; width:100%; height:72px; min-height:72px; max-height:128px; padding:12px 82px 12px 14px; overflow-y:auto;
   border:0; background:transparent; resize:none; font:inherit; font-size:.95rem;
   line-height:1.6; letter-spacing:0; color:var(--txt-1,#12211F); border-radius:26px;
 }
@@ -200,3 +210,9 @@ body:not(.th-ask) .composer{display:none !important}
 .math-block{display:block; margin:.8em 0; direction:ltr; text-align:center; line-height:1.6}
 .math-block .katex{font-size:var(--type-math,1.18em)}
 .katex-display>.katex{font-size:var(--type-math,1.18em)}
+
+/* مساحة على اليمين للكتاب العايم تحت 900px: المحتوى مايمشيش تحته */
+@media (max-width:900px){
+  #mainContent{padding-right:62px}
+  body.th-ask #mainContent{padding-right:62px}
+}

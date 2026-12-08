@@ -5,12 +5,13 @@
    ============================================================ */
 
 /* ── ١. الكتاب ─────────────────────────────────────────────── */
+/* الكتاب بقى موجود على كل المقاسات (كان مخفي فوق 900px)، وبيتحرك بالـ JS */
 .fg-dock{display:none}
 
-@media (max-width:900px){
+@media all{
   .fg-dock{
     display:block;
-    position:fixed; left:0; top:0; z-index:880;
+    position:fixed; left:0; top:0; z-index:940;
     width:60px; height:60px;
     transform:translate3d(var(--fg-ox,calc(100vw - 76px)),var(--fg-oy,0px),0);
     font-family:var(--font);

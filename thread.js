@@ -44,24 +44,8 @@
   composer.appendChild(attachRow);
   if (actionButtons) { actionButtons.classList.add('th-modes'); composer.appendChild(actionButtons); }
 
-  /* طرف مخفّف على الناحية اللي لسه فيها شرايط مستخبّية: بيظهر بس وهو محتاج */
-  if (actionButtons) {
-    var fadeRaf = 0;
-    var updateFade = function () {
-      var max = actionButtons.scrollWidth - actionButtons.clientWidth;
-      var pos = Math.abs(actionButtons.scrollLeft);
-      actionButtons.classList.toggle('fade-left', max > 2 && pos < max - 2);
-      actionButtons.classList.toggle('fade-right', max > 2 && pos > 2);
-    };
-    var queueFade = function () {
-      if (fadeRaf) return;
-      fadeRaf = requestAnimationFrame(function () { fadeRaf = 0; updateFade(); });
-    };
-    actionButtons.addEventListener('scroll', queueFade, { passive: true });
-    window.addEventListener('resize', queueFade);
-    updateFade();
-    setTimeout(updateFade, 400);
-  }
+  /* الصف بيلف بدل ما يتزحلق: مفيش طرف مستخبي، فمفيش تخفيف على أي ناحية */
+  if (actionButtons) actionButtons.classList.remove('fade-left', 'fade-right');
 
   var bar = document.createElement('div');
   bar.className = 'th-bar';
@@ -204,7 +188,12 @@
     bubble.classList.remove('ai-live');
     if (!txt) {
       if (!bubble.querySelector('.error-state:not(.hidden)')) {
-        bubble.innerHTML = '<div class="th-fail">مقدرتش أجيب إجابة. جرّب تاني.</div>';
+        bubble.innerHTML = '<div class="th-fail"><span>مقدرتش أجيب إجابة. جرّب تاني.</span>'
+          + '<button type="button" class="th-retry">أعد المحاولة</button></div>';
+        var rb = bubble.querySelector('.th-retry');
+        if (rb) rb.addEventListener('click', function () {
+          if (typeof retryPayload !== 'undefined' && retryPayload) ask(retryPayload.mode, retryPayload.payload);
+        });
       }
       return;
     }
@@ -234,9 +223,9 @@
 
   /* ── اللف حول askAI ── */
   var origAsk = window.askAI;
-  function ask(mode) {
+  function ask(mode, reuse) {
     lastMode = mode || lastMode;
-    var text = (qInput.value || '').trim();
+    var text = (reuse && typeof reuse.question === 'string') ? reuse.question.trim() : (qInput.value || '').trim();
     var thumb = (imagePreview && !imagePreview.classList.contains('hidden') && imageThumb) ? (imageThumb.currentSrc || imageThumb.src) : null;
     var willRun = !!(text || thumb);
     if (!willRun) return origAsk.apply(window, arguments);
@@ -248,6 +237,8 @@
     catch (e) { finalize(aiTurn); throw e; }
     return Promise.resolve(out).then(function (r) {
       finalize(aiTurn);
+      /* الحقل بيتفضّى بعد إجابة فعلية بس: النص محفوظ في retryPayload، والإعادة بتقرأ منه */
+      if (!thumb && aiTurn.querySelector('.th-answer')) { qInput.value = ''; qInput.dispatchEvent(new Event('input', { bubbles: true })); }
       setTimeout(function () { if (respCard.parentNode === aiTurn.querySelector('.bubble')) { /* snapshot already taken */ } }, 0);
       return r;
     }, function (err) { finalize(aiTurn); throw err; });
@@ -352,7 +343,7 @@
   /* الحقل بيكبر مع الكتابة */
   function grow() {
     qInput.style.height = 'auto';
-    qInput.style.height = Math.min(124, Math.max(44, qInput.scrollHeight)) + 'px';
+    qInput.style.height = Math.min(124, Math.max(72, qInput.scrollHeight)) + 'px';
     var hasText = !!(qInput.value || '').trim();
     if (charCount) charCount.classList.toggle('th-hide', !hasText);
     if (attachRow) attachRow.classList.toggle('th-off', !hasText && imagePreview && imagePreview.classList.contains('hidden'));

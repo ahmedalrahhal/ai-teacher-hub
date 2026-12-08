@@ -1682,8 +1682,9 @@ copyBtn.addEventListener('click', async ()=>{
 });
 
 // ── 9. API CALL ────────────────────────────────────────────────
-async function askAI(mode) {
-  const question=questionInput.value.trim();
+async function askAI(mode, reuse) {
+  /* الإعادة بتقرأ من الـ payload مش من الحقل: الحقل بيتفضّى بعد الإجابة */
+  const question=((reuse && typeof reuse.question==='string') ? reuse.question : questionInput.value).trim();
   if(mode==='homework' && !selectedImage){
     showToast(' اختار صورة الواجب دلوقتي…','');
     pendingAutoSubmitMode='homework';
@@ -1704,7 +1705,9 @@ async function askAI(mode) {
 
   const lessonId=parseInt(lessonSelect.value);
   const lesson=lessonId?LESSONS_DB.find(l=>l.id===lessonId):null;
-  const payload={question,mode,lesson:lesson||null,image:selectedImage||null,history:threadHistory.slice(-8),thread_id:window.__threadId||null};
+  const payload = reuse
+    ? Object.assign({}, reuse, {mode, question})
+    : {question,mode,lesson:lesson||null,image:selectedImage||null,history:threadHistory.slice(-8),thread_id:window.__threadId||null};
   retryPayload={mode,payload}; lastMode=mode;
 
   setUIState('loading');
@@ -2228,7 +2231,7 @@ summarizeBtn.addEventListener('click', ()=>askAI('summarize'));
 questionsBtn.addEventListener('click', ()=>askAI('questions'));
 homeworkBtn.addEventListener('click', ()=>askAI('homework'));
 quizBtn.addEventListener('click', ()=>askAI('quiz'));
-retryBtn.addEventListener('click', ()=>{ if(retryPayload) askAI(retryPayload.mode); });
+retryBtn.addEventListener('click', ()=>{ if(retryPayload) askAI(retryPayload.mode, retryPayload.payload); });
 
 // ── 13. لوحة سهولة الوصول الشاملة ────────────────────────────────
 const A11Y_KEY = 'aiTeacherA11ySettings';
