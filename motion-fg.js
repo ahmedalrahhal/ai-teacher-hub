@@ -32,11 +32,17 @@
     EDGE = phone ? 10 : 14;
     dock.style.width = SIZE + 'px';
     dock.style.height = SIZE + 'px';
+    /* تغيّر العرض بفرق كبير والمكان اللي كان محفوظ ما بقاش منطقي: نرجّعه للبيت */
+    if (orb.ready && widthJump(orb.w, window.innerWidth)) {
+      tabTopCache = 0;
+      homePlace();
+      savePos();
+    }
   }
   var orb = {
     x: 0, y: 0, vx: 0, vy: 0, sx: 0, sy: 0,
     drag: false, id: null, moved: 0, gx: 0, gy: 0,
-    lx: 0, ly: 0, lt: 0, spring: false, open: false, ready: false
+    lx: 0, ly: 0, lt: 0, spring: false, open: false, ready: false, w: 0
   };
   var hx = 0, hy = 0;          /* الميل الحالي (متدرّج) */
   var gx = 0, gy = 0;          /* ميل الجيروسكوب */
@@ -78,7 +84,26 @@
     dock.style.setProperty('--fg-oy', y.toFixed(1) + 'px');
   }
   function savePos() {
-    try { sessionStorage.setItem('fgOrbV2', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y) })); } catch (e) {}
+    /* بنخزّن العرض اللي اتحفظ عليه المكان: من غيره، مكان محفوظ على 390 بيتفتح على 1280 في نص الكلام */
+    orb.w = vw();
+    try {
+      sessionStorage.setItem('fgOrbV2', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y), w: Math.round(vw()) }));
+    } catch (e) {}
+  }
+
+  /* البيت الافتراضي: يمين الشاشة في نصها */
+  function homePlace() {
+    var b = limits();
+    place(b.maxX, Math.round((b.minY + b.maxY) / 2));
+    orb.w = vw();
+  }
+  /* المكان المحفوظ بيتحترم بس لو العرض اللي اتخزن عليه قريب من العرض الحالي.
+     عدّى حد الموبايل/الديسكتوب، أو فرق أكتر من 160px، يبقى ده مكان تاني خلاص. */
+  var HOME_DELTA = 160;
+  function widthJump(then, now) {
+    if (typeof then !== 'number' || !isFinite(then)) return false;
+    if ((then < 900) !== (now < 900)) return true;
+    return Math.abs(then - now) > HOME_DELTA;
   }
 
   function setOpen(open, save) {
@@ -218,12 +243,14 @@
     var b0 = limits();
     var savedPos = null;
     try { savedPos = JSON.parse(sessionStorage.getItem('fgOrbV2') || 'null'); } catch (e) {}
-    if (savedPos && typeof savedPos.x === 'number') {
+    if (savedPos && typeof savedPos.x === 'number' && !widthJump(savedPos.w, vw())) {
       place(clamp(savedPos.x, b0.minX, b0.maxX), clamp(savedPos.y, b0.minY, b0.maxY));
     } else {
-      place(b0.maxX, Math.round((b0.minY + b0.maxY) / 2));
+      homePlace();
     }
+    orb.w = vw();
     orb.ready = true;
+    savePos();
 
     var savedOpen = '0';
     try { savedOpen = sessionStorage.getItem('fgDock') || '0'; } catch (e) {}
