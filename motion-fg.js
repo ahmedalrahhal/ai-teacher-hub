@@ -203,6 +203,31 @@
     place(otherX, b.maxY);
   }
 
+  /* ── الحالة الفاضية: الكتاب ميقفش على كارت الاقتراحات ──
+     الكروت هنا محتوى، والكتاب مساعد عايم، فمكانه تحت البلوك (أو فوقه لو مفيش
+     مكان تحته) وجوّه الشاشة. ده مش تعديل في فيزياء السحب ولا الزنبرك: المكان
+     بيتصحّح بس لما الكتاب يبقى متداخل مع البلوك فعلاً. */
+  function startersRect() {
+    var s = document.querySelector('.th-empty .th-starters');
+    if (!s) return null;
+    var r = s.getBoundingClientRect();
+    if (!r.height || r.bottom <= 0 || r.top >= vh()) return null;
+    return r;
+  }
+  function parkClearOfStarters() {
+    var r = startersRect();
+    if (!r) return;
+    if (orb.y + SIZE <= r.top - 4 || orb.y >= r.bottom + 4) return;
+    var b = limits();
+    var below = clamp(Math.round(r.bottom + GAP), b.minY, b.maxY);
+    var want = below >= r.bottom + 4 ? below : clamp(Math.round(r.top - SIZE - GAP), b.minY, b.maxY);
+    if (want + SIZE > r.top - 4 && want < r.bottom + 4) return;
+    if (Math.abs(want - orb.y) < 1) return;
+    place(orb.x, want);
+    savePos();
+  }
+  function settleAndPark() { settleLegal(); parkClearOfStarters(); }
+
   function onDown(e) {
     if (e.button != null && e.button !== 0) return;
     orb.drag = true; orb.id = e.pointerId; orb.moved = 0; orb.spring = false;
@@ -241,7 +266,7 @@
       /* ضمانة أخيرة: لو حلقة السبرينج ما وصلتش لحالة السكون، بنثبّت المكان
          القانوني بعد ما الحركة تهدى. */
       clearTimeout(orb.settleT);
-      orb.settleT = setTimeout(function () { if (!orb.drag) { settleLegal(); savePos(); } }, 650);
+      orb.settleT = setTimeout(function () { if (!orb.drag) { settleAndPark(); savePos(); } }, 650);
     }
   }
 
@@ -266,7 +291,16 @@
     var savedOpen = '0';
     try { savedOpen = sessionStorage.getItem('fgDock') || '0'; } catch (e) {}
     setOpen(savedOpen === '1', false);
-    setTimeout(settleLegal, 400);
+    setTimeout(settleAndPark, 400);
+    /* الحالة الفاضية بتظهر وتختفي مع كلاس th-ask على الـ body، والبلوك بيتغيّر
+       مكانه مع تغيّر الكلام اللي جواه، فبنعيد الحساب بعد أي تغيير فيها */
+    var parkT = 0;
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        clearTimeout(parkT);
+        parkT = setTimeout(function () { if (orb.ready && !orb.drag) parkClearOfStarters(); }, 120);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
 
     handle.addEventListener('pointerdown', onDown);
     handle.addEventListener('pointermove', onMove, { passive: false });
@@ -312,6 +346,7 @@
       if (!orb.ready) return;
       var b = limits();
       place(clamp(orb.x, b.minX, b.maxX), clamp(orb.y, b.minY, b.maxY));
+      parkClearOfStarters();
     }, { passive: true });
   }
 
@@ -347,7 +382,7 @@
         place(orb.x, orb.y);
         if (Math.abs(targetX - orb.x) < 1.2 && Math.abs(orb.vx) < 12) {
           place(targetX, targetY); orb.vx = orb.vy = 0; orb.spring = false;
-          settleLegal(); savePos();
+          settleAndPark(); savePos();
         }
       }
     }
