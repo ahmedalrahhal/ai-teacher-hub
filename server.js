@@ -1737,9 +1737,9 @@ app.get('/api/curriculum/:grade', async (req, res) => {
     const subjects = await db.prepare('SELECT id, slug, name_ar, order_index FROM curriculum_subjects WHERE grade_code = ? ORDER BY order_index, id').all(grade);
     const out = [];
     for (const sub of subjects) {
-      const lessons = await db.prepare(`SELECT l.id, l.title, l.summary, l.minutes,
+      const lessons = await db.prepare(`SELECT l.id, l.unit_ar, l.unit_order, l.title, l.summary, l.minutes,
           (SELECT COUNT(*) FROM question_bank q WHERE q.lesson_id = l.id) AS question_count
-        FROM curriculum_lessons l WHERE l.subject_id = ? ORDER BY l.order_index, l.id`).all(sub.id);
+        FROM curriculum_lessons l WHERE l.subject_id = ? ORDER BY l.unit_order, l.order_index, l.id`).all(sub.id);
       out.push({ ...sub, lessons });
     }
     res.json({ grade, subjects: out });
@@ -1752,7 +1752,7 @@ app.get('/api/curriculum/lesson/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!id) return res.status(400).json({ error: 'درس غير صحيح' });
   try {
-    const lesson = await db.prepare('SELECT id, subject_id, title, summary, content_md, minutes FROM curriculum_lessons WHERE id = ?').get(id);
+    const lesson = await db.prepare('SELECT id, subject_id, unit_ar, unit_order, title, summary, content_md, minutes FROM curriculum_lessons WHERE id = ?').get(id);
     if (!lesson) return res.status(404).json({ error: 'الدرس مش موجود' });
     const questions = await db.prepare('SELECT id, prompt, options_json, difficulty FROM question_bank WHERE lesson_id = ? ORDER BY id').all(id);
     res.json({

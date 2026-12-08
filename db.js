@@ -81,6 +81,8 @@ CREATE TABLE IF NOT EXISTS curriculum_subjects (
 CREATE TABLE IF NOT EXISTS curriculum_lessons (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   subject_id INTEGER NOT NULL,
+  unit_ar TEXT,
+  unit_order INTEGER DEFAULT 0,
   order_index INTEGER DEFAULT 0,
   title TEXT NOT NULL,
   summary TEXT,
@@ -116,6 +118,9 @@ async function init() {
     const cols = info.rows.map((r) => r.name);
     if (!cols.includes('last_login_at')) await client.execute('ALTER TABLE users ADD COLUMN last_login_at TEXT');
     if (!cols.includes('created_at')) await client.execute('ALTER TABLE users ADD COLUMN created_at TEXT');
+    const lcols = (await client.execute("SELECT name FROM pragma_table_info('curriculum_lessons')")).rows.map(r => r.name);
+    if (!lcols.includes('unit_ar')) await client.execute('ALTER TABLE curriculum_lessons ADD COLUMN unit_ar TEXT');
+    if (!lcols.includes('unit_order')) await client.execute('ALTER TABLE curriculum_lessons ADD COLUMN unit_order INTEGER DEFAULT 0');
     await client.execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)');
   } catch (e) {
     console.warn('DB migration note:', e.message);
