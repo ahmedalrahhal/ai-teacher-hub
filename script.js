@@ -1560,7 +1560,7 @@ async function renderSoonPage() {
     const data = await res.json();
     soonInterestCount.textContent = data.count;
     if (data.registered) {
-      soonNotifyBtn.textContent = ' هتوصلك رسالة لما الميزة تتاح';
+      soonNotifyBtn.textContent = ' سجّلنا اهتمامك — هنعلن الميزة هنا أول ما تتاح';
       soonNotifyBtn.disabled = true;
     } else {
       soonNotifyBtn.textContent = ' أعلمني لما تتاح';
@@ -1582,7 +1582,7 @@ soonNotifyBtn.addEventListener('click', async () => {
       body: JSON.stringify({ feature: SOON_FEATURE_KEY })
     });
     const data = await res.json();
-    soonNotifyBtn.textContent = ' هتوصلك رسالة لما الميزة تتاح';
+    soonNotifyBtn.textContent = ' سجّلنا اهتمامك — هنعلن الميزة هنا أول ما تتاح';
     showToast(data.alreadyRegistered ? 'إنت مسجّل بالفعل ' : ' تم تسجيل اهتمامك بنجاح', 'success');
     renderSoonPage();
   } catch {
