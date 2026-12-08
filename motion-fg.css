@@ -55,7 +55,7 @@
 
   .fg-book-back{
     position:absolute; inset:0; border-radius:3px 6px 6px 3px;
-    background:linear-gradient(160deg,#8A4A1C,#3E1D0B);
+    background:linear-gradient(160deg,var(--color-copper-deep),#3E1D0B);
     transform:translateZ(-9px);
   }
   /* كتلة الورق: وش الصفحة */
@@ -78,7 +78,7 @@
   .fg-book-spine{
     position:absolute; right:0; top:0; height:100%; width:18px;
     transform-origin:100% 50%; transform:rotateY(90deg);
-    background:linear-gradient(90deg,#8A4A1C,#C67C3F 55%,#E2A268);
+    background:linear-gradient(90deg,var(--color-copper-deep),#C67C3F 55%,#E2A268);
     box-shadow:inset 0 0 0 1px rgba(90,44,16,.5);
   }
   /* ورقة بتتفتح وتتفرّج مع الغلاف */
@@ -144,8 +144,8 @@
   .fg-orb-back{
     width:196px; top:0; left:0;
     display:flex; flex-direction:column; gap:7px; padding:9px;
-    border-radius:18px;
-    background:linear-gradient(180deg,#0F6357 0%,#0A4F47 58%,#063B36 100%);
+    border-radius:var(--radius-lg);
+    background:linear-gradient(180deg,#0F6357 0%,var(--color-brand-deep) 58%,var(--color-brand-deeper) 100%);
     border:1px solid rgba(208,138,78,.55);
     box-shadow:0 2px 4px rgba(6,59,54,.32), 0 18px 32px -16px rgba(6,59,54,.62),
                inset 0 1px 0 rgba(255,255,255,.2);
@@ -165,7 +165,7 @@
     border-radius:13px; padding:0 12px;
     background:linear-gradient(180deg,#16806F 0%,#0C5A50 100%);
     border:1px solid rgba(208,138,78,.45);
-    color:#FBF7EE; font:inherit; font-size:.8rem; font-weight:800;
+    color:var(--color-bg); font:inherit; font-size:.8rem; font-weight:800;
     text-align:start; cursor:pointer;
     box-shadow:0 2px 3px rgba(6,59,54,.4), 0 10px 18px -10px rgba(6,59,54,.75),
                inset 0 1px 0 rgba(255,255,255,.18);
@@ -189,30 +189,30 @@
 }
 
 /* وضع سهولة الوصول */
-html.a11y-mode .fg-book-cover{background:#FBFAF7 !important; box-shadow:0 0 0 2px #1A2024 inset !important}
+html.a11y-mode .fg-book-cover{background:var(--color-on-brand) !important; box-shadow:0 0 0 2px var(--color-ink-neutral) inset !important}
 html.a11y-mode .fg-book-pages,
-html.a11y-mode .fg-book-leaf{background:#fff !important; box-shadow:0 0 0 1px #1A2024 inset !important}
-html.a11y-mode .fg-book-edge{background:#fff !important; box-shadow:0 0 0 1px #1A2024 inset !important}
-html.a11y-mode .fg-book-spine{background:#FBFAF7 !important; box-shadow:0 0 0 2px #1A2024 inset !important}
+html.a11y-mode .fg-book-leaf{background:var(--color-surface) !important; box-shadow:0 0 0 1px var(--color-ink-neutral) inset !important}
+html.a11y-mode .fg-book-edge{background:var(--color-surface) !important; box-shadow:0 0 0 1px var(--color-ink-neutral) inset !important}
+html.a11y-mode .fg-book-spine{background:var(--color-on-brand) !important; box-shadow:0 0 0 2px var(--color-ink-neutral) inset !important}
 html.a11y-mode .fg-book-band,
 html.a11y-mode .fg-book-seal,
 html.a11y-mode .fg-book-sweep{display:none !important}
 html.a11y-mode .fg-orb-shadow{display:none !important}
-html.a11y-mode .fg-orb-back{background:#FBFAF7; border:2px solid #1A2024; box-shadow:none}
-html.a11y-mode .fg-orb-back .fg-dock-item{background:#FBFAF7; border:2px solid #1A2024; color:#0B1A16; box-shadow:none}
-html.a11y-mode .fg-orb-back .fg-dock-item .ico{color:#0B1A16}
-html.a11y-mode .fg-orb-close{background:#FBFAF7; border:2px solid #1A2024; color:#0B1A16}
+html.a11y-mode .fg-orb-back{background:var(--color-on-brand); border:2px solid var(--color-ink-neutral); box-shadow:none}
+html.a11y-mode .fg-orb-back .fg-dock-item{background:var(--color-on-brand); border:2px solid var(--color-ink-neutral); color:var(--color-ink-0); box-shadow:none}
+html.a11y-mode .fg-orb-back .fg-dock-item .ico{color:var(--color-ink-0)}
+html.a11y-mode .fg-orb-close{background:var(--color-on-brand); border:2px solid var(--color-ink-neutral); color:var(--color-ink-0)}
 
-html.a11y-contrast .fg-book-cover{background:#fff !important; box-shadow:0 0 0 3px #000 inset !important}
+html.a11y-contrast .fg-book-cover{background:var(--color-surface) !important; box-shadow:0 0 0 3px #000 inset !important}
 html.a11y-contrast .fg-book-pages,
 html.a11y-contrast .fg-book-leaf,
-html.a11y-contrast .fg-book-edge{background:#fff !important; box-shadow:0 0 0 2px #000 inset !important}
-html.a11y-contrast .fg-book-spine{background:#fff !important; box-shadow:0 0 0 3px #000 inset !important}
-html.a11y-contrast .fg-orb-back{background:#fff !important; border:3px solid #000 !important}
-html.a11y-contrast .fg-orb-back .fg-dock-item{background:#fff !important; border:3px solid #000 !important; color:#000 !important}
+html.a11y-contrast .fg-book-edge{background:var(--color-surface) !important; box-shadow:0 0 0 2px #000 inset !important}
+html.a11y-contrast .fg-book-spine{background:var(--color-surface) !important; box-shadow:0 0 0 3px #000 inset !important}
+html.a11y-contrast .fg-orb-back{background:var(--color-surface) !important; border:3px solid #000 !important}
+html.a11y-contrast .fg-orb-back .fg-dock-item{background:var(--color-surface) !important; border:3px solid #000 !important; color:#000 !important}
 html.a11y-contrast .fg-orb-back .fg-dock-item .ico,
 html.a11y-contrast .fg-orb-close{color:#000 !important}
-html.a11y-contrast .fg-orb-close{background:#fff !important; border:3px solid #000 !important}
+html.a11y-contrast .fg-orb-close{background:var(--color-surface) !important; border:3px solid #000 !important}
 
 /* ── النور الواحد ──────────────────────────────────────────── */
 html.fg-lit .fg-depth::after{

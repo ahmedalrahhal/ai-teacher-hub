@@ -62,7 +62,7 @@
     radial-gradient(ellipse 70% 46% at 78% -6%, rgba(14,110,99,.28) 0%, transparent 58%),
     radial-gradient(ellipse 62% 42% at 12% 4%, rgba(23,51,47,.20) 0%, transparent 62%),
     radial-gradient(ellipse 90% 50% at 50% 108%, rgba(11,26,22,.14) 0%, transparent 60%),
-    linear-gradient(172deg,#FBF7EE 0%,#FBFEFF 42%,#F4FAF9 100%);
+    linear-gradient(172deg,var(--color-bg) 0%,#FBFEFF 42%,#F4FAF9 100%);
 }
 
 /* ── 2. سطح المكتب: منظور للمحتوى ──────────────────────────── */
@@ -181,7 +181,7 @@ html.a11y-mode .card::after{display:none}
 html.a11y-mode .reveal{opacity:1; translate:0 0}
 html.a11y-mode .hero::before{rotate:none}
 html.a11y-opaque .depth-field{display:none}
-html.a11y-opaque .card, html.a11y-opaque .card::after{background:#fff}
+html.a11y-opaque .card, html.a11y-opaque .card::after{background:var(--color-surface)}
 
 @media (prefers-reduced-motion:reduce){
   .depth-field{display:none}
@@ -199,12 +199,12 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:#fff}
 
 /* ░░ CONTRAST PASS ░░ خط أغمق، أكسنت أقوى، وخلفية أعمق تحت الزجاج */
 :root{
-  --txt-1:#0B1A16;
-  --txt-2:#17332F;
+  --txt-1:var(--color-ink-0);
+  --txt-2:var(--color-ink-2);
   --txt-3:#415565;
-  --ink-d:#063B36;
-  --ink-m:#17332F;
-  --ink-l:#0E6E63;
+  --ink-d:var(--color-brand-deeper);
+  --ink-m:var(--color-ink-2);
+  --ink-l:var(--color-brand);
 }
 .bg-base{
   background:
@@ -216,15 +216,15 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:#fff}
 .hero-title{
   font-size:clamp(1.75rem,5.2vw,3rem) !important;
   letter-spacing:-.5px;
-  background:linear-gradient(135deg,#0B1A16 0%,#17332F 46%,#0E6E63 100%);
+  background:linear-gradient(135deg,var(--color-ink-0) 0%,var(--color-ink-2) 46%,var(--color-brand) 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;
 }
 .hero-sub{color:#22323F !important;font-weight:600}
-.hero-badge{background:rgba(10,30,43,.10) !important;border-color:rgba(10,30,43,.26) !important;color:#063B36 !important}
-.stat-num{background-image:linear-gradient(135deg,#063B36,#0E6E63) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important;color:#063B36}
+.hero-badge{background:rgba(10,30,43,.10) !important;border-color:rgba(10,30,43,.26) !important;color:var(--color-brand-deeper) !important}
+.stat-num{background-image:linear-gradient(135deg,var(--color-brand-deeper),var(--color-brand)) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important;color:var(--color-brand-deeper)}
 .stat-lbl{color:#415565 !important;font-weight:700}
-input::placeholder,textarea::placeholder{color:#4C5C56 !important;opacity:1 !important}
+input::placeholder,textarea::placeholder{color:var(--color-ink-soft) !important;opacity:1 !important}
 .card,.response-card,.lesson-card,.dstat-card,.hero::before{
   border-color:rgba(10,30,43,.14) !important;
 }

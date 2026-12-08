@@ -5,14 +5,14 @@
 
 .plan-table-wrap{
   overflow-x:auto; border:1px solid var(--br); border-radius:14px;
-  background:#fff; -webkit-overflow-scrolling:touch;
+  background:var(--color-surface); -webkit-overflow-scrolling:touch;
 }
 .plan-table{width:100%; border-collapse:collapse; font-size:.86rem; min-width:540px}
 .plan-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .plan-table thead th{
   position:sticky; top:0; z-index:1;
-  background:linear-gradient(135deg,#063B36,#17332F);
-  color:#fff; font-size:.76rem; font-weight:800; letter-spacing:.2px;
+  background:linear-gradient(135deg,var(--color-brand-deeper),var(--color-ink-2));
+  color:var(--color-surface); font-size:.76rem; font-weight:800; letter-spacing:.2px;
   text-align:right; padding:11px 14px; white-space:nowrap;
 }
 .plan-table thead th:first-child{border-start-start-radius:13px}
@@ -20,12 +20,12 @@
 .plan-table tbody td{padding:11px 14px; border-top:1px solid var(--br); vertical-align:top; line-height:1.65}
 .plan-table tbody tr:nth-child(even){background:rgba(10,30,43,.028)}
 .plan-table tbody tr:hover{background:rgba(27,93,107,.07)}
-.plan-day{font-weight:800; color:#063B36; white-space:nowrap}
-.plan-time{font-weight:700; color:#0E6E63; white-space:nowrap; font-variant-numeric:tabular-nums}
-.plan-subject{font-weight:700; color:#17332F}
-.plan-task{color:#17332F}
-.plan-rest td{color:#4C5C56; font-style:normal}
-.plan-rest .plan-subject{color:#4C5C56}
+.plan-day{font-weight:800; color:var(--color-brand-deeper); white-space:nowrap}
+.plan-time{font-weight:700; color:var(--color-brand); white-space:nowrap; font-variant-numeric:tabular-nums}
+.plan-subject{font-weight:700; color:var(--color-ink-2)}
+.plan-task{color:var(--color-ink-2)}
+.plan-rest td{color:var(--color-ink-soft); font-style:normal}
+.plan-rest .plan-subject{color:var(--color-ink-soft)}
 .plan-print-head{display:none}
 
 .plan-pdf-btn{display:inline-flex;align-items:center;gap:7px}
@@ -33,7 +33,7 @@
 
 /* الموبايل: نفس الجدول بس بصفوف مكدّسة، من غير تمرير أفقي */
 @media (max-width:600px){
-  .plan-table-wrap{border-radius:12px}
+  .plan-table-wrap{border-radius:var(--radius-md)}
   .plan-table{min-width:0}
   .plan-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .plan-table, .plan-table tbody, .plan-table tr, .plan-table td{display:block;width:100%}
@@ -42,7 +42,7 @@
   .plan-table tbody td{border:0; padding:2px 0; display:flex; gap:10px; font-size:.84rem}
   .plan-table tbody td::before{
     content:attr(data-label); flex:none; min-width:46px;
-    font-size:.72rem; font-weight:800; color:#4C5C56; padding-top:1px;
+    font-size:.72rem; font-weight:800; color:var(--color-ink-soft); padding-top:1px;
   }
   .plan-day{font-size:.9rem}
 }
@@ -51,22 +51,22 @@
 #printRoot{display:none}
 @media print{
   @page{size:A4 portrait; margin:12mm}
-  html,body{background:#fff !important}
+  html,body{background:var(--color-surface) !important}
   body.printing-plan > *{display:none !important}
   body.printing-plan > #printRoot{display:block !important}
-  #printRoot{position:static; width:100%; padding:0; color:#063B36}
+  #printRoot{position:static; width:100%; padding:0; color:var(--color-brand-deeper)}
   #printRoot .plan-print-head{display:block; margin-bottom:8mm}
-  #printRoot .plan-print-head h1{font-size:16pt; margin:0 0 2mm; color:#063B36}
+  #printRoot .plan-print-head h1{font-size:16pt; margin:0 0 2mm; color:var(--color-brand-deeper)}
   #printRoot .plan-print-head p{font-size:9pt; margin:0; color:#415565}
-  #printRoot .plan-table-wrap{overflow:visible; border:none; border-radius:0; background:#fff}
+  #printRoot .plan-table-wrap{overflow:visible; border:none; border-radius:0; background:var(--color-surface)}
   #printRoot .plan-table{min-width:0; width:100%; font-size:9.5pt; border-collapse:collapse}
   #printRoot .plan-table caption{display:none}
   #printRoot .plan-table thead th{
-    background:#063B36 !important; color:#fff !important; padding:2.6mm 3mm;
+    background:var(--color-brand-deeper) !important; color:var(--color-surface) !important; padding:2.6mm 3mm;
     font-size:9pt; text-align:right; -webkit-print-color-adjust:exact; print-color-adjust:exact;
   }
   #printRoot .plan-table thead{display:table-header-group}
-  #printRoot .plan-table tbody td{padding:2.6mm 3mm; border-top:.4pt solid #DCD3BF; color:#063B36; display:table-cell}
+  #printRoot .plan-table tbody td{padding:2.6mm 3mm; border-top:.4pt solid #DCD3BF; color:var(--color-brand-deeper); display:table-cell}
   #printRoot .plan-table tbody td::before{content:none !important}
   #printRoot .plan-table tbody tr:nth-child(even){background:#F2F6F7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
   #printRoot .plan-table tr{break-inside:avoid}

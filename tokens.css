@@ -51,6 +51,20 @@
   --color-focus: rgba(14,110,99,.26);
   --color-on-brand: #FBFAF7;
 
+  /* ── إضافات الباتش الأول: بقية قيم البالِت اللي كانت مكتوبة بالأرقام ── */
+  --color-ink-0: #0B1A16;      /* أغمق حبر */
+  --color-ink-mid: #1D2E29;    /* حبر متوسط */
+  --color-ink-soft: #4C5C56;   /* حبر خفيف */
+  --color-ink-neutral: #1A2024;
+  --color-copper-ink: #2B1200;
+  --color-copper-ink-2: #5A2A0C;
+  --color-sand-line: #E6DDCB;
+  --color-paper-bright: #FFFDF6;
+  --color-rule-faint: rgba(11,26,22,.05);
+  --color-copper-tint: rgba(208,138,78,.18);
+  --color-brand-tint: rgba(14,110,99,.16);
+
+
   /* ── العمق: ظل + إطار، مش ظل لوحده ── */
   --elev-1: 0 1px 3px rgba(11,26,22,.09), 0 0 0 1px var(--color-border);
   --elev-2: 0 16px 36px -26px rgba(11,26,22,.55), 0 0 0 1px var(--color-border-strong);

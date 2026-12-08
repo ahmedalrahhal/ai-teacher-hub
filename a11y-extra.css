@@ -62,10 +62,10 @@
 html.a11y-contrast{
   --txt-1:#000; --txt-2:#141414; --txt-3:#2B2B2B;
   --br:rgba(0,0,0,.62); --br-hi:rgba(0,0,0,.9);
-  --bg:#fff; --bg2:#fff; --bg-card:#fff;
+  --bg:var(--color-surface); --bg2:var(--color-surface); --bg-card:var(--color-surface);
   --ink-m:#1B3A55; --ink-l:#173247; --sand-d:#0B6B62;
 }
-html.a11y-contrast body{ background:#fff; }
+html.a11y-contrast body{ background:var(--color-surface); }
 html.a11y-contrast .bg-base,
 html.a11y-contrast .blob,
 html.a11y-contrast .depth-field{ display:none !important; }
@@ -80,14 +80,14 @@ html.a11y-contrast .auth-card,
 html.a11y-contrast .a11y-panel,
 html.a11y-contrast .header,
 html.a11y-contrast .footer{
-  background:#fff !important;
+  background:var(--color-surface) !important;
   border-color:#000 !important;
   backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important;
   box-shadow:0 0 0 2px #000 !important;
 }
 html.a11y-contrast .nav-pill{ border-color:#000 !important; color:#000 !important; }
-html.a11y-contrast .nav-pill.active{ background:#000 !important; color:#fff !important; }
+html.a11y-contrast .nav-pill.active{ background:#000 !important; color:var(--color-surface) !important; }
 html.a11y-contrast .action-btn{ border-color:#000 !important; }
 html.a11y-contrast .card-label,
 html.a11y-contrast .hero-title,
@@ -99,7 +99,7 @@ html.a11y-contrast a,
 html.a11y-contrast .nav-pill,
 html.a11y-contrast .card-label{ text-decoration:underline; text-underline-offset:3px; }
 html.a11y-contrast :focus-visible{ outline:4px solid #000 !important; outline-offset:3px !important; }
-html.a11y-contrast .toast{ background:#000 !important; color:#fff !important; }
+html.a11y-contrast .toast{ background:#000 !important; color:var(--color-surface) !important; }
 
 /* ── 3. تباعد النص (يساعد عسر القراءة والتركيز) ─────────────── */
 html.a11y-spacing body,

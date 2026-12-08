@@ -32,7 +32,7 @@
 
 /* الأزرار اللي بتودّي لمكان تاني = الخطوة الجاية، فلازم تبان */
 #dashGoToPlannerBtn{
-  background:var(--accent) !important; color:#fff !important;
+  background:var(--accent) !important; color:var(--color-surface) !important;
   border-color:transparent !important; box-shadow:0 4px 12px rgba(14,110,99,.22) !important;
   font-weight:800 !important;
 }
@@ -40,13 +40,13 @@
 .badges-count-chip{
   margin-inline-start:auto; font-size:.72rem; font-weight:800;
   color:var(--accent-deep); background:rgba(14,110,99,.10);
-  border:1px solid rgba(14,110,99,.18); border-radius:999px; padding:3px 10px;
+  border:1px solid rgba(14,110,99,.18); border-radius:var(--radius-pill); padding:3px 10px;
 }
 
 /* حالة فاضية مفهومة، مش سطر رمادي تايه */
 .dash-plan-empty, .dash-activity-empty, .school-list-empty{
   font-size:.87rem; color:var(--txt-3); line-height:1.8; margin:0;
-  background:#F7F1E4; border:1px dashed var(--hair-2); border-radius:12px;
+  background:#F7F1E4; border:1px dashed var(--hair-2); border-radius:var(--radius-md);
   padding:16px 14px; text-align:center;
 }
 .dash-plan-preview p{margin:0 0 8px}
@@ -69,12 +69,12 @@
 .badges-grid{gap:8px !important}
 .badge-card{
   padding:14px 8px 12px !important; gap:6px !important;
-  background:#fff !important; border:1px solid var(--hair) !important;
+  background:var(--color-surface) !important; border:1px solid var(--hair) !important;
   border-radius:14px !important;
 }
 .badge-card.locked{opacity:1 !important; filter:none !important}
 .badge-icon{
-  width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  width:38px; height:38px; border-radius:var(--radius-md); display:grid; place-items:center;
   font-size:1.15rem; background:rgba(14,110,99,.08);
 }
 .badge-card.locked .badge-icon{background:rgba(16,38,60,.05); filter:grayscale(.55); opacity:.75}
@@ -82,7 +82,7 @@
 .badge-card.locked .badge-title{color:var(--txt-2)}
 .badge-progress{
   display:block; width:100%; max-width:70px; height:16px; margin-top:2px;
-  border-radius:999px; font-size:.6rem; font-weight:800; line-height:16px;
+  border-radius:var(--radius-pill); font-size:.6rem; font-weight:800; line-height:16px;
   color:var(--accent-deep); text-align:center;
   background-color:rgba(16,38,60,.06);
   background-image:linear-gradient(rgba(14,110,99,.30), rgba(14,110,99,.30));
@@ -92,7 +92,7 @@
 }
 .badge-card.earned{
   background:linear-gradient(165deg, rgba(14,110,99,.10), rgba(208, 138, 78,.08)) !important;
-  border-color:rgba(14,110,99,.26) !important;
+  border-color:var(--color-focus) !important;
 }
 .badge-card.earned .badge-icon{background:rgba(208, 138, 78,.22)}
 
@@ -111,18 +111,18 @@
 }
 .response-badge{
   font-size:.74rem !important; font-weight:800 !important;
-  border-radius:999px !important; padding:5px 13px !important;
+  border-radius:var(--radius-pill) !important; padding:5px 13px !important;
   background:rgba(14,110,99,.10) !important; color:var(--accent-deep) !important;
   border:1px solid rgba(14,110,99,.20) !important;
 }
 .response-badge.badge-summarize{background:rgba(23,51,47,.10) !important; color:#3B5A72 !important; border-color:rgba(23,51,47,.22) !important}
-.response-badge.badge-questions{background:rgba(208, 138, 78,.18) !important; color:#8A4A1C !important; border-color:rgba(208, 138, 78,.35) !important}
+.response-badge.badge-questions{background:var(--color-copper-tint) !important; color:var(--color-copper-deep) !important; border-color:rgba(208, 138, 78,.35) !important}
 .response-badge.badge-homework{background:rgba(199,84,84,.10) !important; color:#9B3B3B !important; border-color:rgba(199,84,84,.22) !important}
 .response-badge.badge-quiz{background:rgba(120,86,180,.10) !important; color:#5B3E96 !important; border-color:rgba(120,86,180,.22) !important}
 .response-actions{display:flex !important; gap:8px; align-items:center}
 .icon-btn{
   width:36px !important; height:36px !important; border-radius:11px !important;
-  border:1px solid var(--hair) !important; background:#fff !important;
+  border:1px solid var(--hair) !important; background:var(--color-surface) !important;
   color:var(--txt-2) !important;
   display:inline-flex !important; align-items:center; justify-content:center;
   transition:transform .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
@@ -192,7 +192,7 @@
 .skel span:nth-child(2){width:100%}
 .skel span:nth-child(3){width:93%; animation-delay:.12s}
 .skel span:nth-child(4){width:86%; animation-delay:.24s}
-.skel span:nth-child(5){height:58px; width:100%; border-radius:12px; background:var(--br); animation-delay:.36s}
+.skel span:nth-child(5){height:58px; width:100%; border-radius:var(--radius-md); background:var(--br); animation-delay:.36s}
 @keyframes skelpulse{0%,100%{opacity:.5}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){ .skel span{animation:none; opacity:.85} }
 html.a11y-mode .skel span, html.a11y-reduce-motion .skel span{animation:none !important; opacity:.9}

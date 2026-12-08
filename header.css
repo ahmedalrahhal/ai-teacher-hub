@@ -30,12 +30,12 @@
 
 /* زرار الدخول كان بلون غامق على بيل غامق، فكان شكله معطّل */
 .header-nav .auth-btn{
-  color:var(--color-on-brand, #FBFAF7);
+  color:var(--color-on-brand, var(--color-on-brand));
   border-color:rgba(251,250,247,.38);
   background:rgba(251,250,247,.10);
 }
 .header-nav .auth-btn:hover{
-  color:#FFFFFF;
+  color:var(--color-surface);
   border-color:rgba(251,250,247,.7);
   background:rgba(251,250,247,.18);
 }

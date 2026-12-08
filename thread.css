@@ -24,7 +24,7 @@ body.th-ask .floaters{display:none}
   box-shadow:0 1px 2px rgba(60,26,6,.10), 0 8px 18px -12px rgba(60,26,6,.5);
 }
 .turn.ai .bubble{
-  background:#FFFFFF; color:var(--txt-1,#12211F);
+  background:var(--color-surface); color:var(--txt-1,#12211F);
   border:1px solid rgba(18,33,31,.10); border-bottom-right-radius:6px;
   box-shadow:0 1px 2px rgba(18,33,31,.06), 0 12px 28px -20px rgba(18,33,31,.6);
 }
@@ -64,7 +64,7 @@ body.th-ask .floaters{display:none}
   position:fixed; inset-inline:0; bottom:calc(var(--tabbar-h,0px) + var(--kb,0px)); z-index:900;
   display:grid; gap:8px;
   padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#FFFFFF,#FBFAF7);
+  background:linear-gradient(180deg,var(--color-surface),var(--color-on-brand));
   border-top:1px solid rgba(18,33,31,.09);
   box-shadow:0 -22px 44px -38px rgba(18,33,31,.75);
 }
@@ -74,8 +74,8 @@ body.th-ask .floaters{display:none}
 .th-attach .char-count.th-hide{display:none}
 .th-attach .char-count{margin:0; font-size:.7rem; opacity:.6}
 .th-attach .image-preview{margin:0; max-width:none; display:inline-flex; align-items:center; gap:8px;
-  padding:4px 8px 4px 4px; border-radius:var(--radius-md); background:#FFFFFF; border:1px solid rgba(18,33,31,.12)}
-.th-attach .image-preview img{width:44px; height:44px; border-radius:8px; object-fit:cover}
+  padding:4px 8px 4px 4px; border-radius:var(--radius-md); background:var(--color-surface); border:1px solid rgba(18,33,31,.12)}
+.th-attach .image-preview img{width:44px; height:44px; border-radius:var(--radius-sm); object-fit:cover}
 .th-attach .image-preview-info{display:flex; flex-direction:column; gap:1px}
 .th-attach .image-preview-label{font-size:.72rem; font-weight:800}
 .th-attach .image-preview-hint{display:none}
@@ -89,21 +89,21 @@ body.th-ask .floaters{display:none}
 .composer .action-buttons::-webkit-scrollbar{display:none}
 .composer .action-btn{
   flex:0 0 auto; min-height:0; flex-direction:row; gap:6px; padding:8px 13px;
-  border-radius:var(--radius-pill); font-size:.78rem; font-weight:800; background:#FFFFFF;
+  border-radius:var(--radius-pill); font-size:.78rem; font-weight:800; background:var(--color-surface);
   border:1px solid rgba(10,79,71,.18); box-shadow:none;
 }
 .composer .action-btn .btn-icon-wrap,
 .composer .action-btn .btn-hint,
 .composer .action-btn .btn-glow{display:none}
 .composer .action-btn .btn-text{font-size:.78rem; font-weight:800}
-.composer .action-btn.active-btn{background:var(--color-brand-deep); color:#FBFAF7; border-color:var(--color-brand-deep)}
-.composer .action-btn.active-btn .btn-text{color:#FBFAF7}
+.composer .action-btn.active-btn{background:var(--color-brand-deep); color:var(--color-on-brand); border-color:var(--color-brand-deep)}
+.composer .action-btn.active-btn .btn-text{color:var(--color-on-brand)}
 
 /* الصف: صورة + حقل + إرسال */
 .th-bar{display:flex; gap:8px; align-items:flex-end}
 .composer .textarea-wrap{
   flex:1 1 auto; min-width:0; position:relative;
-  border:1px solid rgba(18,33,31,.16); border-radius:var(--radius-xl); background:#FFFFFF;
+  border:1px solid rgba(18,33,31,.16); border-radius:var(--radius-xl); background:var(--color-surface);
   box-shadow:0 1px 2px rgba(18,33,31,.05);
 }
 .composer .question-input{
@@ -116,17 +116,17 @@ body.th-ask .floaters{display:none}
 .composer .voice-btn svg{width:15px; height:15px}
 .composer .th-photo{
   flex:0 0 auto; width:42px; height:42px; min-height:0; padding:0; margin:0;
-  border-radius:50%; border:1px solid rgba(18,33,31,.16); background:#FFFFFF;
+  border-radius:50%; border:1px solid rgba(18,33,31,.16); background:var(--color-surface);
   display:grid; place-items:center; color:var(--color-brand-deep);
 }
 .composer .th-photo .iap-text{display:none}
 .th-btn{
   flex:0 0 auto; width:42px; height:42px; border-radius:50%;
   display:grid; place-items:center; border:1px solid rgba(18,33,31,.14);
-  background:#FFFFFF; color:var(--color-brand-deep); cursor:pointer; padding:0;
+  background:var(--color-surface); color:var(--color-brand-deep); cursor:pointer; padding:0;
 }
 .th-btn svg{width:19px; height:19px}
-.th-send{background:linear-gradient(160deg,var(--color-brand-deep),var(--color-brand-deeper)); color:#FBFAF7; border-color:transparent}
+.th-send{background:linear-gradient(160deg,var(--color-brand-deep),var(--color-brand-deeper)); color:var(--color-on-brand); border-color:transparent}
 .th-send[disabled]{opacity:.45; cursor:default}
 
 /* تابلت ولابتوب: المحادثة عمود مقروء، والشريط على نفس العمود */
