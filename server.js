@@ -141,11 +141,50 @@ app.get('/health/ai', async (req, res) => {
   });
 });
 
-const QUOTA_HINTS = ['free-models-per-day', 'rate limit', 'quota', 'exceeded', 'too many requests', 'resource_exhausted', '429'];
-function looksLikeQuota(status, text) {
-  if (status === 429 || status === 403) return true;
+// في نوعين 429 مختلفين خالص، وكانوا بيتعاملوا كإنهم حاجة واحدة:
+//  - حد في الدقيقة (مؤقت): بيتحل بالاستنى ثانية ونحاول تاني.
+//  - حد يومي حقيقي (خلصت الحصة): ده بس اللي يستاهل يقفل اليوم على المزوّد.
+// قبل كده أي 429 من طالب واحد كان بيقفل المعلم على الكل لحد تاني يوم.
+const DAILY_QUOTA_HINTS = ['per day', 'per-day', 'daily', 'free-models-per-day', 'requests per day', 'tokens per day', 'rpd', 'tpd', 'per 24 hours', 'insufficient_quota', 'credit balance'];
+const TRANSIENT_QUOTA_HINTS = ['per minute', 'per-minute', 'requests per minute', 'tokens per minute', 'rpm', 'tpm', 'too many requests', 'rate limit reached', 'rate_limit_exceeded'];
+
+function classify429(res, text) {
   const t = String(text || '').toLowerCase();
-  return QUOTA_HINTS.some(h => t.includes(h));
+  if (DAILY_QUOTA_HINTS.some(h => t.includes(h))) return 'daily';
+  try {
+    const h = res && res.headers;
+    if (h) {
+      const reset = `${h.get('x-ratelimit-reset-requests') || ''} ${h.get('x-ratelimit-reset-tokens') || ''}`;
+      if (/\d+\s*d/i.test(reset)) return 'daily';   // نافذة التصفير بالأيام
+    }
+  } catch {}
+  if (TRANSIENT_QUOTA_HINTS.some(h => t.includes(h))) return 'transient';
+  // المجهول بنعتبره مؤقت، عشان مانقفلش اليوم بالغلط
+  return 'transient';
+}
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function retryAfterMs(res) {
+  let secs = NaN;
+  try { secs = Number(res && res.headers && res.headers.get('retry-after')); } catch {}
+  if (isFinite(secs) && secs > 0) return Math.min(secs * 1000, 4000);
+  return 1200;
+}
+
+// بيحاول تاني على الحد المؤقت بس، وبيرجّع الحد اليومي زي ما هو عشان يتسجّل
+async function fetchRateAware(url, init, retries = 2) {
+  let last = null;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    if (res.ok) return { res, text: null, kind: null };
+    const text = await res.text().catch(() => '');
+    if (res.status !== 429) return { res, text, kind: null };
+    const kind = classify429(res, text);
+    if (kind === 'daily') return { res, text, kind };
+    last = { res, text, kind };
+    if (attempt >= retries) return last;
+    await sleep(retryAfterMs(res));
+  }
 }
 
 function splitSystem(messages) {
@@ -159,7 +198,7 @@ const GROQ_VISION_MODEL = () => process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-2
 
 async function callGroq({ messages, maxTokens, responseFormat, vision }) {
   const groqModel = vision ? GROQ_VISION_MODEL() : GROQ_TEXT_MODEL();
-  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const sent = await fetchRateAware('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -169,9 +208,10 @@ async function callGroq({ messages, maxTokens, responseFormat, vision }) {
       ...(responseFormat ? { response_format: responseFormat } : {})
     })
   });
-  const text = await r.text();
+  const r = sent.res;
+  const text = sent.text !== null ? sent.text : await r.text();
   let data = null; try { data = JSON.parse(text); } catch {}
-  if (!r.ok) return { ok: false, quota: looksLikeQuota(r.status, text), error: `groq ${r.status}` };
+  if (!r.ok) return { ok: false, quota: sent.kind === 'daily', error: sent.kind === 'daily' ? 'groq 429 daily' : `groq ${r.status}` };
   const content = data?.choices?.[0]?.message?.content;
   if (!content || !String(content).trim()) return { ok: false, quota: false, error: 'groq empty' };
   return { ok: true, content, model: groqModel };
@@ -182,16 +222,17 @@ async function callOpenRouter({ messages, maxTokens, responseFormat }) {
   let quota = false;
   for (const model of [AI_MODEL, ...AI_MODEL_FALLBACKS]) {
     try {
-      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const sent = await fetchRateAware('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ model, messages, max_tokens: maxTokens, ...(responseFormat ? { response_format: responseFormat } : {}) })
       });
-      const text = await r.text();
+      const r = sent.res;
+      const text = sent.text !== null ? sent.text : await r.text();
       let data = null; try { data = JSON.parse(text); } catch {}
       if (!r.ok) {
         lastError = data?.error?.message || `openrouter ${r.status}`;
-        if (looksLikeQuota(r.status, text)) quota = true;
+        if (sent.kind === 'daily') quota = true;
         continue;
       }
       const content = data?.choices?.[0]?.message?.content;
@@ -327,12 +368,21 @@ async function streamAnswer({ messages, maxTokens, onDelta }) {
       const models = isGroq ? [process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'] : [AI_MODEL, ...AI_MODEL_FALLBACKS];
       let okModel = null;
       for (const model of models) {
-        const r = await fetch(url, {
+        const sent = await fetchRateAware(url, {
           method: 'POST',
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ model, messages, max_tokens: maxTokens, stream: true })
         });
-        if (!r.ok) { errors.push(`${p.id} ${r.status}`); if (r.status === 429 || r.status === 403) await markExhausted(p.id, `stream ${r.status}`); continue; }
+        const r = sent.res;
+        if (!r.ok) {
+          if (sent.kind === 'daily') {
+            errors.push(`${p.id} 429 daily`);
+            await markExhausted(p.id, `429 daily: ${String(sent.text || '').slice(0, 120)}`);
+          } else {
+            errors.push(`${p.id} ${r.status}`);
+          }
+          continue;
+        }
         for await (const ev of sseEvents(r.body)) {
           if (!ev || ev === '[DONE]') continue;
           let data = null; try { data = JSON.parse(ev); } catch { continue; }
