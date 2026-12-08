@@ -1942,6 +1942,7 @@ app.post('/api/practice/start', async (req, res) => {
   const count = Math.min(Math.max(parseInt((req.body && req.body.count), 10) || 5, 3), 10);
   if (!topic) return res.status(400).json({ error: 'اكتب الموضوع اللي عايز تتدرب عليه' });
 
+  const threadId = typeof (req.body && req.body.thread_id) === 'string' && req.body.thread_id.trim() ? req.body.thread_id.trim().slice(0, 60) : null;
   const sessionId = 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   let questions = null;
   let source = 'ai';
@@ -1984,8 +1985,18 @@ app.post('/api/practice/start', async (req, res) => {
     return res.status(500).json({ error: 'تعذّر حفظ التدريب' });
   }
 
+  let turnId = null;
+  if (threadId) {
+    const userTurn = { turn_id: newId('t'), role: 'user', text: `عايز أتدرب على: ${topic}`, mode: 'practice', lesson: null, image: null, model: null, cached: null, source: null, status: 'ok', error: null, created_at: new Date().toISOString() };
+    const asstTurn = { turn_id: newId('t'), role: 'assistant', text: `تدريب على: ${topic} — ${questions.length} أسئلة`, mode: 'practice', lesson: null, image: null, model: null, cached: null, source, status: 'pending', error: null, created_at: new Date().toISOString(), practice_session_id: sessionId };
+    const rec = await recordTurns(threadId, userTurn, asstTurn);
+    turnId = rec.turn_id;
+  }
+
   res.json({
     session_id: sessionId,
+    thread_id: threadId,
+    turn_id: turnId,
     topic,
     source,
     count: questions.length,
@@ -2008,6 +2019,16 @@ app.post('/api/practice/check', async (req, res) => {
       if (ok) score++;
       return { index: i, chosen: Number.isInteger(chosen) ? chosen : null, correct_index: q.correctIndex, ok, explanation: q.explanation || '' };
     });
+    const threadId = typeof (req.body && req.body.thread_id) === 'string' && req.body.thread_id.trim() ? req.body.thread_id.trim().slice(0, 60) : null;
+    if (threadId) {
+      const t = await loadThread(threadId);
+      if (t) {
+        const turns = t.turns.map(turn => (turn && turn.practice_session_id === sessionId)
+          ? Object.assign({}, turn, { status: 'ok', text: `${turn.text} — النتيجة ${score}/${payload.questions.length}` })
+          : turn);
+        await saveThread(threadId, turns);
+      }
+    }
     res.json({ session_id: sessionId, topic: row.topic, score, total: payload.questions.length, results });
   } catch (e) {
     res.status(500).json({ error: 'تعذّر تصحيح التدريب' });
