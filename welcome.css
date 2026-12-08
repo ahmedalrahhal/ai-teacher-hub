@@ -1,6 +1,4 @@
 /* ═══ شاشة الترحيب: الكتاب بيفتح والاسم بيتكوّن، وبعدها بينزل على مكانه ═══ */
-/* الشاشة مش بتترسم غير لما welcome.js يقول: زائر راجع مكانش بيشوف لمحة قبل ما تتشال */
-.welcome:not(.wm-show){display:none}
 .welcome{
   position:fixed; inset:0; z-index:9990;
   display:grid; place-items:center;
@@ -134,3 +132,7 @@ html.wm-lock,html.wm-lock body{overflow:hidden !important; touch-action:none}
   font:inherit; font-size:15px; cursor:pointer;
 }
 .welcome-skip:focus-visible{outline:3px solid #fff; outline-offset:3px}
+
+/* شبكة أمان: لو الجافاسكريبت اتأخر أو وقع، الشاشة بتتشال لوحدها بعد 6 ثواني */
+@keyframes welcome-safe{to{opacity:0; visibility:hidden; pointer-events:none}}
+.welcome{animation:welcome-safe .35s ease-out 6s forwards}

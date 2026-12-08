@@ -10,7 +10,7 @@
 
   /* كل تحميل صفحة حقيقي بيشغّلها، والتنقل جوه التطبيق مش بيعيد تحميل الصفحة أصلاً،
      فمفيش إعادة تشغيل عند كل تنقل. مفيش مفتاح محفوظ، عشان مفيش لمحة ولا تخطّي بالغلط */
-  wrap.classList.add('wm-show');
+
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var started = Date.now();
