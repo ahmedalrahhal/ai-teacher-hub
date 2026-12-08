@@ -28,8 +28,8 @@
      الحجم بيتكتب على العنصر نفسه عشان الـ CSS مايحتاجش يعرف. */
   function syncSize() {
     var phone = window.innerWidth < 900;
-    SIZE = phone ? 48 : 60;
-    EDGE = phone ? 10 : 14;
+    SIZE = phone ? 44 : 60;
+    EDGE = phone ? 8 : 14;
     dock.style.width = SIZE + 'px';
     dock.style.height = SIZE + 'px';
     /* تغيّر العرض بفرق كبير والمكان اللي كان محفوظ ما بقاش منطقي: نرجّعه للبيت */
@@ -70,10 +70,15 @@
     var r = c.getBoundingClientRect();
     return r.height ? r.top : vh();
   }
+  /* على الموبايل جَتَر اليمين هو المكان الوحيد اللي مش فوق كلام، فالكتاب بيتحرك
+     فوق وتحت جواه بس. من 900 وطالع المساحة على اليمين واسعة فحر زي الأول. */
+  var GUTTER = 56;
   function limits() {
+    var phone = vw() < 900;
+    var rightX = Math.max(EDGE, vw() - SIZE - EDGE);
     return {
-      minX: EDGE,
-      maxX: Math.max(EDGE, vw() - SIZE - EDGE),
+      minX: phone ? rightX : EDGE,
+      maxX: rightX,
       minY: 62,
       maxY: Math.max(62, Math.min(tabTop(), composerTop()) - SIZE - GAP)
     };
@@ -87,7 +92,7 @@
     /* بنخزّن العرض اللي اتحفظ عليه المكان: من غيره، مكان محفوظ على 390 بيتفتح على 1280 في نص الكلام */
     orb.w = vw();
     try {
-      sessionStorage.setItem('fgOrbV2', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y), w: Math.round(vw()) }));
+      sessionStorage.setItem('fgOrbV3', JSON.stringify({ x: Math.round(orb.x), y: Math.round(orb.y), w: Math.round(vw()) }));
     } catch (e) {}
   }
 
@@ -242,7 +247,10 @@
     /* البداية: على اليمين في نص الشاشة، والذاكرة بتفوز */
     var b0 = limits();
     var savedPos = null;
-    try { savedPos = JSON.parse(sessionStorage.getItem('fgOrbV2') || 'null'); } catch (e) {}
+    /* المفتاح اتغيّر لـ V3: أي مكان محفوظ من نسخة قديمة (مكان على الشمال مثلاً)
+       بيتشال مرة واحدة، والكتاب بيرجع للبيت على اليمين. أي سحب بعد كده بيتحفظ عادي. */
+    try { savedPos = JSON.parse(sessionStorage.getItem('fgOrbV3') || 'null'); } catch (e) {}
+    try { sessionStorage.removeItem('fgOrbV2'); } catch (e) {}
     if (savedPos && typeof savedPos.x === 'number' && !widthJump(savedPos.w, vw())) {
       place(clamp(savedPos.x, b0.minX, b0.maxX), clamp(savedPos.y, b0.minY, b0.maxY));
     } else {

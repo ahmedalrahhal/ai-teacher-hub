@@ -213,6 +213,9 @@ html.a11y-contrast .composer .action-btn.active-btn .btn-text{color:var(--color-
 
 /* مساحة على اليمين للكتاب العايم تحت 900px: المحتوى مايمشيش تحته */
 @media (max-width:900px){
-  #mainContent{padding-right:62px}
-  body.th-ask #mainContent{padding-right:62px}
+  /* المحتوى في نص الشاشة: جَتَر متساوي على الناحيتين، والكتاب بيقعد في اليمين
+     اللي بيتسابهوله. الجَتَر = عرض الكتاب (44) + حافة (8) + 4 مسافة. */
+  #mainContent{padding-inline:0}
+  body.th-ask #mainContent{padding-inline:0}
+  .tab-panel{padding-inline:56px}
 }
