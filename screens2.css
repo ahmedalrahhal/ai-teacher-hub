@@ -871,3 +871,10 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
 /* الخانة الكبيرة في بطاقة الإحصائيات: النص بيقعد على سطر واحد، ولو طال بيصغر
    شوية بدل ما يلف سطرين ويكسر شكل الأربع خانات */
 .dstat-num.is-long{font-size:1rem !important; letter-spacing:-.2px; white-space:nowrap}
+
+/* حالة خطأ بدل لوحة أصفار: رسالة واضحة وزرار يحاول تاني */
+.dash-error{margin:14px 0;padding:18px 16px;border:1px solid var(--br-hi);border-radius:var(--r-lg);background:var(--bg2);text-align:center}
+.dash-error-title{font-weight:900;color:var(--txt-1);margin-bottom:6px;font-size:.95rem}
+.dash-error-sub{font-size:.82rem;color:var(--txt-3);margin-bottom:14px;line-height:1.8}
+.dash-error-retry{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--br-hi);background:var(--ink-d);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.dash-error-retry:hover{background:var(--ink-m)}

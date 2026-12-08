@@ -906,6 +906,37 @@ function setStatNum(el, text) {
   el.classList.toggle('is-long', String(text).length > 5);
 }
 
+/* لو الطلب فشل مبنعرضش لوحة أصفار: بنعرض رسالة وزرار يحاول تاني */
+function ensureDashErrorHost(id, beforeEl) {
+  let host = document.getElementById(id);
+  if (!host) {
+    host = document.createElement('div');
+    host.id = id;
+    host.className = 'hidden';
+    if (beforeEl && beforeEl.parentNode) beforeEl.parentNode.insertBefore(host, beforeEl);
+    else return null;
+  }
+  return host;
+}
+function showDashError(host, message, retry) {
+  if (!host) return;
+  host.innerHTML = '<div class="dash-error" role="alert">'
+    + '<div class="dash-error-title">مقدرناش نجيب بياناتك</div>'
+    + '<div class="dash-error-sub">' + escapeHtml(message || 'حصل خطأ في الاتصال، جرّب تاني.') + '</div>'
+    + '<button type="button" class="dash-error-retry">حاول تاني</button>'
+    + '</div>';
+  host.classList.remove('hidden');
+  const btn = host.querySelector('.dash-error-retry');
+  if (btn && typeof retry === 'function') {
+    btn.addEventListener('click', () => { host.classList.add('hidden'); host.innerHTML = ''; retry(); });
+  }
+}
+function clearDashError(host) {
+  if (!host) return;
+  host.classList.add('hidden');
+  host.innerHTML = '';
+}
+
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 regeneratePlanBtn.addEventListener('click', () => {
   plannerResultCard.classList.add('hidden');
@@ -1099,6 +1130,9 @@ async function renderSchoolDashboard() {
   if (!currentUser) { schoolLoginCta.classList.remove('hidden'); return; }
   if (currentUser.role !== 'school_admin') { schoolWrongRoleCta.classList.remove('hidden'); return; }
 
+  const errHost = ensureDashErrorHost('schoolErrorHost', schoolContent);
+  clearDashError(errHost);
+
   try {
     const res = await fetch('/api/school/dashboard');
     const data = await res.json();
@@ -1123,8 +1157,9 @@ async function renderSchoolDashboard() {
       ? data.students.map(s => renderSchoolPersonRow(s, true)).join('')
       : `<p class="school-list-empty">لسه مفيش طلاب مسجّلين بالمدرسة دي</p>`;
   } catch (err) {
-    schoolContent.classList.remove('hidden');
-    schoolWelcome.textContent = ` ${err.message || 'حصل خطأ، حاول تاني'}`;
+    /* مش بنكمل بلوحة أصفار: المحتوى بيتخفي والرسالة بتظهر مكانه */
+    schoolContent.classList.add('hidden');
+    showDashError(errHost, err.message, renderSchoolDashboard);
   }
 }
 
