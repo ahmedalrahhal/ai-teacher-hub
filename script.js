@@ -329,8 +329,17 @@ updateRegFieldsVisibility(); // الدور الافتراضي "طالب"
 let schoolsListLoaded = false;
 async function loadSchoolsList() {
   if (schoolsListLoaded) return;
+  /* رسالة الفشل جوه بلوك المدرسة نفسها، عشان تختفي وتظهر معاه حسب الدور */
+  let errHost = document.getElementById('regSchoolsErrorHost');
+  if (!errHost && regSchoolSelectWrap) {
+    errHost = document.createElement('div');
+    errHost.id = 'regSchoolsErrorHost';
+    regSchoolSelectWrap.appendChild(errHost);
+  }
+  clearDashError(errHost);
   try {
     const res = await fetch('/api/schools');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     (data.schools || []).forEach(s => {
       const opt = document.createElement('option');
@@ -338,7 +347,10 @@ async function loadSchoolsList() {
       regSchoolSelect.appendChild(opt);
     });
     schoolsListLoaded = true;
-  } catch {}
+  } catch (err) {
+    /* قايمة فاضية معناها "مفيش مدارس" للطالب، وهي مش كده: الطلب هو اللي وقع */
+    showDashError(errHost, err.message, loadSchoolsList);
+  }
 }
 
 loginForm.addEventListener('submit', async (e) => {
@@ -1727,6 +1739,7 @@ const SOON_FEATURE_KEY = 'pdf_meeting';
 async function renderSoonPage() {
   try {
     const res = await fetch(`/api/feature-interest/count?feature=${SOON_FEATURE_KEY}`);
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     soonInterestCount.textContent = data.count;
     if (data.registered) {
@@ -1736,7 +1749,11 @@ async function renderSoonPage() {
       soonNotifyBtn.textContent = ' أعلمني لما تتاح';
       soonNotifyBtn.disabled = false;
     }
-  } catch {}
+  } catch (err) {
+    /* العدد اللي مش معروف مينفعش يبان صفر: بنحط شرطة وبنقول إننا مقدرناش */
+    soonInterestCount.textContent = '—';
+    appendBlockError(soonInterestCount, 'مقدرناش نجيب عدد المهتمين دلوقتي.', renderSoonPage);
+  }
 }
 
 soonNotifyBtn.addEventListener('click', async () => {
