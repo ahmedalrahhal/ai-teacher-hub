@@ -42,8 +42,19 @@
   /* المسطرة أعرض شوية على الموبايل عشان تبان تحت الصباع */
   .a11y-reading-ruler{ height: 46px; }
 
-  /* المؤشر الكبير مالوش معنى باللمس */
-  html.a11y-big-cursor, html.a11y-big-cursor *{ cursor: auto !important; }
+  /* المؤشر الكبير بيشتغل على الحاجات اللي بتتضغط بس، والنص بيفضل بمؤشره العادي */
+  html.a11y-big-cursor a,
+  html.a11y-big-cursor button,
+  html.a11y-big-cursor [role="switch"],
+  html.a11y-big-cursor [role="button"],
+  html.a11y-big-cursor summary,
+  html.a11y-big-cursor label,
+  html.a11y-big-cursor input[type="checkbox"],
+  html.a11y-big-cursor input[type="radio"],
+  html.a11y-big-cursor select,
+  html.a11y-big-cursor .acc-sw{
+    cursor: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 32 32'><path d='M10 3c-1.2 0-2.2 1-2.2 2.2v13.1l-1.6-1.6c-.9-.9-2.3-.9-3.2 0-.9.9-.9 2.3 0 3.2l6.4 6.6c.9 1 2.2 1.5 3.5 1.5h6.3c2.9 0 5.3-2.4 5.3-5.3v-6.8c0-1.2-1-2.2-2.2-2.2s-2.2 1-2.2 2.2v-.9c0-1.2-1-2.2-2.2-2.2s-2.2 1-2.2 2.2V9.9c0-1.2-1-2.2-2.2-2.2s-2.2 1-2.2 2.2V5.2C12.2 4 11.2 3 10 3z' fill='%23000' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/></svg>") 8 3, pointer !important;
+  }
 
   /* أهداف لمس أكبر في الصفحة نفسها */
   .nav-pill{ min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
