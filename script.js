@@ -888,15 +888,15 @@ function arCount(n, forms) {
   return v + ' ' + arPlural(v, forms);
 }
 
-/* بطاقة إحصائية: الرقم والاسم لازم يتفقوا، والمثنى والصفر ليهم شكلهم
-   ("طالبان" و"لا معلمين") بدل رقم وتحته اسم مفرد */
-function arStat(n, forms, zeroLabel) {
+/* بطاقة إحصائية: الخانة الكبيرة فيها العدد بس، والاسم الصغير تحتها هو التصنيف.
+   العدد نفسه بيتفق مع الاسم: معلمان، 3 معلمين، 11 معلمًا، ولا معلمين. */
+function arStatBig(n, forms, zeroText) {
   const v = Math.abs(Number(n) || 0);
-  if (v === 0) return ['لا', zeroLabel || forms[2]];
-  if (v === 1) return ['1', forms[0]];
-  if (v === 2) return [forms[1], ''];
-  if (v <= 10) return [String(v), forms[2]];
-  return [String(v), forms[3]];
+  if (v === 0) return zeroText || ('لا ' + forms[2]);
+  if (v === 1) return '1 ' + forms[0];
+  if (v === 2) return forms[1];
+  if (v <= 10) return v + ' ' + forms[2];
+  return v + ' ' + forms[3];
 }
 
 generatePlanBtn.addEventListener('click', generateStudyPlan);
@@ -1099,16 +1099,13 @@ async function renderSchoolDashboard() {
 
     schoolContent.classList.remove('hidden');
     schoolWelcome.textContent = ` ${data.school.name}`;
-    const stTeachers = arStat(data.stats.totalTeachers, ['معلم', 'معلمان', 'معلمون', 'معلمًا'], 'معلمين');
-    const stStudents = arStat(data.stats.totalStudents, ['طالب', 'طالبان', 'طلاب', 'طالبًا'], 'طلاب');
-    const stActive = arStat(data.stats.activeToday, ['نشط النهاردة', 'نشطان النهاردة', 'نشطين النهاردة', 'نشط النهاردة'], 'حد نشط النهاردة');
-    schoolTeachersNum.textContent = stTeachers[0];
-    if (schoolTeachersLabel) schoolTeachersLabel.textContent = stTeachers[1];
-    schoolStudentsNum.textContent = stStudents[0];
-    if (schoolStudentsLabel) schoolStudentsLabel.textContent = stStudents[1];
-    schoolActiveNum.textContent = stActive[0];
-    if (schoolActiveLabel) schoolActiveLabel.textContent = stActive[1];
+    schoolTeachersNum.textContent = arStatBig(data.stats.totalTeachers, ['معلم', 'معلمان', 'معلمين', 'معلمًا'], 'لا معلمين');
+    schoolStudentsNum.textContent = arStatBig(data.stats.totalStudents, ['طالب', 'طالبان', 'طلاب', 'طالبًا'], 'لا طلاب');
+    schoolActiveNum.textContent = arStatBig(data.stats.activeToday, ['نشط', 'نشطان', 'نشطين', 'نشط'], 'لا حد');
     schoolAvgStreakNum.textContent = arCount(data.stats.avgStreak, ['يوم', 'يومان', 'أيام', 'يوم']);
+    if (schoolTeachersLabel) schoolTeachersLabel.textContent = 'المعلمون';
+    if (schoolStudentsLabel) schoolStudentsLabel.textContent = 'الطلاب';
+    if (schoolActiveLabel) schoolActiveLabel.textContent = 'النهاردة';
     if (schoolAvgStreakLabel) schoolAvgStreakLabel.textContent = 'متوسط السلسلة';
 
     schoolTeachersList.innerHTML = data.teachers.length
