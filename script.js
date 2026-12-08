@@ -2008,7 +2008,27 @@ function inlineMd(str) {
   return mathInline(html);
 }
 
-function formatAiText(raw) {
+// ── رسم المعادلات: KaTeX محلي، ولو فشل أي جزء بيرجع نص عادي ──
+function renderMathHtml(html) {
+  if (!window.katex || !html) return html;
+  const draw = (tex, display) => {
+    try {
+      return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, output: 'html' });
+    } catch (e) {
+      return display ? ('$$' + tex + '$$') : ('$' + tex + '$');
+    }
+  };
+  let out = String(html);
+  out = out.replace(/\$\$([^$]{1,400})\$\$/g, (m, t) => draw(t, true));
+  out = out.replace(/\\\[([\s\S]{1,400}?)\\\]/g, (m, t) => draw(t, true));
+  out = out.replace(/\\\(([\s\S]{1,400}?)\\\)/g, (m, t) => draw(t, false));
+  out = out.replace(/(^|[^\\$])\$([^$\n]{1,200})\$/g, (m, p, t) => p + draw(t, false));
+  return out;
+}
+
+function formatAiText(raw) { return renderMathHtml(formatAiTextRaw(raw)); }
+
+function formatAiTextRaw(raw) {
   let t = String(raw || '')
     .replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
