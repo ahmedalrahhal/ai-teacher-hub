@@ -286,7 +286,7 @@ async function isExhausted(provider) {
 const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
 
 // ── حارس اللغة: ممنوع كلمة لاتينية داخل إجابة عربية (غير الرموز والوحدات) ──
-const PROMPT_VERSION = 'v3-arabic-only';
+const PROMPT_VERSION = 'v4-latex';
 const LATIN_ALLOW = new Set(['kg','cm','mm','km','ml','hz','ph','dna','rna','atp','n','j','w','v','a','f','m','s','g','l','c','k','mol','pa','sin','cos','tan','log','ln','x','y','z','ohm','ml','gm','mmhg','nm','kj','kw','kwh']);
 function latinWordsIn(text) {
   const words = String(text || '').match(/[A-Za-z][A-Za-z0-9/²³.\-]*/g) || [];
