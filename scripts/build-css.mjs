@@ -52,6 +52,7 @@ const BUNDLES = [
       'thread-history.css',
       'welcome.css',
       'styles/tail.css',
+      'styles/system.css',
     ],
   },
   {
@@ -63,6 +64,7 @@ const BUNDLES = [
       'design.css',
       'a11y-extra.css',
       'styles/accessibility-core.css',
+      'styles/system.css',
     ],
   },
 ];

@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════════════════════════
+   نظام التصميم v1.0 — طبقة التوكنز (المصدر الوحيد للألوان)
+
+   قبل الملف ده، نفس اللون كان متعرّف في تلات ملفات بقيم متقاربة ومش متطابقة:
+   tokens.css (البالِت القديم: تركواز #0E6E63 ونحاس #D08A4E)، palette-emerald.css،
+   وstyles/tail.css (طبقة هوية d4). الكومبوننتس كانت بتقرا أسماء زي --color-brand
+   و--color-lime، واللي بيفوز هو آخر ملف في ترتيب الـ cascade، فالقيمة النهائية كانت
+   محصلة ترتيب ملفات مش قرار تصميم.
+
+   من هنا: الدرجات بتتعرّف مرة واحدة بأسماء عائلات (lime / orange / neutral)،
+   والأسماء القديمة بتتحوّل عليها بمتغير واحد. لو الدرجة اتغيّرت، بتتغيّر في سطر واحد
+   وبس، وكل الشاشات بتمشي وراها.
+
+   المرجع: شيت «ai teacher hub — نظام التصميم v1.0» المعتمد في 8 ديسمبر 2026.
+   الملف ده ألوان بس: ما بيمسّش أي عنصر ولا بيغيّر أي مقاس. التايب والمسافات
+   والمكوّنات بييجوا في الباتشات اللي بعده.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root{
+  /* ── الليموني: الهوية والإبراز. مش لون نص على ورق. ── */
+  --color-lime-50:  #F7FEE0;
+  --color-lime-100: #EEFCC4;
+  --color-lime-200: #E2F89B;
+  --color-lime-300: #D6F56F;
+  --color-lime-400: #C9F24D;   /* الدرجة اللي على الموقع */
+  --color-lime-500: #B2DB2B;
+  --color-lime-600: #8FB41D;
+  --color-lime-700: #6B8A16;
+  --color-lime-800: #47600F;
+  --color-lime-900: #2C3D00;   /* أي نص فوق ليموني */
+
+  /* ── البرتقالي: الأفعال واللمعة. 700 هو لون الأفعال (5.56:1 على الأبيض)،
+        و500 للزينة بس (2.6:1 مع الأبيض، فما بيشيلش نص أبيض أبدًا). ── */
+  --color-orange-50:  #FFF4EC;
+  --color-orange-100: #FFE4D1;
+  --color-orange-200: #FFC8A6;
+  --color-orange-300: #FFA875;
+  --color-orange-400: #FF8C4F;
+  --color-orange-500: #FF7A33;
+  --color-orange-600: #E45C14;
+  --color-orange-700: #B4440F;
+  --color-orange-800: #8A340B;
+  --color-orange-900: #5E2407;
+
+  /* ── الحياد الدافي: النص والأسطح. مش رمادي بارد. ── */
+  --color-neutral-950: #141712;
+  --color-neutral-900: #191C18;
+  --color-neutral-800: #2A2924;
+  --color-neutral-700: #3F3D37;
+  --color-neutral-600: #5A5850;
+  --color-neutral-500: #6E6C63;
+  --color-neutral-400: #A8A69B;
+  --color-neutral-300: #D2D0C5;
+  --color-neutral-200: #E6E4DB;
+  --color-neutral-100: #F4F4EE;
+  --color-neutral-50:  #FBFBF6;
+  --color-neutral-0:   #FFFFFF;
+
+  /* ═══ الأدوار ═══
+     الأسماء القديمة بتفضل زي ما هي عشان كل الكومبوننتس اللي بتقراها تكمل شغالة،
+     بس قيمتها بقت إشارة للعائلة. مفيش hex في أي كومبوننت من هنا ورايح. */
+
+  /* الورق والحبر */
+  --color-bg:            var(--color-neutral-0);
+  --color-surface:       var(--color-neutral-0);
+  --color-surface-2:     var(--color-neutral-50);
+  --color-paper-bright:  var(--color-neutral-0);
+
+  --color-ink-0:         var(--color-neutral-950);
+  --color-ink-1:         var(--color-neutral-900);
+  --color-ink-2:         var(--color-neutral-800);
+  --color-ink-3:         var(--color-neutral-700);
+  --color-ink-soft:      var(--color-neutral-600);
+  --color-ink-mid:       var(--color-neutral-800);
+  --color-ink-neutral:   var(--color-neutral-700);
+
+  /* الفعل: البرتقالي الغامق */
+  --color-brand:         var(--color-orange-700);
+  --color-brand-deep:    var(--color-orange-800);
+  --color-brand-deeper:  var(--color-orange-900);
+  --color-on-brand:      #FFFFFF;
+
+  /* اللمعة: البرتقالي الفاتح */
+  --color-copper:        var(--color-orange-500);
+  --color-copper-deep:   var(--color-orange-700);
+  --color-copper-soft:   var(--color-orange-200);
+  --color-copper-tint:   rgba(255,122,51,.16);
+  --color-copper-ink:    var(--color-orange-900);
+  --color-copper-ink-2:  var(--color-orange-800);
+
+  /* الاختيار والتظليل: الليموني */
+  --color-lime:          var(--color-lime-400);
+  --color-lime-tint:     var(--color-lime-100);
+  --color-lime-ink:      var(--color-lime-900);
+  --color-brand-tint:    rgba(201,242,77,.42);
+
+  /* الخطوط والحدود */
+  --color-border:        var(--color-neutral-200);
+  --color-border-strong: var(--color-neutral-300);
+  --color-sand-line:     var(--color-neutral-200);
+  --color-rule:          rgba(25,28,24,.10);
+  --color-rule-faint:    rgba(25,28,24,.05);
+  --color-focus:         rgba(180,68,15,.34);
+
+  /* أسماء قديمة لسه الكومبوننتس بتقراها — كلها بتشاور على نفس العائلات */
+  --txt-1: var(--color-neutral-900);
+  --txt-2: var(--color-neutral-600);
+  --txt-3: var(--color-neutral-500);
+  --txt-d: #FFFFFF;
+  --teal-text: var(--color-lime-900);
+  --bg-card: var(--color-neutral-0);
+  --br: var(--color-neutral-200);
+  --br-hi: var(--color-neutral-300);
+  --ink-d: var(--color-neutral-900);
+  --ink-m: var(--color-neutral-800);
+  --ink-l: var(--color-neutral-600);
+  --ink-xl: var(--color-neutral-100);
+  --ink-g: rgba(25,28,24,.14);
+  --sand-d: var(--color-orange-800);
+  --sand-m: var(--color-orange-700);
+  --sand-l: var(--color-lime-400);
+  --sand-xl: var(--color-lime-100);
+  --sand-g: rgba(201,242,77,.28);
+  --accent: var(--color-orange-700);
+  --accent-deep: var(--color-orange-800);
+  --emerald: var(--color-orange-700);
+  --emerald-deep: var(--color-orange-800);
+  --emerald-mid: var(--color-orange-700);
+  --a11y-accent: var(--color-orange-800);
+}
+
+/* ── الوضع عالي التباين: بيغلب أي إعادة تعريف قبله، فبنتأكد إنه بيفضل شغال
+      بعد ما الطبقة دي بقت آخر حاجة في الـ cascade. القيم بقت من الحبر مش
+      من التركواز القديم. ── */
+@media (prefers-contrast:high){
+  :root{
+    --br: rgba(25,28,24,.55);
+    --br-hi: rgba(25,28,24,.85);
+    --color-border: var(--color-neutral-400);
+    --color-border-strong: var(--color-neutral-500);
+    --color-ink-soft: var(--color-neutral-700);
+    --color-rule: rgba(25,28,24,.22);
+  }
+}
