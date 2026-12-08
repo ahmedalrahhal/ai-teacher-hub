@@ -129,11 +129,19 @@ body.th-ask .floaters{display:none}
 .th-send{background:linear-gradient(160deg,#0A4F47,#063B36); color:#FBFAF7; border-color:transparent}
 .th-send[disabled]{opacity:.45; cursor:default}
 
-@media (min-width:901px){
-  .thread-root{width:min(760px,92vw); margin:0 auto; padding-inline:0; padding-top:178px}
+/* تابلت ولابتوب: المحادثة عمود مقروء، والشريط على نفس العمود */
+@media (min-width:768px){
+  .thread-root{width:min(680px,92vw); margin:0 auto; padding-inline:0; padding-top:96px}
   .composer{
     inset-inline:auto; left:50%; transform:translateX(-50%);
-    width:min(760px,92vw); border-radius:22px 22px 0 0;
+    width:min(680px,92vw); border-radius:22px 22px 0 0;
   }
-  .bubble{max-width:min(76%,640px)}
+  .bubble{max-width:84%}
+  .turn.ai .bubble{width:min(100%,560px)}
+  .thread{gap:12px}
+}
+@media (min-width:901px){
+  .thread-root{width:min(680px,92vw); padding-top:128px}
+  .composer{width:min(680px,92vw)}
+  .bubble{max-width:84%}
 }
