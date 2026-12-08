@@ -302,11 +302,21 @@ const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خل�
 const PHOTO_RATE_MESSAGE = 'الصور محتاجة شوية وقت بين كل صورة، جرّب تاني بعد دقيقة.';
 
 // ── حارس اللغة: ممنوع كلمة لاتينية داخل إجابة عربية (غير الرموز والوحدات) ──
-const PROMPT_VERSION = 'v9-worked-solution';
+const PROMPT_VERSION = 'v10-no-invented-numbers';
 const LATIN_ALLOW = new Set(['kg','cm','mm','km','ml','hz','ph','dna','rna','atp','n','j','w','v','a','f','m','s','g','l','c','k','mol','pa','sin','cos','tan','log','ln','x','y','z','ohm','ml','gm','mmhg','nm','kj','kw','kwh']);
 function latinWordsIn(text) {
   const words = String(text || '').match(/[A-Za-z][A-Za-z0-9/²³.\-]*/g) || [];
   return [...new Set(words.filter(w => /[A-Za-z]{3,}/.test(w) && !LATIN_ALLOW.has(w.toLowerCase())))];
+}
+
+// رد توضيحي: سؤال قصير بدل بنية الرد الكاملة. ده مايتخزّنش في الكاش
+// عشان لو الطالب وضّح سؤاله بعدها ياخد إجابة حقيقية مش نفس السؤال التوضيحي.
+function isClarification(answer) {
+  const t = String(answer || '').trim();
+  if (!t) return true;
+  if (/الإجابة المختصرة|الحل الكامل|^\s*\d\.\s/m.test(t)) return false;
+  if (t.length > 600) return false;
+  return /[؟?]\s*$/.test(t) || t.length < 220;
 }
 
 // ── كاش الإجابات ──
@@ -532,9 +542,15 @@ function answerStructure(mode) {
 ## بنية الرد — إلزامية
 1. **الإجابة المختصرة** — سطر أو سطرين بس، الإجابة المباشرة على السؤال من غير مقدمة.
 2. **الخطوات** — من 3 لـ 6 خطوات مرقّمة، كل خطوة سطر واحد يوضّح السبب مش النتيجة بس.
-3. **الحل الكامل** — نفس طريقة القسم 2 مطبّقة على سؤال الطالب نفسه، بنفس أرقامه ومعطياته بالظبط، وكل كمية معاها وحدتها الصحيحة: الرمز اللاتيني جوه المعادلة، والوحدة مكتوبة بالكلام في الشرح. ممنوع تغيّر أرقام السؤال أو تحل مسألة تانية مكانه.
-   - لو السؤال مفيهوش أرقام (سؤال مفهومي أو تعريف)، القسم ده يبقى مثال توضيحي بالأرقام، وده مسموح لأنه مفيش معطيات تتطبّق.
+3. **الحل الكامل** — القسم ده للسؤال اللي فيه أرقام ومعطيات بس: نفس طريقة القسم 2 مطبّقة على سؤال الطالب نفسه، بنفس أرقامه ومعطياته بالظبط، وكل كمية معاها وحدتها الصحيحة: الرمز اللاتيني جوه المعادلة، والوحدة مكتوبة بالكلام في الشرح. ممنوع تغيّر أرقام السؤال أو تحل مسألة تانية مكانه.
+   - لو السؤال مفيهوش أرقام (سؤال مفهومي أو تعريف): **متحطش القسم ده خالص**. ممنوع تعوّض بأرقام من عندك أو تحل مسألة مخترعة.
+   - لو حابب توضّح بمثال في الحالة دي، اكتبه تحت عنوان صريح **مثال (أرقام توضيحية مش من سؤالك)** وأول سطر فيه يقول إن الأرقام دي للتوضيح بس ومش من سؤال الطالب.
 4. **مثال تاني (اختياري)** — بس لو هيعلّم حاجة القسم 3 ماوضحهاش، وبعنوان صريح "مثال تاني مختلف" عشان الطالب ميفتكرش إنه حل سؤاله. متحطش مثال في مكان الحل.
+
+## قواعد ثابتة
+- **ممنوع تختلق أرقام أو معطيات أو مسألة من عندك.** أي رقم في الرد لازم يكون جاي من سؤال الطالب، أو من مثال مكتوب فوقه إنه توضيحي.
+- لو السؤال مش واضح أو ناقص لدرجة إنك مش عارف المطلوب بالظبط، اسأل **سؤال توضيحي واحد قصير** واقف. من غير بنية الرد، ومن غير أي مثال أو حل جنبه.
+- الإملاء والهمزات: عربي فصيح سليم (أسئلة، إجابة، مسألة، مُعطى، مساحة، شيّك). راجع العناوين والهمزات قبل ما تبعت. ممنوع أي كلمة إنجليزي في الشرح.
 - آخر ناتج رقمي في القسم 1 لازم يطابق آخر ناتج في القسم 3 لما السؤال فيه أرقام. لو مش متطابقين يبقى فيه غلط، راجع الحل قبل ما تكتب.
 ممنوع: مقدمة ترحيبية، إعادة صياغة السؤال، أو خاتمة طويلة. ابدأ بالإجابة فوراً.`;
   if (mode === 'summarize') {
@@ -1545,6 +1561,7 @@ app.post('/ask-ai', async (req, res) => {
       const bad = latinWordsIn(answer);
       if (bad.length) console.warn('skip cache, latin words:', bad.slice(0, 5).join(','));
       else if (numericMismatch) console.warn('skip cache: numeric mismatch');
+      else if (isClarification(answer)) console.warn('skip cache: clarification');
       else writeCache(cacheKey, answer, usedModel);
     }
 
@@ -1822,7 +1839,7 @@ app.post('/ask-ai/stream', async (req, res) => {
         acc = (fixed && workedNumbersCheck(fixed).ok) ? fixed : dropWorkedSection(acc);
         send({ replace: acc });
       }
-      if (cacheKey && acc.trim() && !latinWordsIn(acc).length && !numericMismatch) writeCache(cacheKey, acc, ai.model);
+      if (cacheKey && acc.trim() && !latinWordsIn(acc).length && !numericMismatch && !isClarification(acc)) writeCache(cacheKey, acc, ai.model);
       const userTurn = { turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: cleanMode, lesson: lesson || null, image: null, model: null, cached: null, source: null, status: 'ok', error: null, created_at: new Date().toISOString() };
       const asstTurn = { turn_id: newId('t'), role: 'assistant', text: acc, mode: cleanMode, lesson: lesson || null, image: null, model: ai.model, cached: false, source: 'ai', status: 'ok', error: null, created_at: new Date().toISOString() };
       const rec = await recordTurns(threadId, userTurn, asstTurn);
