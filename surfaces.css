@@ -5,8 +5,8 @@
    مفيش لون جديد، ومفيش تغيير في الترتيب أو الهيكل.
    ============================================================ */
 
-/* ── 1. الأسطح: الكارت أبيض بحدود واضحة وظل بيشيله عن الصفحة ── */
-.card,
+/* ── 1. الأسطح: الكارت أبيض بحدود واضحة وظل بيشيله عن الصفحة ──
+   .card مش هنا: سطحه بقى في styles/tail.css، وده بيخص البطاقات التانية */
 .dstat-card,
 .lesson-grid-card,
 .badge-card,
@@ -18,7 +18,6 @@
   border:1px solid var(--br-hi) !important;
   box-shadow:0 1px 2px rgba(11,26,22,.07), 0 20px 38px -30px rgba(11,26,22,.8) !important;
 }
-.card:hover,
 .dstat-card:hover{
   box-shadow:0 1px 2px rgba(11,26,22,.08), 0 26px 44px -30px rgba(11,26,22,.85) !important;
 }

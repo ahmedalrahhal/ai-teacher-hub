@@ -1,2 +1,19 @@
 /* خانة رفع الصورة: مخفية بصريًا لكن موجودة في شجرة الوصول عشان تتقدر تتجرب وتتاخد بالكيبورد */
   #imageInput.vh-file { position:absolute; width:2px; height:2px; opacity:0.01; border:0; padding:0; margin:-1px; overflow:hidden; }
+
+/* ═══ الكارت: التعريف الوحيد ═══
+   قبل كده: core.css وdesign.css وrefine.css وsurfaces.css كل واحد كان بيعرّف سطح
+   الكارت بقيم مختلفة، وآخر واحد بيفوز بـ!important. النتيجة إن الشكل النهائي كان
+   محصلة ترتيب ملفات مش قرار تصميم. من هنا القيم بتيجي من tokens.css وبس. */
+.card{
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-pad);
+  box-shadow: var(--card-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: box-shadow var(--motion-base) var(--ease-out),
+              border-color var(--motion-base) var(--ease-out);
+}
+.card:hover{ box-shadow: var(--card-shadow-hover); }

@@ -26,13 +26,7 @@
 }
 .card-header h2, .card-header h3{font-size: var(--fs-h3); letter-spacing: -.1px}
 
-/* ── الكروت: ورقة بيضا نضيفة، حدود واضحة، مفيش تدرجات جوه الكارت ── */
-.card{
-  background: var(--card-bg);
-  border: 1px solid var(--rule) !important;
-  border-radius: var(--radius-lg) !important;
-  padding: var(--sp-4) !important;
-}
+/* ── الكروت: سطحها بقى متعرّف مرة واحدة في styles/tail.css ── */
 .card::before{opacity:.85}
 .card + .card{margin-top: var(--sp-3)}
 

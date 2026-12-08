@@ -73,8 +73,8 @@ body{color:var(--txt-1)}
   .stat{padding:10px 14px !important}
   .stat-num{font-size:1.25rem !important}
 }
-/* ── الكروت: أبيض، حد رقيق، ظل واحد خفيف ── */
-.card,
+/* ── الكروت: أبيض، حد رقيق، ظل واحد خفيف ──
+   .card مش في القايمة دي: سطحه بقى متعرّف مرة واحدة في styles/tail.css */
 .response-card,
 .lesson-card,
 .lesson-grid-card,
@@ -85,7 +85,7 @@ body{color:var(--txt-1)}
   box-shadow:0 1px 2px rgba(11,26,22,.04) !important;
   backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
 }
-.card{border-radius:var(--radius-lg) !important; padding:22px !important}
+/* .card اتشال من القايمة فوق: سطحه بقى في styles/tail.css */
 .card-header{margin-bottom:16px !important}
 .card-label{font-size:.95rem !important; font-weight:800 !important; color:var(--txt-1) !important}
 .card-label em{font-weight:600 !important; color:var(--txt-3) !important; font-size:.82rem !important}
