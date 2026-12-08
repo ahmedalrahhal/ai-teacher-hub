@@ -1770,6 +1770,7 @@ async function askAI(mode) {
             let ev = null;
             try { ev = JSON.parse(line.slice(5).trim()); } catch { continue; }
             if (ev.d) { acc += ev.d; if (Date.now() - paintedAt > 45) paint(); }
+            else if (typeof ev.replace === 'string') { acc = ev.replace; paint(); }
             else if (ev.error) failed = ev.error;
           }
         }

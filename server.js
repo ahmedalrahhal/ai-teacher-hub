@@ -257,7 +257,7 @@ async function isExhausted(provider) {
 const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
 
 // ── حارس اللغة: ممنوع كلمة لاتينية داخل إجابة عربية (غير الرموز والوحدات) ──
-const PROMPT_VERSION = 'v8-units-and-history';
+const PROMPT_VERSION = 'v9-worked-solution';
 const LATIN_ALLOW = new Set(['kg','cm','mm','km','ml','hz','ph','dna','rna','atp','n','j','w','v','a','f','m','s','g','l','c','k','mol','pa','sin','cos','tan','log','ln','x','y','z','ohm','ml','gm','mmhg','nm','kj','kw','kwh']);
 function latinWordsIn(text) {
   const words = String(text || '').match(/[A-Za-z][A-Za-z0-9/²³.\-]*/g) || [];
@@ -362,6 +362,94 @@ function gradeBandText(lesson) {
   return `\n## مستوى الطالب\n- الصف: ${g}\n- ${band}\n`;
 }
 
+// ── فحص اتفاق أرقام "الحل الكامل" مع "الإجابة المختصرة" ──
+// الهدف: لو القسم 3 حلّ مسألة بأرقام غير أرقام الطالب، ده غلط لازم يتلقط مش يتشحن.
+function normDigits(s) {
+  return String(s || '')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
+
+const WORKED_NAMES = /^(الحل الكامل|مثال محلول)(\s|—|:|$)/;
+const SECOND_NAMES = /^(مثال تاني)/;
+const SHORT_NAMES = /^(الإجابة المختصرة|الخلاصة|نص المسألة)/;
+
+function numbersIn(s) {
+  // بنشيل ترقيم السطور (1. / 2) ) عشان أرقام الترقيم متتحسبش كمعطيات
+  const cleaned = String(s || '').split('\n').map(l => l.replace(/^\s*\d+\s*[.)]\s+/, '')).join('\n');
+  return (cleaned.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => isFinite(n));
+}
+
+// بنقسّم الرد لسكشنز على أساس عناوين السطور، مش على أساس أول كلمة في النص،
+// عشان كلمة زي "الحل الكامل" لو جت جوه الشرح متقطعش الرد.
+function sectionsOf(t) {
+  const lines = String(t || '').split('\n');
+  const out = [];
+  let cur = { key: null, lines: [] };
+  for (const line of lines) {
+    const plain = line.replace(/\*\*/g, '').replace(/^\s*\d+\s*[.)]\s*/, '').replace(/^\s*[-–—]\s*/, '').trim();
+    let key = null;
+    if (SHORT_NAMES.test(plain)) key = 'short';
+    else if (WORKED_NAMES.test(plain)) key = 'worked';
+    else if (SECOND_NAMES.test(plain)) key = 'second';
+    if (key) { out.push(cur); cur = { key, lines: [plain] }; }
+    else cur.lines.push(line);
+  }
+  out.push(cur);
+  return out;
+}
+
+// { applicable, ok, primary, worked }
+function workedNumbersCheck(answer) {
+  const t = normDigits(answer);
+  const secs = sectionsOf(t);
+  const short = secs.find(s => s.key === 'short');
+  const wIdx = secs.findIndex(s => s.key === 'worked');
+  if (!short || wIdx < 0) return { applicable: false, ok: true };
+  let workedLines = [];
+  for (let i = wIdx; i < secs.length; i++) {
+    if (i > wIdx && secs[i].key) break;
+    workedLines = workedLines.concat(secs[i].lines);
+  }
+  const shortNums = numbersIn(short.lines.join('\n'));
+  if (!shortNums.length) return { applicable: false, ok: true };   // سؤال مفهومي: مفيش أرقام تتطبّق
+  const primary = shortNums[0];
+  const workedNums = numbersIn(workedLines.join('\n'));
+  const ok = workedNums.some(n => Math.abs(n - primary) <= Math.max(1e-9, Math.abs(primary) * 1e-6));
+  return { applicable: true, ok, primary, worked: workedNums.slice(-6) };
+}
+
+// لو التصحيح فشل كمان مرة، بنشيل قسم الحل الكامل بدل ما الطالب يقرأ أرقام غلط
+function dropWorkedSection(answer) {
+  const t = String(answer || '');
+  const lines = t.split('\n');
+  let dropFrom = -1, dropTo = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const plain = lines[i].replace(/\*\*/g, '').replace(/^\s*\d+\s*[.)]\s*/, '').replace(/^\s*[-–—]\s*/, '').trim();
+    if (dropFrom < 0 && WORKED_NAMES.test(plain)) { dropFrom = i; continue; }
+    if (dropFrom >= 0 && (SHORT_NAMES.test(plain) || WORKED_NAMES.test(plain) || SECOND_NAMES.test(plain))) { dropTo = i; break; }
+  }
+  if (dropFrom < 0) return t;
+  return lines.slice(0, dropFrom).concat(lines.slice(dropTo)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// محاولة تصحيح واحدة بس، عشان الكوتة المجانية
+async function retryWorkedNumbers(messages, prevAnswer, primary) {
+  try {
+    const ai = await openRouterChat({
+      messages: [
+        ...messages,
+        { role: 'assistant', content: String(prevAnswer || '').slice(0, 4000) },
+        { role: 'user', content: `الحل الكامل في ردك مش بيوصل لنفس الإجابة. الإجابة المختصرة بتقول ${primary}، فلازم نفس الرقم يظهر في الحل الكامل لأنك بتحل نفس السؤال بنفس معطياته. أعد كتابة الرد كله بنفس البنية، والقسم 3 يستخدم أرقام السؤال زي ما هي من غير تغيير.` }
+      ],
+      maxTokens: AI_MAX_TOKENS
+    });
+    return ai.ok ? String(ai.content || '') : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function answerStructure(mode) {
   if (mode === 'voice') return '';
   if (mode === 'quiz') return '';
@@ -369,7 +457,10 @@ function answerStructure(mode) {
 ## بنية الرد — إلزامية
 1. **الإجابة المختصرة** — سطر أو سطرين بس، الإجابة المباشرة على السؤال من غير مقدمة.
 2. **الخطوات** — من 3 لـ 6 خطوات مرقّمة، كل خطوة سطر واحد يوضّح السبب مش النتيجة بس.
-3. **مثال محلول** — مثال كامل بالأرقام أو بمثال مصري واقعي، مع الحل خطوة بخطوة.
+3. **الحل الكامل** — نفس طريقة القسم 2 مطبّقة على سؤال الطالب نفسه، بنفس أرقامه ومعطياته بالظبط، وكل كمية معاها وحدتها الصحيحة: الرمز اللاتيني جوه المعادلة، والوحدة مكتوبة بالكلام في الشرح. ممنوع تغيّر أرقام السؤال أو تحل مسألة تانية مكانه.
+   - لو السؤال مفيهوش أرقام (سؤال مفهومي أو تعريف)، القسم ده يبقى مثال توضيحي بالأرقام، وده مسموح لأنه مفيش معطيات تتطبّق.
+4. **مثال تاني (اختياري)** — بس لو هيعلّم حاجة القسم 3 ماوضحهاش، وبعنوان صريح "مثال تاني مختلف" عشان الطالب ميفتكرش إنه حل سؤاله. متحطش مثال في مكان الحل.
+- آخر ناتج رقمي في القسم 1 لازم يطابق آخر ناتج في القسم 3 لما السؤال فيه أرقام. لو مش متطابقين يبقى فيه غلط، راجع الحل قبل ما تكتب.
 ممنوع: مقدمة ترحيبية، إعادة صياغة السؤال، أو خاتمة طويلة. ابدأ بالإجابة فوراً.`;
   if (mode === 'summarize') {
     return `
@@ -394,7 +485,7 @@ function answerStructure(mode) {
 1. **الإجابة المختصرة** — نوع الأسئلة ومستواها في سطرين.
 2. **الأسئلة** — من 5 لـ 8 أسئلة مرقّمة، من السهل للصعب.
 3. **الإجابات** — إجابة قصيرة لكل سؤال مع سبب في سطر.
-4. **مثال محلول** — سؤال واحد محلول بالكامل خطوة بخطوة.`;
+4. **مثال محلول** — واحد من الأسئلة اللي فوق محلول بالكامل خطوة بخطوة، بأرقامه زي ما هي.`;
   }
   return common;
 }
@@ -1295,7 +1386,7 @@ app.post('/ask-ai', async (req, res) => {
     cleanHistory = history
       .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string')
       .slice(-8)
-      .map(h => ({ role: h.role, content: h.content.slice(0, 900) }));
+      .map(h => ({ role: h.role, content: stripArabicFromMath(h.content).slice(0, 900) }));
   }
   const cleanLang = (lang === 'en') ? 'en' : 'ar';
 
@@ -1342,11 +1433,23 @@ app.post('/ask-ai', async (req, res) => {
       return res.status(503).json({ error: 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.' });
     }
 
-    const answer = ai.content;
+    let answer = ai.content;
     const usedModel = ai.model;
+
+    // لو الحل الكامل ماشي بأرقام غير أرقام الطالب: محاولة تصحيح واحدة، وإلا القسم الغلط يتشال
+    const ncheck = workedNumbersCheck(answer);
+    const numericMismatch = ncheck.applicable && !ncheck.ok;
+    if (numericMismatch) {
+      console.warn('numeric mismatch, primary', ncheck.primary, 'worked', JSON.stringify(ncheck.worked));
+      const fixed = await retryWorkedNumbers(messages, answer, ncheck.primary);
+      if (fixed && workedNumbersCheck(fixed).ok) answer = fixed;
+      else answer = dropWorkedSection(answer);
+    }
+
     if (cacheKey) {
       const bad = latinWordsIn(answer);
       if (bad.length) console.warn('skip cache, latin words:', bad.slice(0, 5).join(','));
+      else if (numericMismatch) console.warn('skip cache: numeric mismatch');
       else writeCache(cacheKey, answer, usedModel);
     }
 
@@ -1615,7 +1718,16 @@ app.post('/ask-ai/stream', async (req, res) => {
       const exhausted = allOut.length && allOut.every(Boolean);
       send({ error: exhausted ? QUOTA_MESSAGE : 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.', quota_exhausted: exhausted });
     } else {
-      if (cacheKey && acc.trim() && !latinWordsIn(acc).length) writeCache(cacheKey, acc, ai.model);
+      // نفس فحص أرقام الحل الكامل، بس هنا النص اتيث بالفعل عند الطالب فبنبعته بديل
+      const ncheck = workedNumbersCheck(acc);
+      const numericMismatch = ncheck.applicable && !ncheck.ok;
+      if (numericMismatch) {
+        console.warn('stream numeric mismatch, primary', ncheck.primary, 'worked', JSON.stringify(ncheck.worked));
+        const fixed = await retryWorkedNumbers(messages, acc, ncheck.primary);
+        acc = (fixed && workedNumbersCheck(fixed).ok) ? fixed : dropWorkedSection(acc);
+        send({ replace: acc });
+      }
+      if (cacheKey && acc.trim() && !latinWordsIn(acc).length && !numericMismatch) writeCache(cacheKey, acc, ai.model);
       const userTurn = { turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: cleanMode, lesson: lesson || null, image: null, model: null, cached: null, source: null, status: 'ok', error: null, created_at: new Date().toISOString() };
       const asstTurn = { turn_id: newId('t'), role: 'assistant', text: acc, mode: cleanMode, lesson: lesson || null, image: null, model: ai.model, cached: false, source: 'ai', status: 'ok', error: null, created_at: new Date().toISOString() };
       const rec = await recordTurns(threadId, userTurn, asstTurn);
@@ -1849,11 +1961,36 @@ async function recordTurns(threadId, userTurn, assistantTurn) {
   return { thread_id: threadId, turn_id: assistantTurn ? assistantTurn.turn_id : (userTurn ? userTurn.turn_id : null) };
 }
 
+// تنضيف الرياضة في تاريخ المحادثة قبل ما تروح للموديل.
+// الموديل بيقلّد ردوده القديمة: لو رد قديم فيه عربي جوه $...$ بيرجع يكتبه تاني
+// مهما كان في الـ prompt. هنا بنشيل العربي من جوه المعادلة ونسيبه نص عادي بعدها،
+// فالردود القديمة اللي الموديل بيقراها مفيهاش النمط الغلط أصلاً.
+const ARABIC_IN_MATH = /[\u0600-\u06FF]/;
+function stripArabicFromMath(text) {
+  const src = String(text || '');
+  if (!src) return src;
+  return src.replace(/\$\$([\s\S]{1,600}?)\$\$|\$([^$\n]{1,400})\$/g, (m, blockTex, inlineTex) => {
+    const tex = (blockTex != null ? blockTex : inlineTex) || '';
+    if (!ARABIC_IN_MATH.test(tex)) return m;
+    const words = [];
+    const cleaned = tex
+      .replace(/\\(?:text|mathrm|operatorname)\{([^{}]{1,80})\}/g, (mm, v) => {
+        if (ARABIC_IN_MATH.test(v)) { words.push(String(v).trim()); return ' '; }
+        return v;
+      })
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    const tail = words.length ? ' ' + words.join(' ') : '';
+    if (!cleaned) return tail.trim();
+    return cleaned + tail;
+  });
+}
+
 function threadHistoryFrom(turns) {
   return (turns || [])
     .filter(t => t && (t.role === 'user' || t.role === 'assistant') && typeof t.text === 'string' && t.status !== 'error')
     .slice(-8)
-    .map(t => ({ role: t.role, content: String(t.text).slice(0, 900) }));
+    .map(t => ({ role: t.role, content: stripArabicFromMath(String(t.text)).slice(0, 900) }));
 }
 
 app.post('/api/thread/start', async (req, res) => {
