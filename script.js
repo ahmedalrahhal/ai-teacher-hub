@@ -2009,21 +2009,35 @@ function inlineMd(str) {
 }
 
 // ── رسم المعادلات: KaTeX محلي، ولو فشل أي جزء بيرجع نص عادي ──
-function renderMathHtml(html) {
-  if (!window.katex || !html) return html;
-  const draw = (tex, display) => {
-    try {
-      return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, output: 'html' });
-    } catch (e) {
-      return display ? ('$$' + tex + '$$') : ('$' + tex + '$');
-    }
-  };
+function latexCleanup(html) {
   let out = String(html);
-  out = out.replace(/\$\$([^$]{1,400})\$\$/g, (m, t) => draw(t, true));
-  out = out.replace(/\\\[([\s\S]{1,400}?)\\\]/g, (m, t) => draw(t, true));
-  out = out.replace(/\\\(([\s\S]{1,400}?)\\\)/g, (m, t) => draw(t, false));
-  out = out.replace(/(^|[^\\$])\$([^$\n]{1,200})\$/g, (m, p, t) => p + draw(t, false));
+  out = out.replace(/\\text\{([^{}]{1,40})\}/g, '$1');
+  out = out.replace(/\\mathrm\{([^{}]{1,40})\}/g, '$1');
+  out = out.replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·');
+  out = out.replace(/\\frac\{([^{}]{1,40})\}\{([^{}]{1,40})\}/g, '($1)/($2)');
+  out = out.replace(/\\left|\\right/g, '');
+  out = out.replace(/\\\\/g, ' ');
+  out = out.replace(/\\[,;:! ]/g, ' ');
   return out;
+}
+
+function renderMathHtml(html) {
+  if (!html) return html;
+  let out = String(html);
+  if (window.katex) {
+    const draw = (tex, display) => {
+      try {
+        return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, output: 'html' });
+      } catch (e) {
+        return latexCleanup(tex);
+      }
+    };
+    out = out.replace(/\$\$([\s\S]{1,600}?)\$\$/g, (m, t) => draw(t, true));
+    out = out.replace(/\\\[([\s\S]{1,600}?)\\\]/g, (m, t) => draw(t, true));
+    out = out.replace(/\\\(([\s\S]{1,600}?)\\\)/g, (m, t) => draw(t, false));
+    out = out.replace(/(^|[^\\$])\$([^$]{1,400})\$/g, (m, p, t) => p + draw(t, false));
+  }
+  return latexCleanup(out);
 }
 
 function formatAiText(raw) { return renderMathHtml(formatAiTextRaw(raw)); }
