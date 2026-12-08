@@ -42,19 +42,15 @@ if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === 'PUT_YOUR_API_KEY_HERE') {
 const AI_MODEL = process.env.AI_MODEL || 'particle-ai/particle-1:free';
 // موديلات احتياطية: لو الموديل الأساسي رجّع 429 (محدود من المزوّد) أو رد فاضي، بنجرّب اللي بعده
 const AI_MODEL_FALLBACKS = (process.env.AI_MODEL_FALLBACKS || 'nvidia/nemotron-3.5-super-vl:free,openrouter/free')
-  .split(',').map(m => m.trim()).filter(Boolean);
+  .split(',').map(m => m.trim()).filter(Boolean)
+  .filter(m => !/gemini|google\//i.test(m));
 const AI_MAX_TOKENS = 1500;
 
 // دالة واحدة لكل نداءات OpenRouter: بتحاول الموديل الأساسي وبعدين الاحتياطي، وبترجّع المحتوى أو سبب الفشل
-// ── سلسلة المزوّدين: Gemini → Groq → OpenRouter → (الباني المحلي عند المستدعي) ──
+// ── سلسلة المزوّدين: Groq → OpenRouter → (الباني المحلي عند المستدعي). Gemini متشال نهائيًا ──
 // كل مزوّد بيتفعّل لو مفتاحه موجود في البيئة. لو مزوّد رجّع 429 أو حصة خلصت،
 // بنعدّي للي بعده من غير ما نطلع الخطأ للمستخدم.
 const PROVIDERS = [
-  {
-    id: 'gemini',
-    enabled: () => !!process.env.GEMINI_API_KEY,
-    model: () => process.env.GEMINI_MODEL || 'gemini-3-flash-preview'
-  },
   {
     id: 'groq',
     enabled: () => !!process.env.GROQ_API_KEY,
@@ -77,15 +73,10 @@ function bumpUsage(provider) {
 }
 function usageSnapshot() {
   const out = {};
-  for (const p of ['gemini', 'groq', 'openrouter']) out[p] = providerUsage[usageKey(p)] || 0;
+  for (const p of ['groq', 'openrouter']) out[p] = providerUsage[usageKey(p)] || 0;
   return out;
 }
 const PROVIDER_FACTS = {
-  gemini: {
-    scope: 'per Google Cloud project (not per API key) - a second key from the same project shares the same quota',
-    reset: 'midnight Pacific time (America/Los_Angeles)',
-    tier: 'free tier, no billing account attached'
-  },
   groq: {
     scope: 'per account',
     reset: 'daily (UTC)',
@@ -132,7 +123,7 @@ app.get('/health/ai', async (req, res) => {
         id: p.id,
         enabled: p.enabled(),
         model: p.model(),
-        key_configured: p.id === 'gemini' ? !!process.env.GEMINI_API_KEY : p.id === 'groq' ? !!process.env.GROQ_API_KEY : !!OPENROUTER_API_KEY,
+        key_configured: p.id === 'groq' ? !!process.env.GROQ_API_KEY : !!OPENROUTER_API_KEY,
         used_today: usageSnapshot()[p.id] || 0,
         exhausted_today: !!q,
         exhausted_at: q ? q.exhausted_at : null,
@@ -160,27 +151,6 @@ function splitSystem(messages) {
   const sys = messages.filter(m => m.role === 'system').map(m => m.content).join('\n');
   const rest = messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', content: m.content }));
   return { sys, rest };
-}
-
-async function callGemini({ messages, maxTokens, responseFormat }) {
-  const { sys, rest } = splitSystem(messages);
-  const body = {
-    contents: rest.map(m => ({ role: m.role, parts: [{ text: String(m.content) }] })),
-    generationConfig: {
-      maxOutputTokens: maxTokens || 1500,
-      temperature: 0.7,
-      ...(responseFormat ? { responseMimeType: 'application/json' } : {})
-    }
-  };
-  if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-3-flash-preview'}:generateContent?key=${process.env.GEMINI_API_KEY}`;
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const text = await r.text();
-  let data = null; try { data = JSON.parse(text); } catch {}
-  if (!r.ok) return { ok: false, quota: looksLikeQuota(r.status, text), error: `gemini ${r.status}` };
-  const content = (data?.candidates?.[0]?.content?.parts || []).map(x => x.text).filter(Boolean).join('\n').trim();
-  if (!content) return { ok: false, quota: false, error: 'gemini empty' };
-  return { ok: true, content, model: process.env.GEMINI_MODEL || 'gemini-3-flash-preview' };
 }
 
 const GROQ_TEXT_MODEL = () => process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
@@ -238,7 +208,7 @@ async function openRouterChat({ messages, maxTokens, responseFormat, vision }) {
     if (!p.enabled()) continue;
     if (await isExhausted(p.id)) { errors.push(`${p.id}: quota (skipped today)`); continue; }
     try {
-      const fn = p.id === 'gemini' ? callGemini : p.id === 'groq' ? callGroq : callOpenRouter;
+      const fn = p.id === 'groq' ? callGroq : callOpenRouter;
       const res = await fn({ messages, maxTokens, responseFormat, vision });
       if (res.ok) {
         const n = bumpUsage(p.id);
@@ -349,26 +319,6 @@ async function streamAnswer({ messages, maxTokens, onDelta }) {
     let started = false;
     const emit = (t) => { if (t) { started = true; onDelta(t); } };
     try {
-      if (p.id === 'gemini') {
-        const { sys, rest } = splitSystem(messages);
-        const body = {
-          contents: rest.map(m => ({ role: m.role, parts: [{ text: String(m.content) }] })),
-          generationConfig: { maxOutputTokens: maxTokens || 1500, temperature: 0.7 }
-        };
-        if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-        const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${process.env.GEMINI_API_KEY}`;
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        if (!r.ok) { errors.push(`gemini ${r.status}`); if (r.status === 429 || r.status === 403) await markExhausted('gemini', `stream ${r.status}`); continue; }
-        for await (const ev of sseEvents(r.body)) {
-          if (!ev || ev === '[DONE]') continue;
-          let data = null; try { data = JSON.parse(ev); } catch { continue; }
-          const parts = data?.candidates?.[0]?.content?.parts || [];
-          for (const pt of parts) emit(pt.text);
-        }
-        if (started) { bumpUsage('gemini'); return { ok: true, model }; }
-        errors.push('gemini empty'); continue;
-      }
 
       const isGroq = p.id === 'groq';
       const url = isGroq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
