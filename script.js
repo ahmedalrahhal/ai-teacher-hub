@@ -1292,7 +1292,7 @@ function renderTeacherStudentRow(s) {
       <div class="school-person-avatar">${initialsOf(s.full_name)}</div>
       <div class="school-person-body">
         <div class="school-person-name">${escapeHtml(s.full_name)}</div>
-        <div class="school-person-sub">${gradeLabel(s.grade)} · ${arCount(s.total_activity, ['نشاط', 'نشاطين', 'أنشطة', 'نشاط'])} · ${arCount(s.homework_count, ['واجب', 'واجبين', 'واجبات', 'واجب'])} · ${arCount(s.quiz_count, ['اختبار', 'اختبارين', 'اختبارات', 'اختبار'])}</div>
+        <div class="school-person-sub"><span>${gradeLabel(s.grade)}</span><span>${arCount(s.total_activity, ['نشاط', 'نشاطين', 'أنشطة', 'نشاط'])}</span><span>${arCount(s.homework_count, ['واجب', 'واجبين', 'واجبات', 'واجب'])}</span><span>${arCount(s.quiz_count, ['اختبار', 'اختبارين', 'اختبارات', 'اختبار'])}</span></div>
       </div>
       ${badge}
     </div>`;

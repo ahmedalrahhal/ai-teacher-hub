@@ -370,3 +370,51 @@
 #teacherContent .dashboard-stats-grid .dstat-card:first-child .dstat-label{
   color:var(--color-ink-soft) !important; opacity:1 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   08 — صفوف «محتاجين متابعة» على الموبايل
+
+   الصف كان flex بتلات حتت (أفاتار، نص، شارة) والسطر التاني كان جملة واحدة
+   فيها الصف والنشاط والواجب والاختبار مفصولة بـ«·». على 364 العمود اللي
+   فاضل للنص كان بيعصر الجملة، فالكلام كان بينزل كلمة كلمة (الصف / الثاني /
+   الثانوي / 0 / نشاط ...) — أسوأ من أي مشكلة لون في الشاشة دي.
+
+   الحل: السطر اتقسّم في script.js لأربع سبانات (الصف، النشاط، الواجب،
+   الاختبار) — نفس الشكل بالظبط على الديسكتوب لأنه inline. وعلى الموبايل
+   بقى grid: أفاتار + اسم في سطر، والسطر اللي تحته بيتلفّ بين الأجزاء بس
+   (كل جزء ما بيتقسّمش)، والشارة بتاخد سطر لوحدها تحت. مفيش أي جزء بيزنق
+   نص. القاعدة على اللوحتين اللي بيستخدموا نفس الصف (المعلم والمدرسة).
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (max-width:599.98px){
+  #teacherContent .school-person-row,
+  #schoolContent .school-person-row{
+    display:grid !important;
+    grid-template-columns:auto minmax(0,1fr) !important;
+    align-items:start !important;
+    column-gap:10px !important;
+    row-gap:8px !important;
+  }
+  #teacherContent .school-person-avatar,
+  #schoolContent .school-person-avatar{grid-column:1;grid-row:1}
+  #teacherContent .school-person-body,
+  #schoolContent .school-person-body{grid-column:2;grid-row:1;min-width:0}
+  #teacherContent .school-person-name,
+  #schoolContent .school-person-name{overflow-wrap:anywhere}
+  #teacherContent .school-person-sub,
+  #schoolContent .school-person-sub{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    column-gap:10px !important;
+    row-gap:3px !important;
+    margin-top:3px !important;
+  }
+  #teacherContent .school-person-sub > span,
+  #schoolContent .school-person-sub > span{white-space:nowrap}
+  #teacherContent .school-person-streak,
+  #schoolContent .school-person-streak{
+    grid-column:1/-1;grid-row:2;
+    justify-self:start;
+    white-space:nowrap;
+  }
+}
