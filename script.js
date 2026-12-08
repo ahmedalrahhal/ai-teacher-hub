@@ -2573,9 +2573,22 @@ function getGradeLabel(grade) {
 
 // ── 15. TOAST ─────────────────────────────────────────────────
 let toastTimeout;
+/* رسالة واحدة بس بتظهر في نفس الوقت. قبل كده أي رسالة جديدة كانت بتمسح اللي
+   قبلها في نص الثانية، وده معناه إن رسالة الخطأ ممكن تختفي قبل ما تتقرا.
+   اللي بييجي والرسالة شغالة بيستنى دوره (٣ على الأكثر، عشان ما يبقاش طابور). */
+const toastQueue=[];
 function showToast(msg,type='') {
+  if(!msg) return;
+  if(toast.classList.contains('show')){ if(toastQueue.length<3) toastQueue.push([msg,type]); return; }
+  paintToast(msg,type);
+}
+function paintToast(msg,type) {
   clearTimeout(toastTimeout); toast.textContent=msg; toast.className=`toast show ${type}`;
-  toastTimeout=setTimeout(()=>toast.classList.remove('show'),3000);
+  toastTimeout=setTimeout(()=>{
+    toast.classList.remove('show');
+    const next=toastQueue.shift();
+    if(next) setTimeout(()=>paintToast(next[0],next[1]),160);
+  },3000);
 }
 
 // ── 16. KEYBOARD ──────────────────────────────────────────────
