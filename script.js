@@ -2153,9 +2153,11 @@ function renderMathHtml(html) {
 function formatAiText(raw) { return renderMathHtml(formatAiTextRaw(raw)); }
 
 function formatAiTextRaw(raw) {
-  let t = String(raw || '')
+  /* نص الموديل ممكن يوصل فيه وسم HTML خام: بنفك الترميز اللي جاي من السيرفر وبعدين نهرّب كله،
+     فأي وسم بيظهر في النتيجة يكون وسم إحنا اللي كتبناه، مش وسم جاي من الإجابة */
+  let t = escapeHtml(String(raw || '')
     .replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/&#39;/g, "'").replace(/&amp;/g, '&'))
     .replace(/\r\n?/g, '\n');
   const lines = t.split('\n');
   const out = [];
@@ -2174,7 +2176,7 @@ function formatAiTextRaw(raw) {
     const fence = trimmed.match(/^```\s*([A-Za-z0-9+#._-]{0,14})\s*$/);
     if (code) {
       if (fence) flushCode();
-      else code.buf.push(escapeHtml(rawLine));
+      else code.buf.push(rawLine);
       continue;
     }
     if (fence) { closeList(); code = { lang: fence[1] || '', buf: [] }; continue; }
