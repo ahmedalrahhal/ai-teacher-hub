@@ -20,6 +20,9 @@
   qInput.placeholder = 'اكتب سؤالك…';
   var lastMode = 'explain';
   var liveBubble = null;
+  /* كل تبديل بيزوّد الرقم ده، فأي رسم لسه في الطريق بيتلغي بدل ما يرسم فوق سطح جديد */
+  var surfaceGen = 0;
+  var sending = false;
 
   /* ── الهيكل ── */
   var root = document.createElement('div');
@@ -236,13 +239,42 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
+  /* ── تبديل المحادثة ── */
+  function switchFail(msg) {
+    if (window.showToast) { try { window.showToast(msg, 'error'); } catch (e) {} }
+  }
+  /* الصورة والوضع مش بينقلوا لمحادثة تانية: الطالب ممكن يبعت سؤال في محادثة جديدة
+     والإجابة تطلع عن صورة حطها قبل كده */
+  function clearImageAttachment() {
+    if (typeof window.__clearAttachment === 'function') { try { window.__clearAttachment(); return; } catch (e) {} }
+    if (imagePreview) imagePreview.classList.add('hidden');
+    if (imagePrompt) imagePrompt.classList.remove('hidden');
+    if (imageThumb) imageThumb.removeAttribute('src');
+  }
+  function resetMode() {
+    lastMode = 'explain';
+    var chips = document.querySelectorAll('.composer .action-btn');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active-btn');
+    if (chips.length) chips[0].classList.add('active-btn');
+    if (typeof window.__resetMode === 'function') { try { window.__resetMode(); } catch (e) {} }
+  }
+  function clearRetry() {
+    if (typeof window.__clearRetry === 'function') { try { window.__clearRetry(); } catch (e) {} }
+  }
+
   var switching = false;
   function newChat() {
     if (switching) return;
     switching = true;
+    surfaceGen++;              /* من هنا أي رسم قديم مش مسموح له يملا السطح */
+    clearImageAttachment();
+    resetMode();
+    clearRetry();
+    qInput.value = '';
+    qInput.dispatchEvent(new Event('input', { bubbles: true }));
     return jpost('/api/thread/start', {}).then(function (d) {
       switching = false;
-      if (!d || !d.thread_id) return;
+      if (!d || !d.thread_id) { switchFail('مقدرتش أبدأ محادثة جديدة، جرّب تاني.'); return; }
       setCurrentThread(d.thread_id);
       if (window.__clearThreadHistory) window.__clearThreadHistory();
       touchThread(d.thread_id, { title: '' });
@@ -250,21 +282,24 @@
       list.appendChild(empty);
       setHeadTitle('');
       closeSheet();
-      qInput.value = '';
-      qInput.dispatchEvent(new Event('input', { bubbles: true }));
       qInput.focus();
       if (window.scrollTo) window.scrollTo(0, 0);
-    });
+    }, function () { switching = false; switchFail('مقدرتش أبدأ محادثة جديدة، جرّب تاني.'); });
   }
   function openThread(id) {
     if (!id || switching) return;
     switching = true;
+    var gen = ++surfaceGen;    /* الرسم ده بس هو اللي مسموح له يملا السطح */
     closeSheet();
+    clearImageAttachment();
+    resetMode();
+    clearRetry();
     return fetch('/api/thread/' + encodeURIComponent(id))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         switching = false;
-        if (!data || !data.thread_id) return;
+        if (gen !== surfaceGen) return;         /* السطح اتبدّل وهو في الطريق: النتيجة بتترمي */
+        if (!data || !data.thread_id) { switchFail('مقدرتش أفتح المحادثة، جرّب تاني.'); return; }
         setCurrentThread(data.thread_id);
         if (window.__clearThreadHistory) window.__clearThreadHistory();
         list.innerHTML = '';
@@ -276,7 +311,10 @@
         setHeadTitle(title);
         if (window.scrollTo) window.scrollTo(0, 0);
       })
-      .catch(function () { switching = false; });
+      .catch(function () {
+        switching = false;
+        if (gen === surfaceGen) switchFail('مقدرتش أفتح المحادثة، جرّب تاني.');
+      });
   }
   newBtn.addEventListener('click', function () { newChat(); });
   listBtn.addEventListener('click', function () { openSheet(); });
@@ -433,16 +471,27 @@
     var thumb = (imagePreview && !imagePreview.classList.contains('hidden') && imageThumb) ? (imageThumb.currentSrc || imageThumb.src) : null;
     var willRun = !!(text || thumb);
     if (!willRun) return origAsk.apply(window, arguments);
+    /* دبل تاب أو Enter مرتين: سؤال واحد بس، وإلا الاتنين بيتخانقوا على نفس الفقاعة */
+    if (sending) return;
+    sending = true;
+    sendBtn.disabled = true;
     var userTurn = addUserTurn(text, thumb);
     var aiTurn = addAiTurn();
     liveBubble = aiTurn;
     var out;
     try { out = origAsk.apply(window, arguments); }
-    catch (e) { finalize(aiTurn); throw e; }
+    catch (e) { sending = false; sendBtn.disabled = false; finalize(aiTurn); throw e; }
     return Promise.resolve(out).then(function (r) {
+      sending = false;
+      sendBtn.disabled = false;
       finalize(aiTurn);
       /* الحقل بيتفضّى بعد إجابة فعلية بس: النص محفوظ في retryPayload، والإعادة بتقرأ منه */
-      if (!thumb && aiTurn.querySelector('.th-answer')) { qInput.value = ''; qInput.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (aiTurn.querySelector('.th-answer')) {
+        qInput.value = '';
+        qInput.dispatchEvent(new Event('input', { bubbles: true }));
+        /* الصورة بتتشال بعد إجابة فعلية، مش بتفضل معلّقة على السؤال اللي بعده */
+        if (thumb) clearImageAttachment();
+      }
       /* المحادثة الحالية بتاخد عنوانها من أول سؤال ناجح، وبترجع لأول القائمة */
       if (aiTurn.querySelector('.th-answer')) {
         var curId = currentThreadId();
@@ -457,7 +506,12 @@
       }
       setTimeout(function () { if (respCard.parentNode === aiTurn.querySelector('.bubble')) { /* snapshot already taken */ } }, 0);
       return r;
-    }, function (err) { finalize(aiTurn); throw err; });
+    }, function (err) {
+      sending = false;
+      sendBtn.disabled = false;
+      finalize(aiTurn);
+      throw err;
+    });
   }
   window.askAI = ask;
 
@@ -509,26 +563,40 @@
     setHeadTitle(title);
   }
   function boot() {
+    var gen = ++surfaceGen;
     var stored = null;
     try { stored = localStorage.getItem(THREAD_KEY); } catch (e) {}
-    if (stored) {
-      return fetch('/api/thread/' + encodeURIComponent(stored))
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-          if (!data || !data.thread_id) throw new Error('no thread');
-          window.__threadId = data.thread_id;
-          (data.turns || []).forEach(renderTurn);
-          if ((data.turns || []).length && empty.parentNode) empty.parentNode.removeChild(empty);
-          seedFromTurns(data.thread_id, data.turns, data.updated_at);
-        })
-        .catch(function () { try { localStorage.removeItem(THREAD_KEY); } catch (e) {} });
+    /* لو المحادثة المحفوظة مش موجودة لازم نبدأ واحدة جديدة، وإلا كل سؤال بعد كده
+       بيتبعت من غير thread_id ومبيتحفظش خالص */
+    function startFresh() {
+      return jpost('/api/thread/start', {}).then(function (d) {
+        if (gen !== surfaceGen) return;      /* الطالب بدّل وهو في الطريق */
+        if (!d || !d.thread_id) { switchFail('مقدرتش أبدأ محادثة، جرّب تاني.'); return; }
+        window.__threadId = d.thread_id;
+        try { localStorage.setItem(THREAD_KEY, d.thread_id); } catch (e) {}
+        touchThread(d.thread_id, { title: '' });
+      }, function () {
+        if (gen === surfaceGen) switchFail('مقدرتش أبدأ محادثة، جرّب تاني.');
+      });
     }
-    return jpost('/api/thread/start', {}).then(function (d) {
-      if (!d || !d.thread_id) return;
-      window.__threadId = d.thread_id;
-      try { localStorage.setItem(THREAD_KEY, d.thread_id); } catch (e) {}
-      touchThread(d.thread_id, { title: '' });
-    });
+    if (!stored) return startFresh();
+    return fetch('/api/thread/' + encodeURIComponent(stored))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (gen !== surfaceGen) return;        /* سطح جديد اتبنى: ممنوع نرسم فوقه */
+        if (!data || !data.thread_id) throw new Error('no thread');
+        window.__threadId = data.thread_id;
+        (data.turns || []).forEach(renderTurn);
+        if ((data.turns || []).length && empty.parentNode) empty.parentNode.removeChild(empty);
+        seedFromTurns(data.thread_id, data.turns, data.updated_at);
+      })
+      .catch(function () {
+        try { localStorage.removeItem(THREAD_KEY); } catch (e) {}
+        if (gen !== surfaceGen) return;
+        list.innerHTML = '';
+        list.appendChild(empty);
+        return startFresh();
+      });
   }
   boot();
 

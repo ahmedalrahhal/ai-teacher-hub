@@ -258,6 +258,19 @@ function clearThreadHistory(){ threadHistory.length=0; }
 window.__clearThreadHistory=clearThreadHistory;
 let selectedImage=null; // base64 data URL (resized) of the attached image, or null
 
+/* سطح المحادثة بينادي على دول لما بيبدّل محادثة: الصورة والوضع وبيانات الإعادة
+   مش بينقلوا لمحادثة تانية، وإلا الطالب يبعت سؤال ويجيله رد عن صورة حطها قبل كده */
+window.__clearAttachment=function(){ try{ selectedImage=null; }catch(e){}
+  const pv=document.getElementById('imagePreview'), pr=document.getElementById('imageAttachPrompt'),
+        th=document.getElementById('imagePreviewThumb'), inp=document.getElementById('imageInput');
+  if(pv) pv.classList.add('hidden');
+  if(pr) pr.classList.remove('hidden');
+  if(th) th.removeAttribute('src');
+  if(inp){ try{ inp.value=''; }catch(e){} }
+};
+window.__clearRetry=function(){ try{ retryPayload=null; }catch(e){} };
+window.__resetMode=function(){ try{ lastMode='explain'; }catch(e){} };
+
 // ── 3. TABS ────────────────────────────────────────────────────
 navPills.forEach(pill => {
   pill.addEventListener('click', () => {
