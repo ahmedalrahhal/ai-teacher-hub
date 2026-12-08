@@ -1215,6 +1215,9 @@ async function renderTeacherDashboard() {
   if (!currentUser) { teacherLoginCta.classList.remove('hidden'); return; }
   if (currentUser.role !== 'teacher') { teacherWrongRoleCta.classList.remove('hidden'); return; }
 
+  const errHost = ensureDashErrorHost('teacherErrorHost', teacherContent);
+  clearDashError(errHost);
+
   try {
     const res = await fetch('/api/teacher/dashboard');
     const data = await res.json();
@@ -1238,8 +1241,8 @@ async function renderTeacherDashboard() {
 
     renderTeacherStudentsList();
   } catch (err) {
-    teacherContent.classList.remove('hidden');
-    teacherWelcome.textContent = ` ${err.message || 'حصل خطأ، حاول تاني'}`;
+    teacherContent.classList.add('hidden');
+    showDashError(errHost, err.message, renderTeacherDashboard);
   }
 }
 
@@ -1345,6 +1348,9 @@ async function renderMinistryDashboard() {
   if (!currentUser) { ministryLoginCta.classList.remove('hidden'); return; }
   if (currentUser.role !== 'ministry') { ministryWrongRoleCta.classList.remove('hidden'); return; }
 
+  const errHost = ensureDashErrorHost('ministryErrorHost', ministryContent);
+  clearDashError(errHost);
+
   try {
     const res = await fetch('/api/ministry/dashboard');
     const data = await res.json();
@@ -1374,14 +1380,14 @@ async function renderMinistryDashboard() {
             <div class="ministry-school-stats">
               <span class="ministry-school-chip"><b>${s.student_count}</b> ${arPlural(s.student_count, ['طالب', 'طالبان', 'طلاب', 'طالبًا'])}</span>
               <span class="ministry-school-chip"><b>${s.teacher_count}</b> ${arPlural(s.teacher_count, ['معلم', 'معلمان', 'معلمون', 'معلمًا'])}</span>
-              <span class="ministry-school-chip"><b>${s.active_today}</b> النهاردة</span>
-              <span class="ministry-school-chip"><b>${s.avg_streak}</b> متوسط</span>
+              <span class="ministry-school-chip">${arCount(s.active_today, ['نشط', 'نشطان', 'نشطين', 'نشط'])} النهاردة</span>
+              <span class="ministry-school-chip">متوسط ${arCount(s.avg_streak, ['يوم', 'يومان', 'أيام', 'يوم'])}</span>
             </div>
           </div>`).join('')
       : `<p class="school-list-empty">لسه مفيش مدارس مسجّلة على المنصة</p>`;
   } catch (err) {
-    ministryContent.classList.remove('hidden');
-    ministrySchoolsTable.innerHTML = `<p class="school-list-empty"> ${err.message || 'حصل خطأ، حاول تاني'}</p>`;
+    ministryContent.classList.add('hidden');
+    showDashError(errHost, err.message, renderMinistryDashboard);
   }
 }
 
