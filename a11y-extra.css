@@ -87,6 +87,31 @@ html.a11y-contrast .footer{
 }
 html.a11y-contrast .nav-pill{ border-color:#000 !important; color:#000 !important; }
 html.a11y-contrast .nav-pill.active{ background:#000 !important; color:var(--color-surface) !important; }
+
+/* وضع سهولة الوصول بيحوّل شريط التنقّل لسطح فاتح، فزرار الحساب كان أبيض على أبيض.
+   هنا بنقلبه لحبر غامق على شريحة بيضا بحد واضح، وبيتعكس على الهوفر. */
+html.a11y-mode .header-nav .auth-btn,
+html.a11y-contrast .header-nav .auth-btn{
+  color:var(--a11y-ink, #0B1A16) !important;
+  background:var(--color-surface, #fff) !important;
+  border-color:currentColor !important;
+}
+html.a11y-mode .header-nav .auth-btn:hover,
+html.a11y-contrast .header-nav .auth-btn:hover{
+  color:var(--color-surface, #fff) !important;
+  background:var(--a11y-ink, #0B1A16) !important;
+  border-color:var(--a11y-ink, #0B1A16) !important;
+}
+html.a11y-contrast .header-nav .auth-btn{
+  color:#000 !important;
+  background:#fff !important;
+  border-width:2px !important;
+}
+html.a11y-contrast .header-nav .auth-btn:hover{
+  color:#fff !important;
+  background:#000 !important;
+  border-color:#000 !important;
+}
 html.a11y-contrast .action-btn{ border-color:#000 !important; }
 html.a11y-contrast .card-label,
 html.a11y-contrast .hero-title,
