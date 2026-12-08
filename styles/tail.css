@@ -227,4 +227,8 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 @media (max-width:599.98px){
   :root{ --card-pad: var(--space-4); }
   .day-pill{ width:auto; text-align:center; padding-inline: var(--space-1); }
+  /* أزرار الهدف جُمل ("مراجعة عامة مستمرة") مش كلمة واحدة زي أيام الأسبوع،
+     وفي شبكة التلاتة على 364 بتاخد 65px لكل زرار والنص محتاج 130 و134 و110،
+     فبيتقطعوا ويركبوا على بعض. على الموبايل بقوا صف كامل لكل هدف. */
+  .goal-pills{ grid-template-columns: 1fr; }
 }
