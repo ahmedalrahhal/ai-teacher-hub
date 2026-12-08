@@ -234,3 +234,62 @@
 .badges-count-chip{background:rgba(201,242,77,.34) !important;border-color:rgba(201,242,77,.55) !important}
 .th-empty-mark{background:rgba(201,242,77,.30) !important}
 .leaderboard-row.top1.is-me{background:rgba(201,242,77,.22) !important}
+
+/* ═══════════════════════════════════════════════════════════════════
+   04 — المكوّنات: الاختيار ليموني، والحقل من غير الشارة الغريبة
+
+   (أ) شيبس الاختيار: يوم الأسبوع، الهدف، والمادة كانوا تلات مظاهر مختلفة —
+       الجدول كان بيلوّن المختار بحبر غامق، والهدف كان بيلوّنه برتقالي متدرّج.
+       الشيت المعتمد بيقول الليموني = اختيار، فبقوا واحد.
+   (ب) الحقل المنسدل في الجدول: كان فيه دايرة رملية صغيرة جوا الحقل على الشمال
+       فيها رقم الخطوة "2" (من تسلسل 1 2 3 بتاع أول دقيقة) وبيلزق فيها سهم
+       المتصفح، فبتقرا كأنها رمز غلط. الجدول مش تسلسل مرقّم، فالشارة اتشالت
+       من كارت الجدول بس ومساحة الحشو رجعت طبيعية. تسلسل 1 2 3 في تبويب
+       «اسأل» زي ما هو.
+   (ج) كارت الإحصائية: وزارة/مدرسة كانوا بيلوّنوا أول كارت برتقالي كامل،
+       ولوحة الطالب بيلوّنوا الرقم بس على كارت أبيض. البرتقالي بيتقرا كزر،
+       فاتوحّد الشكل على: كارت أبيض + مربّع رقم ليموني.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* (أ) الاختيار */
+.day-pill.active,
+.goal-pill.active{
+  background:var(--color-lime) !important;
+  border-color:var(--color-lime-600) !important;
+  color:var(--color-lime-ink) !important;
+  box-shadow:0 2px 8px -4px rgba(44,61,0,.45) !important;
+}
+.day-pill.active:hover,
+.goal-pill.active:hover{color:var(--color-lime-ink) !important}
+
+/* (ب) الحقل المنسدل في كارت الجدول */
+#plannerFormCard .select-wrap::before{display:none !important}
+#plannerFormCard .select-wrap .selector{padding-inline-end:14px !important}
+
+/* (ج) كارت الإحصائية الأول: كارت أبيض + مربّع رقم ليموني، في كل اللوحات */
+#ministryContent .dashboard-stats-grid .dstat-card:first-child,
+#schoolContent .dashboard-stats-grid .dstat-card:first-child{
+  background:var(--color-surface) !important;
+  border-color:var(--color-border) !important;
+  box-shadow:var(--elev-1) !important;
+}
+#ministryContent .dashboard-stats-grid .dstat-card:first-child .dstat-num,
+#schoolContent .dashboard-stats-grid .dstat-card:first-child .dstat-num{
+  background:var(--color-lime) !important;
+  color:var(--color-lime-ink) !important;
+  border-radius:var(--radius-sm) !important;
+}
+#ministryContent .dashboard-stats-grid .dstat-card:first-child .dstat-label,
+#schoolContent .dashboard-stats-grid .dstat-card:first-child .dstat-label{
+  color:var(--color-ink-soft) !important; opacity:1 !important;
+}
+
+/* (د) كلمة الإبراز في الهيرو: كانت برتقالي فاتح #FF7A33 على بُني غامق.
+   المقاس اتقاس من الصورة: 2.6:1 على أول التدرّج و3.4:1 على آخره، وتحت
+   4.5:1. الليموني هو لون الإبراز في الهوية (زي «teacher» في الوورد مارك)،
+   ونفس الكلمة بيه بقت 5.3:1 → 6.9:1. */
+.hero-title .gradient-text{
+  background:none !important;
+  -webkit-text-fill-color:var(--color-lime) !important;
+  color:var(--color-lime) !important;
+}
