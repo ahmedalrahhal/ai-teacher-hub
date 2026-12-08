@@ -203,30 +203,48 @@
     place(otherX, b.maxY);
   }
 
-  /* ── الحالة الفاضية: الكتاب ميقفش على كارت الاقتراحات ──
+  /* ── الكتاب ميقفش على محتوى ──
      الكروت هنا محتوى، والكتاب مساعد عايم، فمكانه تحت البلوك (أو فوقه لو مفيش
      مكان تحته) وجوّه الشاشة. ده مش تعديل في فيزياء السحب ولا الزنبرك: المكان
-     بيتصحّح بس لما الكتاب يبقى متداخل مع البلوك فعلاً. */
-  function startersRect() {
-    var s = document.querySelector('.th-empty .th-starters');
-    if (!s) return null;
-    var r = s.getBoundingClientRect();
-    if (!r.height || r.bottom <= 0 || r.top >= vh()) return null;
-    return r;
+     بيتصحّح بس لما الكتاب يبقى متداخل مع البلوك فعلاً.
+     البلوكات دي هي اللي فيها كلام حقيقي للطالب: كروت الاقتراحات في الحالة
+     الفاضية، والفوتر اللي فيه كروت الشراكة تحت آخر إجابة. المستطيلات بتتقاس
+     من الصفحة نفسها كل مرة، مفيش رقم ثابت ولا حاجة مربوطة بعرض معيّن. */
+  var CONTENT_SEL = ['.th-empty .th-starters', '.footer'];
+  function contentRects() {
+    var out = [], i, j;
+    for (i = 0; i < CONTENT_SEL.length; i++) {
+      var els = document.querySelectorAll(CONTENT_SEL[i]);
+      for (j = 0; j < els.length; j++) {
+        var el = els[j];
+        if (el.closest && el.closest('#fgDock')) continue;
+        var cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        if (r.bottom <= 0 || r.top >= vh()) continue;
+        out.push(r);
+      }
+    }
+    return out;
   }
-  function parkClearOfStarters() {
-    var r = startersRect();
-    if (!r) return;
-    if (orb.y + SIZE <= r.top - 4 || orb.y >= r.bottom + 4) return;
+  function parkClearOfContent() {
+    var rs = contentRects();
+    if (!rs.length) return;
     var b = limits();
-    var below = clamp(Math.round(r.bottom + GAP), b.minY, b.maxY);
-    var want = below >= r.bottom + 4 ? below : clamp(Math.round(r.top - SIZE - GAP), b.minY, b.maxY);
-    if (want + SIZE > r.top - 4 && want < r.bottom + 4) return;
-    if (Math.abs(want - orb.y) < 1) return;
-    place(orb.x, want);
-    savePos();
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      if (orb.y + SIZE <= r.top - 4 || orb.y >= r.bottom + 4) continue;
+      var below = clamp(Math.round(r.bottom + GAP), b.minY, b.maxY);
+      var want = below >= r.bottom + 4 ? below : clamp(Math.round(r.top - SIZE - GAP), b.minY, b.maxY);
+      if (want + SIZE > r.top - 4 && want < r.bottom + 4) continue;
+      if (Math.abs(want - orb.y) < 1) continue;
+      place(orb.x, want);
+      savePos();
+      return;
+    }
   }
-  function settleAndPark() { settleLegal(); parkClearOfStarters(); }
+  function settleAndPark() { settleLegal(); parkClearOfContent(); }
 
   function onDown(e) {
     if (e.button != null && e.button !== 0) return;
@@ -292,13 +310,21 @@
     try { savedOpen = sessionStorage.getItem('fgDock') || '0'; } catch (e) {}
     setOpen(savedOpen === '1', false);
     setTimeout(settleAndPark, 400);
+    /* الفوتر بيتحرّك مع السكرول، فبنعيد الحساب بعد ما السكرول يهدى — مش
+       أثناءه، عشان الكتاب ما يرقّصش وهو بيتسحب مع الصفحة */
+    var parkScrollT = 0;
+    window.addEventListener('scroll', function () {
+      if (!orb.ready || orb.drag) return;
+      clearTimeout(parkScrollT);
+      parkScrollT = setTimeout(function () { if (!orb.drag) parkClearOfContent(); }, 160);
+    }, { passive: true, capture: true });
     /* الحالة الفاضية بتظهر وتختفي مع كلاس th-ask على الـ body، والبلوك بيتغيّر
        مكانه مع تغيّر الكلام اللي جواه، فبنعيد الحساب بعد أي تغيير فيها */
     var parkT = 0;
     if (window.MutationObserver) {
       new MutationObserver(function () {
         clearTimeout(parkT);
-        parkT = setTimeout(function () { if (orb.ready && !orb.drag) parkClearOfStarters(); }, 120);
+        parkT = setTimeout(function () { if (orb.ready && !orb.drag) parkClearOfContent(); }, 120);
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
 
@@ -346,7 +372,7 @@
       if (!orb.ready) return;
       var b = limits();
       place(clamp(orb.x, b.minX, b.maxX), clamp(orb.y, b.minY, b.maxY));
-      parkClearOfStarters();
+      parkClearOfContent();
     }, { passive: true });
   }
 
