@@ -186,7 +186,7 @@
   color:var(--color-surface);
   font-size:.78rem;
   font-weight:800;
-  letter-spacing:.2px;
+
   padding:12px 14px;
 }
 .plan-table thead th:first-child{border-start-start-radius:15px}
@@ -448,7 +448,7 @@
 
 /* ── 4. لوحة سهولة الوصول ──────────────────────────────────── */
 .a11y-panel{border-radius:20px}
-.a11y-panel-title{font-weight:900;letter-spacing:-.2px}
+.a11y-panel-title{font-weight:900;}
 .a11y-panel-row{padding:9px 0}
 .a11y-panel-label{color:var(--txt-1);font-weight:700}
 .a11y-panel-divider{background:rgba(11,26,22,.09);height:1px}
@@ -456,7 +456,7 @@
 .a11y-group-label{
   font-size:.66rem;
   font-weight:900;
-  letter-spacing:.08em;
+
   color:var(--txt-3);
   text-transform:uppercase;
   margin:2px 0 -2px;
@@ -537,7 +537,7 @@
   padding:5px;
   box-shadow:0 10px 22px -14px rgba(11,26,22,.6);
 }
-.auth-title{font-size:1rem;font-weight:900;color:var(--txt-1);letter-spacing:-.2px}
+.auth-title{font-size:1rem;font-weight:900;color:var(--txt-1);}
 .auth-sub{font-size:.78rem;color:var(--txt-3);line-height:1.65;max-width:32ch}
 
 .auth-tabs{
@@ -662,7 +662,7 @@
   padding:7px 14px !important;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;
   font-size:.64rem !important;
-  letter-spacing:.09em;
+
   text-transform:uppercase;
   color:#9FD8D2 !important;
   background:rgba(255,255,255,.07) !important;
@@ -703,7 +703,7 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
   background:linear-gradient(90deg,rgba(14,110,99,.09),rgba(255,255,255,.9)) !important;
   gap:16px;
 }
-.my-rank-num{color:var(--color-brand-deep);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.my-rank-num{color:var(--color-brand-deep);font-variant-numeric:tabular-nums;}
 .my-rank-title{font-size:.74rem;font-weight:800;color:var(--txt-3);margin-bottom:2px}
 .my-rank-points{font-variant-numeric:tabular-nums}
 
@@ -870,7 +870,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
 
 /* الخانة الكبيرة في بطاقة الإحصائيات: النص بيقعد على سطر واحد، ولو طال بيصغر
    شوية بدل ما يلف سطرين ويكسر شكل الأربع خانات */
-.dstat-num.is-long{font-size:1rem !important; letter-spacing:-.2px; white-space:nowrap}
+.dstat-num.is-long{font-size:1rem !important; white-space:nowrap}
 
 /* حالة خطأ بدل لوحة أصفار: رسالة واضحة وزرار يحاول تاني */
 .dash-error{margin:14px 0;padding:18px 16px;border:1px solid var(--br-hi);border-radius:var(--r-lg);background:var(--bg2);text-align:center}

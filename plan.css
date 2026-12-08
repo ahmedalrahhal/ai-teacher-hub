@@ -12,7 +12,7 @@
 .plan-table thead th{
   position:sticky; top:0; z-index:1;
   background:linear-gradient(135deg,var(--color-brand-deeper),var(--color-ink-2));
-  color:var(--color-surface); font-size:.76rem; font-weight:800; letter-spacing:.2px;
+  color:var(--color-surface); font-size:.76rem; font-weight:800;
   text-align:right; padding:11px 14px; white-space:nowrap;
 }
 .plan-table thead th:first-child{border-start-start-radius:13px}

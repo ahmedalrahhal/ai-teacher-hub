@@ -46,11 +46,11 @@ body{color:var(--txt-1)}
   background:var(--color-surface) !important; border:1px solid var(--hair) !important;
   color:var(--txt-2) !important; box-shadow:none !important;
   backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
-  font-size:.74rem !important; font-weight:700 !important; letter-spacing:.1px;
+  font-size:.74rem !important; font-weight:700 !important;
 }
 .badge-dot{background:var(--accent) !important}
 .hero-title{
-  font-weight:900 !important; letter-spacing:-1.2px !important;
+  font-weight:900 !important;
   line-height:1.12 !important; color:var(--txt-1) !important; margin-bottom:14px !important;
 }
 .hero-desc{
@@ -66,7 +66,7 @@ body{color:var(--txt-1)}
 .stat-divider{display:none !important}
 .stat-num{
   background:none !important; -webkit-text-fill-color:var(--txt-1) !important;
-  color:var(--txt-1) !important; font-size:1.5rem !important; letter-spacing:-.5px;
+  color:var(--txt-1) !important; font-size:1.5rem !important;
 }
 .stat-lbl{color:var(--txt-3) !important; font-size:.7rem !important; font-weight:700 !important}
 @media(max-width:420px){
@@ -221,7 +221,7 @@ body{color:var(--txt-1)}
 
 /* ── باقي التابات: هيرو أقصر، مش نفس فخامة الصفحة الرئيسية ── */
 .tab-panel:not(#tab-ask) .hero{padding:32px 24px 28px !important}
-.tab-panel:not(#tab-ask) .hero-title{font-size:clamp(1.6rem,3.2vw,2.2rem) !important; letter-spacing:-.6px !important}
+.tab-panel:not(#tab-ask) .hero-title{font-size:clamp(1.6rem,3.2vw,2.2rem) !important;}
 
 /* ── زرار "استخدم هذا الدرس": زرار تاني حقيقي مش مربع باهت ── */
 .lgc-use-btn{

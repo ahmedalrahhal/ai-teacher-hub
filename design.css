@@ -20,11 +20,11 @@
 .hero-title{
   font-size: var(--fs-display) !important;
   line-height: 1.1 !important;
-  letter-spacing: -.8px;
+
   max-width: 22ch;
   margin-inline: auto;
 }
-.card-header h2, .card-header h3{font-size: var(--fs-h3); letter-spacing: -.1px}
+.card-header h2, .card-header h3{font-size: var(--fs-h3);}
 
 /* ── الكروت: سطحها بقى متعرّف مرة واحدة في styles/tail.css ── */
 .card::before{opacity:.85}
@@ -42,8 +42,8 @@
   content:''; position:absolute; inset-inline-start:0; top:18%; height:64%;
   width:1px; background: var(--rule);
 }
-.stat-num{font-size: 1.45rem; letter-spacing: -.4px}
-.stat-lbl{font-size: .68rem; letter-spacing: .3px; text-transform: none}
+.stat-num{font-size: 1.45rem;}
+.stat-lbl{font-size: .68rem; text-transform: none}
 
 /* ── الأكسنت: لون واحد بس، بيشتغل على الأزرار والروابط والحالات ── */
 .nav-pill.active{background: var(--accent-deep) !important; color:var(--color-surface) !important; box-shadow:0 6px 18px -8px rgba(10,90,85,.6)}
@@ -87,7 +87,7 @@ html.a11y-mode .hero-title{
   color: var(--a11y-ink) !important;
   -webkit-text-fill-color: var(--a11y-ink) !important;
   background: none !important;
-  letter-spacing: -.2px;
+
   max-width: 26ch;
 }
 html.a11y-mode .hero-sub{color: var(--a11y-ink) !important; font-size: 1.02rem}

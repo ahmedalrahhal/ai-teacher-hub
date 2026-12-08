@@ -183,7 +183,7 @@ h1,h2,h3{font-weight:900; letter-spacing:0}
 .dstat-label{color:var(--txt-3) !important; font-weight:700 !important}
 .school-person-name,.leaderboard-name{font-weight:800 !important; color:var(--ink-d) !important}
 /* اللاتيني بس بياخد تباعد حروف: العربي بيتقطع لو اتباعد */
-.brand-sub,.logo-label,.footer-credit{letter-spacing:.09em !important; text-transform:uppercase}
+.brand-sub,.logo-label,.footer-credit{ text-transform:uppercase}
 
 /* ── 8. جداول: هيدر زمردي غامق ─────────────────────────────── */
 .plan-table thead th{

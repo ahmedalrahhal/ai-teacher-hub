@@ -102,8 +102,8 @@ html.a11y-font-xl .acc-sample{--acc-fs:1.3}
 html.a11y-font-lg .acc-sample .acc-sample-btn{font-size:calc(.85rem * 1.13)}
 html.a11y-font-xl .acc-sample .acc-sample-btn{font-size:calc(.85rem * 1.3)}
 
-html.a11y-dyslexia .acc-sample{letter-spacing:.03em;word-spacing:.09em}
-html.a11y-dyslexia .acc-sample p{line-height:2.15;letter-spacing:.02em}
+html.a11y-dyslexia .acc-sample{word-spacing:.09em}
+html.a11y-dyslexia .acc-sample p{line-height:2.15;}
 
 html.a11y-grayscale{filter:grayscale(1)}
 

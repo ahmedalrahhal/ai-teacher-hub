@@ -146,7 +146,7 @@ html.a11y-spacing .planner-summary,
 html.a11y-spacing .voice-bubble,
 html.a11y-spacing li{
   line-height: 2.05 !important;
-  letter-spacing: .045em !important;
+
   word-spacing: .16em !important;
 }
 html.a11y-spacing p + p,

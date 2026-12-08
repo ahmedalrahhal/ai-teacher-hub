@@ -220,7 +220,7 @@ html.a11y-opaque .card, html.a11y-opaque .card::after{background:var(--color-sur
 .brand-icon svg{width:58%;height:58%;display:block;filter:drop-shadow(0 0 6px rgba(232,169,122,.6))}
 .hero-title{
   font-size:clamp(1.75rem,5.2vw,3rem) !important;
-  letter-spacing:-.5px;
+
   background:linear-gradient(135deg,var(--color-ink-0) 0%,var(--color-ink-2) 46%,var(--color-brand) 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;

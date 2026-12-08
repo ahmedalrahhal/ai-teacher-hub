@@ -7,7 +7,7 @@
 .dashboard-welcome{
   margin:20px 0 12px !important;
   font-size:1.18rem !important; font-weight:900 !important;
-  color:var(--txt-1) !important; letter-spacing:-.2px;
+  color:var(--txt-1) !important;
   line-height:1.5; padding-inline-start:12px;
   border-inline-start:3px solid var(--accent);
 }
@@ -20,7 +20,7 @@
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   position:relative; overflow:hidden;
 }
-.dstat-num{font-size:1.6rem; font-weight:900; letter-spacing:-.8px; line-height:1.1; color:var(--txt-1)}
+.dstat-num{font-size:1.6rem; font-weight:900; line-height:1.1; color:var(--txt-1)}
 .dstat-label{font-size:.7rem; font-weight:700; color:var(--txt-3); text-align:center}
 /* السلسلة هي الرقم اللي يهم في النص العلوي */
 .dashboard-stats-grid .dstat-card:first-child{
@@ -140,7 +140,7 @@
   text-align:start;
 }
 .response-body > h3{
-  font-size:1.08rem !important; font-weight:900 !important; letter-spacing:-.2px;
+  font-size:1.08rem !important; font-weight:900 !important;
   margin:1.7em 0 .5em !important; line-height:1.45;
   padding-inline-start:12px !important; padding-inline-end:0 !important;
   border-inline-start:3px solid var(--accent) !important;

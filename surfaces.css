@@ -122,16 +122,16 @@
   border-color:rgba(208, 138, 78,.5) !important;
 }
 /* ── 4. الترتيب الطباعي: عنوان، تسمية، نص — كل واحد ليه وزنه ── */
-.card-title {font-size:1.34rem !important; letter-spacing:-.3px; line-height:1.25}
-.card-header h2,.card-header h3{font-size:1.06rem !important; letter-spacing:-.1px}
-.card-label{font-size:.78rem !important; font-weight:800 !important; letter-spacing:.2px}
+.card-title {font-size:1.34rem !important; line-height:1.25}
+.card-header h2,.card-header h3{font-size:1.06rem !important;}
+.card-label{font-size:.78rem !important; font-weight:800 !important;}
 .dstat-num{font-size:1.74rem !important}
-.dstat-label{font-size:.72rem !important; letter-spacing:.2px}
+.dstat-label{font-size:.72rem !important;}
 .badge-title{font-size:.7rem !important}
 .leaderboard-name{font-size:.9rem !important}
 .school-person-name{font-size:.88rem !important}
 .plan-table{font-size:.88rem}
-.plan-table thead th{font-size:.8rem !important; letter-spacing:.3px}
+.plan-table thead th{font-size:.8rem !important;}
 
 /* كبسولة "اسأل سؤال النهاردة" على السطح التيل: أبيض صلب بنص تيل غامق */
 .streak-widget .streak-today{
