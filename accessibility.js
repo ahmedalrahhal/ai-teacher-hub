@@ -189,8 +189,10 @@
   });
   document.addEventListener('click', function(e){
     if (!state.switchScan) return;
+    /* a direct tap on the scan switch itself must always work, so scanning can be turned off */
+    if (e.target.closest && e.target.closest('#sw-scan')) return;
     var hit = document.querySelector('.acc-scan-hit');
-    if (hit && e.target !== hit && !hit.contains(e.target)) { e.preventDefault(); hit.click(); }
+    if (hit && e.target !== hit && !hit.contains(e.target)) { e.stopPropagation(); e.preventDefault(); hit.click(); }
   }, true);
 
   /* مزامنة مع تبويب تاني لو الإعدادات اتغيّرت في الموقع */
