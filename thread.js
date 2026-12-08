@@ -582,8 +582,12 @@
     var bb = document.createElement('div');
     bb.className = 'bubble';
     if (turn.status === 'pending') {
-      bb.innerHTML = '<div class="th-fail">جاري التصحيح…</div>';
-      tr.appendChild(bb); list.appendChild(tr); return;
+      /* دور محفوظ وحالته لسه pending: يعني الطلب ده ما خلصش أبداً.
+         لو فيه نص بنعرضه زي أي إجابة، ولو مفيش بنقول الحقيقة بدل سبينر بيلف للأبد */
+      if (!turnText(turn).trim()) {
+        bb.innerHTML = '<div class="th-fail">الإجابة دي ما وصلتش. ابعت السؤال تاني.</div>';
+        tr.appendChild(bb); list.appendChild(tr); return;
+      }
     }
     var snap = document.createElement('div');
     snap.className = 'th-answer response-body';
