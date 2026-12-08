@@ -317,3 +317,32 @@
   color:var(--color-lime-ink) !important;
 }
 .composer .action-btn.active-btn .btn-text{color:var(--color-lime-ink) !important}
+
+/* ═══════════════════════════════════════════════════════════════════
+   06 — البادج ما بيقعدش فوق العنوان، والمفتاح المقسّم اختياره ليموني
+
+   (أ) الهيرو: البادج والعنوان كانوا بيتلاقوا في لوحة المعلم. السبب مقاس
+       في المتصفح: html.fg-3d .hero-title{transform:translate3d(0,0,54px)}
+       بيدفع العنوان ناحية الكاميرا جوه هيرو preserve-3d، فالصندوق بيتوسّع
+       لفوق ولحد ما يغطّي البادج — الفرق كان -37.8px على 364 و-22.6px على
+       1440. في لوحة الوزارة نفس القاعدة كانت بتسيب -1.5px، يعني لمسة.
+       الحل: العنوان بيرجع لمساره الطبيعي (مفيش دفع 3D عليه)، والبادج بياخد
+       10px تحته. قاعدة واحدة للتلات هيروز (المعلم/الوزارة/الترحيب).
+       العمق اللي كان جاي من الدفع ده لسه موجود في باقي عناصر fg-3d.
+
+   (ب) مفتاح «عام / مدرستي» في الصدارة: الناحية المختارة بقت ليموني زي كل
+       اختيار تاني في النظام، مش برتقالي.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.hero-title{
+  transform:none !important;
+  translate:none !important;
+}
+.hero-badge{margin-bottom:10px !important}
+
+.leaderboard-scope-toggle .voice-lang-btn.active{
+  background:var(--color-lime) !important;
+  border-color:var(--color-lime-600) !important;
+  color:var(--color-lime-ink) !important;
+}
+.leaderboard-scope-toggle .voice-lang-btn.active .ico{color:var(--color-lime-ink) !important}
