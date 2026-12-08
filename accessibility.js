@@ -208,23 +208,27 @@
     } catch (err) {}
   });
 
-  /* مكان الفيديو: بيتحجز بنفس المقاس من الأول، ولما الفيديو يوصل بيتحط بسطر واحد
-     window.accSetVideo('/video/accessibility.mp4') — وما بيزقّش حاجة على الصفحة. */
+  /* الفيديو: زرار واحد بيشغّل وبيوقّف، ومن غير كنترولز المتصفح عشان تبان على ٣٦٤ */
   (function(){
     var v = document.getElementById('accVideoPlayer');
-    var empty = document.getElementById('accVideoEmpty');
-    if (!v) return;
+    var btn = document.getElementById('accVideoPlay');
+    if (!v || !btn) return;
     function sync(){
-      var has = !!(v.getAttribute('src') || v.querySelector('source'));
-      v.hidden = !has;
-      if (empty) empty.hidden = has;
+      var paused = v.paused || v.ended;
+      btn.setAttribute('data-state', paused ? 'paused' : 'playing');
+      btn.setAttribute('aria-label', paused ? 'شغّل الفيديو' : 'وقّف الفيديو');
     }
-    sync();
-    window.accSetVideo = function(src, poster){
-      if (poster) v.setAttribute('poster', poster);
-      if (src) v.setAttribute('src', src);
+    function toggle(){
+      if (v.paused || v.ended) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+      else v.pause();
       sync();
-    };
+    }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); toggle(); });
+    v.addEventListener('click', toggle);
+    v.addEventListener('play', sync);
+    v.addEventListener('pause', sync);
+    v.addEventListener('ended', sync);
+    sync();
   })();
 
   apply();
