@@ -216,8 +216,20 @@
   listBtn.setAttribute('aria-label', 'المحادثات السابقة');
   listBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>';
 
+  /* المحادثة الصوتية من هنا: قبل كده كانت متاحة بس من زرار مخفي في الهيرو */
+  var voiceChatBtn = document.createElement('button');
+  voiceChatBtn.type = 'button';
+  voiceChatBtn.className = 'th-head-btn th-voice-btn';
+  voiceChatBtn.setAttribute('aria-label', 'المحادثة الصوتية');
+  voiceChatBtn.title = 'المحادثة الصوتية';
+  voiceChatBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>';
+  voiceChatBtn.addEventListener('click', function () {
+    if (typeof window.__openVoiceChat === 'function') window.__openVoiceChat();
+  });
+
   headRow.appendChild(newBtn);
   headRow.appendChild(headTitle);
+  headRow.appendChild(voiceChatBtn);
   headRow.appendChild(listBtn);
   /* الصف بيدخل جوه صف اللوجو نفسه: سطح السؤال ليه صف واحد فوق، مش صفين */
   var brandBar = document.querySelector('.logos-bar');
@@ -228,6 +240,7 @@
   /* سطح المحادثات: نفس شكل السطح السفلي اللي في الموقع */
   var sheet = document.createElement('div');
   sheet.className = 'th-sheet hidden';
+  sheet.id = 'threadSheet';
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
   sheet.setAttribute('aria-label', 'المحادثات السابقة');

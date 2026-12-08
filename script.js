@@ -1515,10 +1515,13 @@ async function speakVoiceAnswer(text) {
   }, 900);
 }
 
-voiceEntryBtn.addEventListener('click', () => {
+function openVoiceChat() {
   if (!voiceSupported()) { showToast(' المتصفح ده مش بيدعم المحادثة الصوتية', 'error'); return; }
   voiceOverlay.classList.remove('hidden');
-});
+}
+/* سطح السؤال بيفتح المحادثة الصوتية من زرار ظاهر في صفه العلوي (مش من الزرار المخفي في الهيرو) */
+window.__openVoiceChat = openVoiceChat;
+voiceEntryBtn.addEventListener('click', openVoiceChat);
 voiceClose.addEventListener('click', () => {
   voiceOverlay.classList.add('hidden');
   if (voiceRecognition && voiceState === 'listening') voiceRecognition.stop();
@@ -2486,15 +2489,19 @@ console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','ba
        يهرب لورا الصفحة.)
    ══════════════════════════════════════════════════════════════ */
 (function initModalA11y() {
-  const MODAL_IDS = ['authOverlay', 'voiceOverlay', 'simpleOverlay', 'streakCelebrateOverlay'];
+  const MODAL_IDS = ['authOverlay', 'voiceOverlay', 'simpleOverlay', 'streakCelebrateOverlay', 'moreSheet', 'threadSheet'];
   const CLOSERS = {
     authOverlay: () => { if (typeof closeAuthModal === 'function') closeAuthModal(); },
     voiceOverlay: () => { if (typeof voiceClose !== 'undefined' && voiceClose) voiceClose.click(); },
     simpleOverlay: () => { simpleOverlay.classList.add('hidden'); window.speechSynthesis && window.speechSynthesis.cancel(); isSpeaking = false; },
-    streakCelebrateOverlay: () => { streakCelebrateOverlay.classList.add('hidden'); }
+    streakCelebrateOverlay: () => { streakCelebrateOverlay.classList.add('hidden'); },
+    moreSheet: () => { const s = document.getElementById('moreSheet'); if (s) s.classList.add('hidden'); },
+    threadSheet: () => { const s = document.getElementById('threadSheet'); if (s) s.classList.add('hidden'); }
   };
 
-  const modals = MODAL_IDS
+  /* الأسطح بتتخلق بعد التحميل (سطح المحادثات في thread.js)، فبنقراها وقت الحاجة
+     مش مرة واحدة وقت التحميل */
+  const getModals = () => MODAL_IDS
     .map(id => document.getElementById(id))
     .filter(Boolean);
 
@@ -2509,7 +2516,7 @@ console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','ba
   // حبس التركيز: Tab و Shift+Tab بيلفّوا جوه النافذة المفتوحة
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
-    const open = modals.filter(isOpen);
+    const open = getModals().filter(isOpen);
     if (!open.length) return;
     const modal = open[open.length - 1];
     const items = focusablesIn(modal);
@@ -2525,7 +2532,7 @@ console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','ba
   // Escape يقفل النافذة المفتوحة (ما عدا لوحة سهولة الوصول، ليها معالجها)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const open = modals.filter(isOpen);
+    const open = getModals().filter(isOpen);
     if (!open.length) return;
     const modal = open[open.length - 1];
     if (CLOSERS[modal.id]) { CLOSERS[modal.id](); }
@@ -2550,7 +2557,22 @@ console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','ba
       }
     });
   });
-  modals.forEach(el => observer.observe(el, { attributes: true, attributeFilter: ['class'] }));
+  const watch = (el) => {
+    if (!el || el.dataset.a11yModalWatch) return;
+    el.dataset.a11yModalWatch = '1';
+    observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+  };
+  getModals().forEach(watch);
+  /* أي سطح بيتضاف للصفحة بعد كده (زي سطح المحادثات) بيتسجّل لوحده */
+  new MutationObserver((mutations) => {
+    mutations.forEach((m) => {
+      m.addedNodes.forEach((node) => {
+        if (!node || node.nodeType !== 1) return;
+        if (MODAL_IDS.indexOf(node.id) !== -1) watch(node);
+        else MODAL_IDS.forEach((id) => watch(node.querySelector('#' + id)));
+      });
+    });
+  }).observe(document.body, { childList: true });
 })();
 
 // ── شريط التنقل السفلي (موبايل) ───────────────────────────────
