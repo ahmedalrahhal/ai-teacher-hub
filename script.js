@@ -950,8 +950,8 @@ async function renderDashboard() {
             <div class="school-person-sub">${escapeHtml(r.parent_email)}</div>
           </div>
           <div class="request-actions">
-            <button class="request-approve-btn" data-link-id="${r.link_id}" data-approve="1" title="موافقة"></button>
-            <button class="request-reject-btn" data-link-id="${r.link_id}" data-approve="0" title="رفض"></button>
+            <button class="request-approve-btn" data-link-id="${r.link_id}" data-approve="1" title="موافقة" aria-label="موافقة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.8"/></svg></button>
+            <button class="request-reject-btn" data-link-id="${r.link_id}" data-approve="0" title="رفض" aria-label="رفض"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
           </div>
         </div>`).join('');
     } catch {}
@@ -963,9 +963,10 @@ async function renderDashboard() {
   try {
     const res = await fetch('/api/streak');
     const data = await res.json();
-    dashStreakNum.textContent = data.currentStreak;
-    dashBestNum.textContent = data.longestStreak;
-    dashPointsNum.textContent = data.points;
+    const num = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? '—' : v;
+    dashStreakNum.textContent = num(data.currentStreak);
+    dashBestNum.textContent = num(data.longestStreak);
+    dashPointsNum.textContent = num(data.points);
   } catch {}
 
   // Study Plan preview
@@ -1004,8 +1005,12 @@ async function renderDashboard() {
   try {
     const res = await fetch('/api/badges');
     const data = await res.json();
-    dashBadgesCount.textContent = `${data.earnedCount}/${data.totalCount}`;
-    dashBadgesGrid.innerHTML = data.badges.map(b => `
+    // الرد ممكن يرجع من غير العدادات (مثلًا 401 أو شكل قديم)، فمنكتبش undefined
+    const badgeList = Array.isArray(data.badges) ? data.badges : [];
+    const earnedN = Number.isFinite(data.earnedCount) ? data.earnedCount : badgeList.filter(b => b.earned).length;
+    const totalN = Number.isFinite(data.totalCount) ? data.totalCount : badgeList.length;
+    dashBadgesCount.textContent = totalN ? `${earnedN}/${totalN}` : '';
+    dashBadgesGrid.innerHTML = badgeList.length ? badgeList.map(b => `
       <div class="badge-card ${b.earned ? 'earned' : 'locked'}" title="${escapeHtml(b.desc)}">
         <span class="badge-icon">${b.icon}</span>
         <span class="badge-title">${escapeHtml(b.title)}</span>
@@ -1015,14 +1020,14 @@ async function renderDashboard() {
           const pct = thr ? Math.round((cur / thr) * 100) : 0;
           return `<span class="badge-progress" style="--p:${pct}%">${cur}/${thr}</span>`;
         })()}
-      </div>`).join('');
+      </div>`).join('') : `<p class="dash-activity-empty">لسه مفيش أوسمة متاحة دلوقتي</p>`;
 
     // احتفال بأوسمة جديدة اتفتحت من أول ما فتحنا الصفحة في الجلسة دي
-    const newlyEarnedKeys = data.badges.filter(b => b.earned).map(b => b.key);
+    const newlyEarnedKeys = badgeList.filter(b => b.earned).map(b => b.key);
     if (previouslyEarnedBadgeKeys !== null) {
       const newOnes = newlyEarnedKeys.filter(k => !previouslyEarnedBadgeKeys.includes(k));
       if (newOnes.length) {
-        const badge = data.badges.find(b => b.key === newOnes[0]);
+        const badge = badgeList.find(b => b.key === newOnes[0]);
         showToast(` وسام جديد: ${badge.icon} ${badge.title}!`, 'success');
       }
     }
