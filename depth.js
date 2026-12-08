@@ -15,10 +15,16 @@
 
   var root = document.documentElement;
   var field = document.querySelector('.depth-field');
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
+  /* لازم يقرا الوضع اللي جوه التطبيق كمان (a11y-reduce-motion)، مش كلاس a11y-mode
+     القديم بس: المفتاح اللي في صفحة سهولة الوصول كان بيوقف الطبقات التانية ويعدي
+     من هنا، فالبارالاكس وميل الكروت كانوا شغالين رغم إنه قافل الحركة.
+     وبنقرا إعداد النظام وقت السؤال مش وقت التحميل، عشان يتغير من غير ريفريش. */
   function calm() {
-    return reduceMotion || root.classList.contains('a11y-mode');
+    return (reduceMq && reduceMq.matches) ||
+      root.classList.contains('a11y-mode') ||
+      root.classList.contains('a11y-reduce-motion');
   }
 
   /* ── 1. بارالاكس: حركة خفيفة للخلفية مع التمرير والمؤشر ────── */
@@ -95,6 +101,13 @@
   document.addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('pointerleave', onLeave, { passive: true });
   window.addEventListener('blur', onLeave);
+
+  /* لو المفتاح اتقفل والكارت لسه مايل، بيرجع مستوي من غير ما نستنى حركة ماوس */
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      if (calm()) { release(lifted); lifted = null; }
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
 
   /* ── 3. ميل خفيف للوحة الهيرو ──────────────────────────────── */
   var hero = document.querySelector('.hero');

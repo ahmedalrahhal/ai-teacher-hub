@@ -12,7 +12,12 @@
      فمفيش إعادة تشغيل عند كل تنقل. مفيش مفتاح محفوظ، عشان مفيش لمحة ولا تخطّي بالغلط */
 
 
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* نفس الحكاية: وضع النظام لوحده مش كفاية، المفتاح اللي جوه التطبيق لازم يوقف
+     الحركة هنا كمان، وإلا شاشة الترحيب بتطير الكتاب رغم إنه قافل الحركة */
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches) ||
+    root.classList.contains('a11y-reduce-motion') ||
+    root.classList.contains('a11y-mode');
   var started = Date.now();
   var ready = false, done = false;
   var bookWrap = wrap.querySelector('.welcome-book');
