@@ -41,6 +41,7 @@
   --color-orange-700: #B4440F;
   --color-orange-800: #8A340B;
   --color-orange-900: #5E2407;
+  --color-orange-950: #3B1606;   /* غامق أكتر من كده بيتحوّل بُني، مفيد لآخر تدرّج */
 
   /* ── الحياد الدافي: النص والأسطح. مش رمادي بارد. ── */
   --color-neutral-950: #141712;
@@ -184,3 +185,52 @@
   font-size: var(--type-body-s) !important;
   line-height: var(--lh-title) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   03 — اللون: التركواز القديم خرج خلاص
+
+   البالِت القديم (تركواز #0E6E63) لسه بيسرّب على 7 أسطح ظاهرة، وكلها
+   اتلقيت بمسح الشاشات السبع في المتصفح (لون خلفية/تدرّج ظاهر)، مش بالقراءة
+   في الملفات: تلات تدرّجات (الهيرو، بار الصفوف، تقدّم الوسام) وأربع خلفيات
+   مسطّحة (أيقونة النشاط، شيب عدد الأوسمة، مارك الأسئلة الفاضي، صفّك في الصدارة).
+
+   القاعدة اللي اتحكم بيها: الليموني = اختيار وإبراز، والبرتقالي = فعل.
+   فكل التظليلات دي بقت ليموني بشفافية، والهيرو بقي برتقالي غامق من غير
+   أي أخضر في آخره.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* الهيرو: كان بينتهي بـ #083F3A (تركواز) فبيبان في الركن تدرّج أخضر موحّل */
+.hero::before{
+  background:linear-gradient(158deg,
+    var(--color-orange-700) 0%,
+    var(--color-orange-900) 58%,
+    var(--color-orange-950) 100%) !important;
+  border-color:rgba(255,200,166,.26) !important;
+  box-shadow:0 34px 70px -46px rgba(59,22,6,.85),
+             0 2px 4px rgba(59,22,6,.14),
+             inset 0 1px 0 rgba(255,255,255,.09) !important;
+}
+.hero-badge{
+  border-color:rgba(255,200,166,.42) !important;
+  color:var(--color-orange-200) !important;
+}
+.hero-desc{color:rgba(255,255,255,.88) !important}
+
+/* بار توزيع الصفوف: كان برتقالي ← تركواز */
+.ministry-grade-bar-wrap{background:var(--color-neutral-100) !important}
+.ministry-grade-bar{
+  background:linear-gradient(90deg,var(--color-lime-500),var(--color-lime-400)) !important;
+}
+
+/* تقدّم الوسام: كان تركواز 30% */
+.badge-progress{
+  background-color:var(--color-neutral-100) !important;
+  background-image:linear-gradient(var(--color-lime),var(--color-lime)) !important;
+  color:var(--color-lime-ink) !important;
+}
+
+/* التظليلات المسطّحة */
+.dash-activity-icon{background:rgba(201,242,77,.34) !important}
+.badges-count-chip{background:rgba(201,242,77,.34) !important;border-color:rgba(201,242,77,.55) !important}
+.th-empty-mark{background:rgba(201,242,77,.30) !important}
+.leaderboard-row.top1.is-me{background:rgba(201,242,77,.22) !important}
