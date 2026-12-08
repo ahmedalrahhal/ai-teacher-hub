@@ -1,0 +1,21 @@
+/* ═══ الهيدر والناف: البيل هو السطح الوحيد، والتابلت بياخد البيل بدل الشريط السفلي ═══ */
+
+/* من 768 وطالع: البيل ظاهر والبيل بياخد عرض المحتوى، والشريط السفلي بيختفي */
+@media (min-width:768px){
+  .tabbar{display:none !important}
+  .header{height:auto}
+  .header-inner{width:min(1180px, calc(100vw - 32px)); max-width:none}
+  .logos-bar{width:100%}
+  .header-nav{
+    display:flex !important;
+    flex-wrap:wrap; justify-content:center; align-items:center;
+    row-gap:8px; column-gap:6px;
+    overflow:visible;
+    width:100%;
+  }
+}
+
+/* من 768 وطالع: مفيش شريط أبيض خالص - البيل هو السطح الوحيد */
+@media (min-width:768px){
+  .header{background:transparent !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important}
+}
