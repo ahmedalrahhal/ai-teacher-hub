@@ -171,6 +171,7 @@ body.th-ask #fgDock{display:none !important}
 
 /* معادلات العرض: سطر لوحدها، أكبر، واتجاهها ltr عشان ما تتقلبش جوه النص العربي */
 .math-block{display:block; margin:.65em 0; direction:ltr; text-align:center; line-height:1.6}
+.math-plain{display:inline-block; max-width:100%; direction:ltr; unicode-bidi:isolate; text-align:left; font-variant-numeric:tabular-nums}
 .math-block .katex{font-size:var(--type-math,1.18em)}
 .katex-display>.katex{font-size:var(--type-math,1.18em)}
 /* آخر سطر في المحادثة لازم يقدر يطلع فوق الشريط المثبّت */

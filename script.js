@@ -2054,15 +2054,53 @@ function latexCleanup(html) {
   return out;
 }
 
+// حارس: أي معادلة فيها حروف عربي متتسلمش لـ KaTeX خالص.
+// KaTeX مش بيعرف العربي، فبيطلع رموز حمرا أو بيلخبط ترتيب الكلام.
+// بنشيل أوامر LaTeX ونسيبها نص عادي، فتظهر مقروءة بدل ما تظهر مكسورة.
+const ARABIC_IN_MATH = /[\u0600-\u06FF]/;
+function mathHasArabic(tex) { return ARABIC_IN_MATH.test(String(tex || '')); }
+
+// بنحوّل المعادلة لنص عادي مقروء: نشيل أوامر LaTeX، ونحوّل الأسس لرموز مرتفعة
+const SUP_MAP = { '0': '\u2070', '1': '\u00b9', '2': '\u00b2', '3': '\u00b3', '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077', '8': '\u2078', '9': '\u2079', '-': '\u207b' };
+// أي كلمة عربي جوه المعادلة وبره \text بتتلف في \text بمسافات حوالينها
+function wrapStrayArabic(tex) {
+  return String(tex || '').split(/(\\(?:text|mathrm|operatorname)\{[^{}]*\})/g).map(part => {
+    if (/^\\(?:text|mathrm|operatorname)\{/.test(part)) return part;
+    // بناخد الأس اللي بعد الكلمة معاها، عشان ^2 تفضل لازقة في اللي قبلها وميحصلش خطأ
+    return part.replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\s\/.,\-]*[\u0600-\u06FF])?(\s*\^\{[^{}]*\}|\s*\^[-\w]+)?/g, (m, sup) => {
+      const run = sup ? m.slice(0, m.length - sup.length) : m;
+      return '\\,\\text{' + run.trim() + '}' + (sup ? sup.replace(/\s+/g, '') : '') + '\\,';
+    });
+  }).join('');
+}
+
+function plainMath(tex) {
+  let s = latexCleanup(String(tex || ''));
+  s = s.replace(/\^\s*\{?(-?\d+)\}?/g, (m, g) => g.split('').map(c => SUP_MAP[c] || c).join(''));
+  // كل كلمة عربي في عزلتها، عشان الترتيب ميتلخبطش لما يكون فيه / أو أقواس بينهم
+  s = s.replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\s\/.,\-]*[\u0600-\u06FF])?/g, run => '<bdi dir="rtl">' + run.trim() + '</bdi>');
+  s = s.replace(/\s{2,}/g, ' ').trim();
+  return s;
+}
+
 function renderMathHtml(html) {
   if (!html) return html;
   let out = String(html);
   if (window.katex) {
     const draw = (tex, display) => {
+      const hasAr = mathHasArabic(tex);
+      const plain = () => '<span class="math-plain" dir="ltr">' + plainMath(tex) + '</span>';
+      const opts = { displayMode: display, throwOnError: false, strict: false, output: 'html' };
       try {
-        return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, output: 'html' });
+        if (!hasAr) return window.katex.renderToString(tex, opts);
+        // العربي اللي بره \text بيتلف في \text قبل KaTeX، وبعدين لو KaTeX لسه زعلان
+        // (رموز حمرا) بنسيبها نص عادي مقروء بدل ما الطالب يشوف معادلة مكسورة.
+        const wrapped = wrapStrayArabic(tex);
+        const html = window.katex.renderToString(wrapped, opts);
+        if (html.indexOf('katex-error') !== -1) return plain();
+        return html;
       } catch (e) {
-        return latexCleanup(tex);
+        return hasAr ? plain() : latexCleanup(tex);
       }
     };
     const block = (tex) => '<span class="math-block" dir="ltr">' + draw(tex, true) + '</span>';
