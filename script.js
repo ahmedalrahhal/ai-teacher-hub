@@ -789,7 +789,7 @@ function renderStudyPlan(plan) {
     const blocks = (day.blocks || []).filter(b => b && (b.time || b.subject || b.task));
     const band = `<tr class="plan-day-band"><th scope="colgroup" colspan="3">
         <span class="plan-day-name">${dayName}</span>
-        <span class="plan-day-count">${blocks.length ? blocks.length + ' حصة' : 'راحة'}</span>
+        <span class="plan-day-count">${blocks.length ? arCount(blocks.length, ['حصة', 'حصتين', 'حصص', 'حصة']) : 'راحة'}</span>
       </th></tr>`;
     if (!blocks.length) {
       return band + `<tr class="plan-rest">
@@ -869,6 +869,21 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+/* الأرقام مع الأسماء: العربي بيفرّق بين المفرد والمثنى والجمع،
+   و"3 حصة" و"2 أيام" هو أكتر حاجة بتخلّي الموقع يبان مترجم بالآلة. */
+function arPlural(n, forms) {
+  const v = Math.abs(Number(n) || 0);
+  if (v === 1) return forms[0];
+  if (v === 2) return forms[1];
+  if (v >= 3 && v <= 10) return forms[2];
+  return forms[3];
+}
+function arCount(n, forms) {
+  const v = Math.abs(Number(n) || 0);
+  if (v === 2) return forms[1];               /* الاتنين بيتقالوا من غير رقم */
+  return v + ' ' + arPlural(v, forms);
+}
+
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 regeneratePlanBtn.addEventListener('click', () => {
   plannerResultCard.classList.add('hidden');
@@ -886,10 +901,10 @@ function formatRelativeArabic(sqliteUtcStr) {
   if (diffMin < 1) return 'الآن';
   if (diffMin < 60) return `قبل ${diffMin} دقيقة`;
   const hours = Math.floor(diffMin / 60);
-  if (hours < 24) return `قبل ${hours} ساعة`;
+  if (hours < 24) return `قبل ${arCount(hours, ['ساعة', 'ساعتين', 'ساعات', 'ساعة'])}`;
   const days = Math.floor(hours / 24);
   if (days === 1) return 'امبارح';
-  if (days < 7) return `قبل ${days} أيام`;
+  if (days < 7) return `قبل ${arCount(days, ['يوم', 'يومين', 'أيام', 'يوم'])}`;
   return d.toLocaleDateString('ar-EG');
 }
 
@@ -1123,7 +1138,7 @@ function renderTeacherStudentRow(s) {
       <div class="school-person-avatar">${initialsOf(s.full_name)}</div>
       <div class="school-person-body">
         <div class="school-person-name">${escapeHtml(s.full_name)}</div>
-        <div class="school-person-sub">${gradeLabel(s.grade)} · ${s.total_activity} نشاط · ${s.homework_count} واجب · ${s.quiz_count} اختبار</div>
+        <div class="school-person-sub">${gradeLabel(s.grade)} · ${arCount(s.total_activity, ['نشاط', 'نشاطين', 'أنشطة', 'نشاط'])} · ${arCount(s.homework_count, ['واجب', 'واجبين', 'واجبات', 'واجب'])} · ${arCount(s.quiz_count, ['اختبار', 'اختبارين', 'اختبارات', 'اختبار'])}</div>
       </div>
       ${badge}
     </div>`;
@@ -1213,9 +1228,9 @@ function renderParentChildCard(child) {
         </div>
       </div>
       <div class="parent-child-stats">
-        <span class="parent-child-stat-chip"> ${child.currentStreak} يوم متتالي</span>
-        <span class="parent-child-stat-chip"> أفضل ${child.longestStreak} يوم</span>
-        <span class="parent-child-stat-chip"> ${child.points} نقطة</span>
+        <span class="parent-child-stat-chip"> ${arCount(child.currentStreak, ['يوم متتالي', 'يومان متتاليان', 'أيام متتالية', 'يومًا متتاليًا'])}</span>
+        <span class="parent-child-stat-chip"> أفضل ${arCount(child.longestStreak, ['يوم', 'يومين', 'أيام', 'يوم'])}</span>
+        <span class="parent-child-stat-chip"> ${arCount(child.points, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}</span>
       </div>
       ${planHtml}
       <div class="parent-child-activity-title">آخر الأنشطة</div>
@@ -1295,8 +1310,8 @@ async function renderMinistryDashboard() {
           <div class="ministry-school-row">
             <span class="ministry-school-name">${escapeHtml(s.name)}</span>
             <div class="ministry-school-stats">
-              <span class="ministry-school-chip"><b>${s.student_count}</b> طالب</span>
-              <span class="ministry-school-chip"><b>${s.teacher_count}</b> معلم</span>
+              <span class="ministry-school-chip"><b>${s.student_count}</b> ${arPlural(s.student_count, ['طالب', 'طالبان', 'طلاب', 'طالبًا'])}</span>
+              <span class="ministry-school-chip"><b>${s.teacher_count}</b> ${arPlural(s.teacher_count, ['معلم', 'معلمان', 'معلمون', 'معلمًا'])}</span>
               <span class="ministry-school-chip"><b>${s.active_today}</b> النهاردة</span>
               <span class="ministry-school-chip"><b>${s.avg_streak}</b> متوسط</span>
             </div>
@@ -1341,7 +1356,7 @@ async function renderLeaderboard() {
     if (data.myRank) {
       myRankCard.classList.remove('hidden');
       myRankNum.textContent = `#${data.myRank}`;
-      myRankPoints.textContent = `${data.myPoints} نقطة`;
+      myRankPoints.textContent = arCount(data.myPoints, ['نقطة', 'نقطتان', 'نقاط', 'نقطة']);
     } else {
       myRankCard.classList.add('hidden');
     }
@@ -1357,9 +1372,9 @@ async function renderLeaderboard() {
               <div class="school-person-avatar">${initialsOf(s.full_name)}</div>
               <div class="leaderboard-body">
                 <div class="leaderboard-name"><span class="lb-name-text">${escapeHtml(s.full_name)}</span>${isMe ? '<span class="lb-you">إنت</span>' : ''}</div>
-                <div class="leaderboard-sub">${gradeLabel(s.grade)} · ${s.current_streak} يوم</div>
+                <div class="leaderboard-sub">${gradeLabel(s.grade)} · ${arCount(s.current_streak, ['يوم', 'يومان', 'أيام', 'يوم'])}</div>
               </div>
-              <div class="leaderboard-points"><b>${s.points}</b><span>نقطة</span></div>
+              <div class="leaderboard-points"><b>${s.points}</b><span>${arPlural(s.points, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}</span></div>
             </div>`;
         }).join('')
       : `<p class="school-list-empty">لسه مفيش طلاب لهم نقاط في القائمة دي</p>`;
@@ -1973,7 +1988,7 @@ function gradeQuiz(quiz, wrapEl) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ score, total, topic: quiz.topic || '' })
     }).then(r => r.json()).then(data => {
-      if (data.ok) showToast(`+${data.bonusPoints} نقطة! `, 'success');
+      if (data.ok) showToast(`+${arCount(data.bonusPoints, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}! `, 'success');
     }).catch(() => {});
   } else {
     showToast('سجّل دخول عشان نقاطك ونتيجتك تتحفظ ', '');
