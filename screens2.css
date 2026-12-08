@@ -749,3 +749,60 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
   .lb-board .leaderboard-points{gap:3px;font-size:.6rem}
   .lb-board .leaderboard-points b{font-size:.9rem}
 }
+.dash-greet{text-align:center;padding:30px 8px 20px}
+.dash-greet-title{
+  margin:0;font-size:clamp(1.6rem,7.2vw,2.05rem);font-weight:300;line-height:1.35;
+  letter-spacing:0;color:var(--txt-1);
+}
+.dash-greet-sub{margin:8px 0 0;font-size:.95rem;line-height:1.8;letter-spacing:0;color:var(--txt-2)}
+.dash-surface{padding:0 !important;overflow:hidden}
+.dash-surface .dashboard-welcome{padding:16px 16px 2px !important;font-size:.95rem;font-weight:800;color:var(--txt-1)}
+.dash-surface .dashboard-stats-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:0;
+  padding:10px 6px 12px;border-bottom:1px solid var(--br);
+}
+.dash-surface .dstat-card{
+  background:none !important;border:0 !important;box-shadow:none !important;
+  border-radius:0 !important;padding:8px 6px !important;text-align:center;min-width:0;
+}
+.dash-surface .dstat-card:nth-child(2n){border-inline-start:1px solid var(--br) !important}
+.dash-surface .dashboard-stats-grid .dstat-card:first-child{background:none !important;box-shadow:none !important;border-radius:0 !important}
+.dash-surface .dashboard-stats-grid .dstat-card:first-child .dstat-num{color:var(--txt-1) !important}
+.dash-surface .dashboard-stats-grid .dstat-card:first-child .dstat-label{color:var(--txt-2) !important}
+.dash-surface .dstat-icon{display:none}
+.dash-surface .dashboard-stats-grid{border-bottom:0 !important}
+.dash-surface .dashboard-welcome{border-right:0 !important;border-inline-end:0 !important}
+.dash-surface .school-person-name{
+  white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
+  line-height:1.4;font-size:.82rem;
+}.dash-surface .dashboard-welcome::before,.dash-surface .dashboard-welcome::after{display:none !important}
+.dash-surface .request-actions{gap:6px !important}
+.dash-surface .request-approve-btn,.dash-surface .request-reject-btn{
+  width:34px !important;height:34px !important;min-width:0 !important;
+}
+.dash-surface .dashboard-stats-grid .dstat-card:nth-child(3),
+.dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-top:1px solid var(--br) !important}
+.dash-surface .dashboard-stats-grid .dstat-card:nth-child(2),
+.dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-inline-start:1px solid var(--br) !important}
+@media(min-width:768px){
+  .dash-surface .dashboard-stats-grid .dstat-card:nth-child(3),
+  .dash-surface .dashboard-stats-grid .dstat-card:nth-child(4){border-top:0 !important}
+  .dash-surface .dashboard-stats-grid .dstat-card:nth-child(3){border-inline-start:1px solid var(--br) !important}
+}
+.dash-surface .dstat-card:nth-child(n+3){border-top:1px solid var(--br) !important}
+.dash-surface .dstat-num{font-size:1.2rem;font-weight:900;line-height:1.4}
+.dash-surface .dstat-label{font-size:.72rem;font-weight:700;color:var(--txt-2);line-height:1.5}
+.dash-surface .dash-sec{padding:14px 16px;border-top:1px solid var(--br)}
+.dash-surface .dash-sec .card-header{
+  padding:0 0 10px;border:0;background:none;box-shadow:none;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.dash-surface .dash-sec .card-label{font-size:.92rem;font-weight:900;color:var(--txt-1)}
+.dash-surface .dash-sec.hidden{display:none}
+@media(min-width:768px){
+  .dash-greet{padding:44px 8px 26px}
+  .dash-surface .dashboard-stats-grid{grid-template-columns:repeat(4,1fr)}
+  .dash-surface .dstat-card:nth-child(n+3){border-top:0 !important}
+  .dash-surface .dstat-card + .dstat-card{border-inline-start:1px solid var(--br) !important}
+  .dash-surface .dash-sec{padding:16px 20px}
+}

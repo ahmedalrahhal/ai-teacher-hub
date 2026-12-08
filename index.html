@@ -1252,20 +1252,20 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 
  <!-- TAB: STUDENT DASHBOARD -->
  <section class="tab-panel" id="tab-dashboard">
- <div class="hero">
- <div class="hero-badge"><span class="badge-dot"></span>مساحتك الشخصية</div>
- <h1 class="hero-title">لوحة <span class="gradient-text">تحكمك</span></h1>
- <p class="hero-desc">كل حاجة خاصة بيك في مكان واحد</p>
+ <div class="dash-greet">
+ <h1 class="dash-greet-title">لوحتك</h1>
+ <p class="dash-greet-sub">كل حاجة خاصة بيك في مكان واحد.</p>
  </div>
 
  <div class="card dashboard-login-cta" id="dashboardLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
  <h3 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h3>
  <p class="dlc-desc">تقدر تتابع سلسلة استمراريتك، جدولك الدراسي، وآخر أسئلتك من أي جهاز</p>
- <button class="planner-generate-btn dlc-btn" id="dashboardLoginBtn">تسجيل الدخول / حساب جديد</button>
+ <button class="planner-generate-btn dlc-btn" id="dashboardLoginBtn">سجّل دخولك</button>
  </div>
 
  <div class="dashboard-content hidden" id="dashboardContent">
+ <div class="card dash-surface">
  <div class="dashboard-welcome" id="dashboardWelcome"></div>
 
  <div class="dashboard-stats-grid">
@@ -1291,38 +1291,35 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  </div>
  </div>
 
- <div class="card dashboard-section-card hidden" id="dashParentRequestsCard">
+ <div class="dash-sec hidden" id="dashParentRequestsCard">
  <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-parent"/></svg></div>
  <span class="card-label">طلبات متابعة من أولياء الأمور</span>
  </div>
  <div id="dashParentRequestsList" class="school-people-list"></div>
  </div>
 
- <div class="card dashboard-section-card">
+ <div class="dash-sec">
  <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-planner"/></svg></div>
  <span class="card-label">جدولك الدراسي</span>
  <button class="planner-regenerate-btn" id="dashGoToPlannerBtn">فتح الجدول ⟵</button>
  </div>
  <div id="dashPlanPreview" class="dash-plan-preview"></div>
  </div>
 
- <div class="card dashboard-section-card">
+ <div class="dash-sec">
  <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-clipboard"/></svg></div>
  <span class="card-label">آخر أنشطتك</span>
  </div>
  <div id="dashActivityList" class="dash-activity-list"></div>
  </div>
 
- <div class="card dashboard-section-card">
+ <div class="dash-sec">
  <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg></div>
  <span class="card-label">الأوسمة</span>
  <span class="badges-count-chip" id="dashBadgesCount">0/0</span>
  </div>
  <div id="dashBadgesGrid" class="badges-grid"></div>
+ </div>
  </div>
  </div>
  </section>
@@ -1338,7 +1335,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
  <h3 class="dlc-title">سجّل دخول عشان تشوف ترتيبك</h3>
  <p class="dlc-desc">وتقدر تتنافس مع زمايلك على النقاط</p>
- <button class="planner-generate-btn dlc-btn" id="leaderboardLoginBtn">تسجيل الدخول / حساب جديد</button>
+ <button class="planner-generate-btn dlc-btn" id="leaderboardLoginBtn">سجّل دخولك</button>
  </div>
 
  <div class="dashboard-content hidden" id="leaderboardContent">
