@@ -1857,6 +1857,19 @@ function stripHomeworkMarker(text) {
 }
 
 // ── اختبار تفاعلي (Quiz) ────────────────────────────────────────
+// الاختبار بيتنسخ كـ HTML جوّه الرد في الشاشة الجديدة، فاللي بيسمع للكليك
+// مش الزرار الأصلي. بنحفظ الاختبار بمفتاح على الغلاف ونسمع للكليك من فوق.
+const quizStore = {};
+let quizSeq = 0;
+document.addEventListener('click', function (e) {
+  const btn = e.target && e.target.closest ? e.target.closest('.quiz-submit-btn') : null;
+  if (!btn || btn.disabled) return;
+  const wrap = btn.closest('.quiz-wrap');
+  if (!wrap) return;
+  const quiz = quizStore[wrap.getAttribute('data-quiz-id')];
+  if (quiz) gradeQuiz(quiz, wrap);
+});
+
 function renderQuiz(quiz) {
   responseBadge.textContent = 'اختبار تفاعلي';
   responseBadge.className = 'response-badge badge-quiz';
@@ -1876,19 +1889,22 @@ function renderQuiz(quiz) {
       <div class="quiz-explanation hidden"></div>
     </div>`).join('');
 
+  const quizId = 'qz' + (++quizSeq) + Date.now().toString(36);
+  quizStore[quizId] = quiz;
+
   responseBody.innerHTML = `
-    <div class="quiz-wrap" id="quizWrap">
+    <div class="quiz-wrap" id="quizWrap" data-quiz-id="${quizId}">
       <div class="quiz-topic"> ${escapeHtml(quiz.topic || '')}</div>
       ${questionsHtml}
       <button class="planner-generate-btn quiz-submit-btn" id="quizSubmitBtn"> صحّح إجاباتي</button>
       <div class="quiz-result hidden" id="quizResult"></div>
     </div>`;
 
-  document.getElementById('quizSubmitBtn').addEventListener('click', () => gradeQuiz(quiz));
 }
 
-function gradeQuiz(quiz) {
-  const wrap = document.getElementById('quizWrap');
+function gradeQuiz(quiz, wrapEl) {
+  const wrap = wrapEl || document.getElementById('quizWrap');
+  if (!wrap) return;
   const total = quiz.questions.length;
   let score = 0;
   let allAnswered = true;
@@ -1926,17 +1942,18 @@ function gradeQuiz(quiz) {
     explanationEl.setAttribute('role', 'status');
   });
 
-  const submitBtn = document.getElementById('quizSubmitBtn');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'تم التصحيح ';
+  const submitBtn = wrap.querySelector('.quiz-submit-btn');
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'تم التصحيح '; }
 
-  const resultEl = document.getElementById('quizResult');
+  const resultEl = wrap.querySelector('.quiz-result');
   const pct = Math.round(score / total * 100);
   const face = pct >= 80 ? '' : pct >= 50 ? '' : '';
-  resultEl.innerHTML = `<div class="quiz-score-chip">${face} نتيجتك: ${score}/${total}</div>`;
-  resultEl.classList.remove('hidden');
-  resultEl.setAttribute('role', 'status');
-  resultEl.setAttribute('aria-live', 'polite');
+  if (resultEl) {
+    resultEl.innerHTML = `<div class="quiz-score-chip">${face} نتيجتك: ${score}/${total}</div>`;
+    resultEl.classList.remove('hidden');
+    resultEl.setAttribute('role', 'status');
+    resultEl.setAttribute('aria-live', 'polite');
+  }
 
   if (currentUser) {
     fetch('/api/quiz/submit-score', {
