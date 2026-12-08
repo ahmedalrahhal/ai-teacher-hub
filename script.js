@@ -1051,11 +1051,12 @@ function initialsOf(name) {
 function renderSchoolPersonRow(person, isStudent) {
   const streakBadge = isStudent
     ? (person.current_streak > 0
-        ? `<span class="school-person-streak"> ${person.current_streak} يوم</span>`
+        ? `<span class="school-person-streak"> ${arCount(person.current_streak, ['يوم', 'يومان', 'أيام', 'يوم'])}</span>`
         : `<span class="school-person-streak inactive">لسه مفيش نشاط</span>`)
     : '';
+  /* الصف جايه جاهز من السيرفر بالبادئة بتاعته، فكانت بتطلع "الصف الصف الثالث الإعدادي" */
   const sub = isStudent
-    ? `الصف ${escapeHtml(person.grade || '—')} · ${escapeHtml(person.email)}`
+    ? `${escapeHtml(gradeLabel(person.grade) || '—')} · ${escapeHtml(person.email)}`
     : escapeHtml(person.email);
   return `
     <div class="school-person-row">
