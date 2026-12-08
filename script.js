@@ -144,6 +144,10 @@ const schoolContent       = document.getElementById('schoolContent');
 const schoolLoginBtn      = document.getElementById('schoolLoginBtn');
 const schoolWelcome       = document.getElementById('schoolWelcome');
 const schoolTeachersNum   = document.getElementById('schoolTeachersNum');
+const schoolTeachersLabel = document.getElementById('schoolTeachersLabel');
+const schoolStudentsLabel = document.getElementById('schoolStudentsLabel');
+const schoolActiveLabel   = document.getElementById('schoolActiveLabel');
+const schoolAvgStreakLabel= document.getElementById('schoolAvgStreakLabel');
 const schoolStudentsNum   = document.getElementById('schoolStudentsNum');
 const schoolActiveNum     = document.getElementById('schoolActiveNum');
 const schoolAvgStreakNum  = document.getElementById('schoolAvgStreakNum');
@@ -884,6 +888,17 @@ function arCount(n, forms) {
   return v + ' ' + arPlural(v, forms);
 }
 
+/* بطاقة إحصائية: الرقم والاسم لازم يتفقوا، والمثنى والصفر ليهم شكلهم
+   ("طالبان" و"لا معلمين") بدل رقم وتحته اسم مفرد */
+function arStat(n, forms, zeroLabel) {
+  const v = Math.abs(Number(n) || 0);
+  if (v === 0) return ['لا', zeroLabel || forms[2]];
+  if (v === 1) return ['1', forms[0]];
+  if (v === 2) return [forms[1], ''];
+  if (v <= 10) return [String(v), forms[2]];
+  return [String(v), forms[3]];
+}
+
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 regeneratePlanBtn.addEventListener('click', () => {
   plannerResultCard.classList.add('hidden');
@@ -1084,10 +1099,17 @@ async function renderSchoolDashboard() {
 
     schoolContent.classList.remove('hidden');
     schoolWelcome.textContent = ` ${data.school.name}`;
-    schoolTeachersNum.textContent = data.stats.totalTeachers;
-    schoolStudentsNum.textContent = data.stats.totalStudents;
-    schoolActiveNum.textContent = data.stats.activeToday;
-    schoolAvgStreakNum.textContent = data.stats.avgStreak;
+    const stTeachers = arStat(data.stats.totalTeachers, ['معلم', 'معلمان', 'معلمون', 'معلمًا'], 'معلمين');
+    const stStudents = arStat(data.stats.totalStudents, ['طالب', 'طالبان', 'طلاب', 'طالبًا'], 'طلاب');
+    const stActive = arStat(data.stats.activeToday, ['نشط النهاردة', 'نشطان النهاردة', 'نشطين النهاردة', 'نشط النهاردة'], 'حد نشط النهاردة');
+    schoolTeachersNum.textContent = stTeachers[0];
+    if (schoolTeachersLabel) schoolTeachersLabel.textContent = stTeachers[1];
+    schoolStudentsNum.textContent = stStudents[0];
+    if (schoolStudentsLabel) schoolStudentsLabel.textContent = stStudents[1];
+    schoolActiveNum.textContent = stActive[0];
+    if (schoolActiveLabel) schoolActiveLabel.textContent = stActive[1];
+    schoolAvgStreakNum.textContent = arCount(data.stats.avgStreak, ['يوم', 'يومان', 'أيام', 'يوم']);
+    if (schoolAvgStreakLabel) schoolAvgStreakLabel.textContent = 'متوسط السلسلة';
 
     schoolTeachersList.innerHTML = data.teachers.length
       ? data.teachers.map(t => renderSchoolPersonRow(t, false)).join('')
