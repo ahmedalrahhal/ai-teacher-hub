@@ -742,13 +742,21 @@ async function saveStudyPlan(plan) {
 }
 
 async function renderSavedStudyPlan() {
+  /* البانر بيتحط فوق الكارت مش جواه: الكارت ده فيه عناصر بيترسم عليها الخطة */
+  const errHost = ensureDashErrorHost('plannerErrorHost', plannerResultCard);
+  clearDashError(errHost);
   if (currentUser) {
     try {
       const res = await fetch('/api/study-plan');
+      if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
       const data = await res.json();
       if (data.plan) { plannerResultCard.classList.remove('hidden'); renderStudyPlan(data.plan); }
       else plannerResultCard.classList.add('hidden');
-    } catch {}
+    } catch (err) {
+      /* خطة محفوظة مش ظاهرة ≠ مفيش خطة: لو الطلب فشل بنقول كده ونعرض إعادة المحاولة */
+      plannerResultCard.classList.add('hidden');
+      showDashError(errHost, err.message, renderSavedStudyPlan);
+    }
     return;
   }
   try {
@@ -757,7 +765,10 @@ async function renderSavedStudyPlan() {
     const plan = JSON.parse(raw);
     plannerResultCard.classList.remove('hidden');
     renderStudyPlan(plan);
-  } catch {}
+  } catch (err) {
+    plannerResultCard.classList.add('hidden');
+    showDashError(errHost, 'الخطة المحفوظة على الجهاز تالفة أو مش مقروءة.', renderSavedStudyPlan);
+  }
 }
 
 // بيتنادى لما المستخدم يسجّل دخول: لو مفيش جدول محفوظ على حسابه وفيه جدول ضيف محلي، يرحّله
@@ -1360,6 +1371,7 @@ async function renderParentDashboard() {
 
   try {
     const linksRes = await fetch('/api/parent/links');
+    if (!linksRes.ok) throw new Error(`خطأ من الخادم (${linksRes.status})`);
     const linksData = await linksRes.json();
     const pending = (linksData.links || []).filter(l => l.status === 'pending');
 
@@ -1372,15 +1384,23 @@ async function renderParentDashboard() {
           <div class="school-person-sub">${gradeLabel(l.grade)} · مستني موافقته</div>
         </div>
       </div>`).join('');
-  } catch {}
+  } catch (err) {
+    /* الطلب فشل مش معناها مفيش طلبات مستنية: بنفتح الكارت ونقول الحقيقة بدل قايمة فاضية */
+    parentPendingCard.classList.remove('hidden');
+    showBlockError(parentPendingList, 'مقدرناش نجيب طلبات الربط دلوقتي.', renderParentDashboard);
+  }
 
   try {
     const res = await fetch('/api/parent/dashboard');
+    if (!res.ok) throw new Error(`خطأ من الخادم (${res.status})`);
     const data = await res.json();
     parentChildrenWrap.innerHTML = (data.children && data.children.length)
       ? data.children.map(c => renderParentChildCard(c)).join('')
       : `<p class="school-list-empty">لسه مفيش أطفال متابَعين — اربط حساب ابنك/بنتك من فوق</p>`;
-  } catch {}
+  } catch (err) {
+    /* نفس الحكاية: "مفيش أطفال" جملة تقرير، ومينفعش تطلع لأن الطلب وقع */
+    showBlockError(parentChildrenWrap, 'مقدرناش نجيب بيانات الأطفال دلوقتي.', renderParentDashboard);
+  }
 }
 
 // ── 6e5. MINISTRY DASHBOARD ───────────────────────────────────
