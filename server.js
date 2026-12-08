@@ -281,10 +281,18 @@ async function isExhausted(provider) {
 }
 const QUOTA_MESSAGE = 'الحصة المجانية للمعلم الذكي خلصت النهاردة. تقدر تذاكر من الدروس والأسئلة والاختبارات المحفوظة عادي، والمعلم يرجع بكرة مع تجديد الحصة.';
 
+// ── حارس اللغة: ممنوع كلمة لاتينية داخل إجابة عربية (غير الرموز والوحدات) ──
+const PROMPT_VERSION = 'v3-arabic-only';
+const LATIN_ALLOW = new Set(['kg','cm','mm','km','ml','hz','ph','dna','rna','atp','n','j','w','v','a','f','m','s','g','l','c','k','mol','pa','sin','cos','tan','log','ln','x','y','z','ohm','ml','gm','mmhg','nm','kj','kw','kwh']);
+function latinWordsIn(text) {
+  const words = String(text || '').match(/[A-Za-z][A-Za-z0-9/²³.\-]*/g) || [];
+  return [...new Set(words.filter(w => /[A-Za-z]{3,}/.test(w) && !LATIN_ALLOW.has(w.toLowerCase())))];
+}
+
 // ── كاش الإجابات ──
 function cacheKeyFor(mode, question, lesson, lang) {
   const lessonKey = lesson ? `${lesson.grade || ''}|${lesson.subject || ''}|${lesson.lesson || ''}|${String(lesson.content || '').slice(0, 120)}` : '';
-  const raw = `${mode}|${lang || 'ar'}|${question}|${lessonKey}`;
+  const raw = `${PROMPT_VERSION}|${mode}|${lang || 'ar'}|${question}|${lessonKey}`;
   let h = 5381;
   for (let i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
   return 'a' + h.toString(36) + raw.length.toString(36);
@@ -414,6 +422,16 @@ function answerStructure(mode) {
 1. **الخلاصة** — سطرين بحد أقصى.
 2. **النقاط الأساسية** — من 4 لـ 7 نقاط قصيرة، كل نقطة فكرة واحدة.
 3. **اللي بيتسأل عليه** — 3 نقاط بتبيّن أهم حاجة بتتسأل في الدرس ده.`;
+  }
+  if (mode === 'homework') {
+    return `
+## بنية الرد — إلزامية لواجب من صورة
+1. **نص المسألة** — أعد كتابة المسألة بكلماتك في سطرين، عشان الطالب يتأكد إننا فهمناها صح.
+2. **المعطيات** — قائمة قصيرة: كل قيمة معناها ووحدتها.
+3. **الطريقة** — القانون أو الفكرة اللي هنستخدمها، وسطر واحد يقول ليه.
+4. **الحل خطوة بخطوة** — كل خطوة مرقّمة، بالتعويض بالأرقام، ومكتوب ناتج كل خطوة.
+5. **الإجابة النهائية** — الإجابة في سطر واحد واضح مع الوحدة.
+ممنوع أي مقدمة أو خاتمة. لو الصورة مش واضحة، اكتب في أول سطر: النوع: غير واضح، واسأل عن الجزء الناقص.`;
   }
   if (mode === 'questions') {
     return `
@@ -1221,6 +1239,11 @@ function buildSystemPrompt(mode, lesson, hasImage, voiceLang) {
 لازم بالظبط 5 عناصر في "questions"، و"correctIndex" رقم من 0 لـ 3 يشير لمكان الإجابة الصحيحة في "options".`
   };
 
+  const arabicOnly = `
+
+## اللغة — إلزامية
+اكتب بالعربي المصري المبسّط بالكامل. ممنوع أي كلمة إنجليزية داخل الجملة (زي proportional أو accelerate). لو مصطلح علمي مالوش مقابل عربي شائع، اكتب المصطلح العربي وبعده المصطلح الإنجليزي بين قوسين مرة واحدة بس. الرموز والوحدات زي F و m و a و kg و m/s و N مسموحة زي ما هي.`;
+
   const imageInstructions = (hasImage && mode !== 'homework') ? `
 ## تعليمات إضافية بخصوص الصورة المرفقة
 الطالب أرفق صورة (ممكن تكون واجب منزلي، ورقة أسئلة، مسألة رياضية، أو صفحة من كتاب).
@@ -1240,6 +1263,7 @@ ${imageInstructions}
 استخدم أسلوب بسيط وواضح.
 اكتب كل الرد بالعربي المصري المبسّط. ممنوع تستخدم أي كلمة من لغة تانية (روسي أو غيرها)، والكلمات الإنجليزية مسموحة بس لو مصطلح علمي مالوش مقابل عربي شائع.
 استخدم Markdown بسيط: عناوين بـ ##، نقاط بـ -، وتنسيق **غامق** للحاجات المهمة. ممنوع خطوط فاصلة زي --- أو علامات > في أول السطر.
+${arabicOnly}
 `;
 }
 
@@ -1345,7 +1369,11 @@ app.post('/ask-ai', async (req, res) => {
 
     const answer = ai.content;
     const usedModel = ai.model;
-    if (cacheKey) writeCache(cacheKey, answer, usedModel);
+    if (cacheKey) {
+      const bad = latinWordsIn(answer);
+      if (bad.length) console.warn('skip cache, latin words:', bad.slice(0, 5).join(','));
+      else writeCache(cacheKey, answer, usedModel);
+    }
 
     if (cleanMode === 'quiz') {
       let quiz;
@@ -1594,7 +1622,7 @@ app.post('/ask-ai/stream', async (req, res) => {
       const exhausted = allOut.length && allOut.every(Boolean);
       send({ error: exhausted ? QUOTA_MESSAGE : 'المعلم الذكي مشغول دلوقتي، جرّب تاني بعد شوية.', quota_exhausted: exhausted });
     } else {
-      if (cacheKey && acc.trim()) writeCache(cacheKey, acc, ai.model);
+      if (cacheKey && acc.trim() && !latinWordsIn(acc).length) writeCache(cacheKey, acc, ai.model);
       send({ done: true, model: ai.model });
       if (req.user) {
         try {
