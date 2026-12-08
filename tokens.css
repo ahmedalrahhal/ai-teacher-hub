@@ -1,0 +1,85 @@
+/* ═══ نظام التصميم: توكِنز واحدة لكل الشاشات ═══
+   الألوان مأخوذة من البالِت الشغّال (تركواز + نحاس) عشان ما يتغيّرش أي لون.
+   ملف تعريفي بس: ما بيمسّش أي عنصر، اللي بيستهلكه بياخد منه. */
+:root{
+  /* ── الخط: عربي، من غير letter-spacing نهائي ── */
+  --font-ui: var(--font, "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif);
+
+  /* مقياس الحجم: عرض الشاشة، عنوان الصفحة، عنوان قسم، عنوان كارت، نص، تعليق */
+  --type-display: clamp(2rem, 4.6vw, 3.1rem);   /* عرض/هيرو */
+  --type-page:    clamp(1.55rem, 2.6vw, 2.1rem); /* عنوان صفحة */
+  --type-section: 1.25rem;                       /* عنوان قسم */
+  --type-card:    1.375rem;                      /* عنوان كارت — 22px */
+  --type-body:    0.95rem;                       /* نص — 15px */
+  --type-caption: 0.78rem;                       /* تعليق */
+
+  --lh-tight: 1.25;
+  --lh-title: 1.4;
+  --lh-body:  1.9;    /* النص العربي محتاج نفَس */
+
+  --wt-regular: 400;
+  --wt-medium: 600;
+  --wt-bold: 800;
+  --wt-black: 900;
+
+  /* ── المسافات: مضاعفات 4 ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ── اللون ── */
+  --color-bg: #FBF7EE;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F6EFE2;
+  --color-ink-1: #063B36;      /* أساسي */
+  --color-ink-2: #17332F;      /* ثانوي */
+  --color-ink-3: #0E6E63;      /* خفيف */
+  --color-brand: #0E6E63;
+  --color-brand-deep: #0A4F47;
+  --color-brand-deeper: #063B36;
+  --color-copper: #D08A4E;
+  --color-copper-deep: #8A4A1C;
+  --color-copper-soft: #E8A97A;
+  --color-border: #E4DAC6;
+  --color-border-strong: #CFC2A6;
+  --color-rule: rgba(11,26,22,.12);
+  --color-focus: rgba(14,110,99,.26);
+  --color-on-brand: #FBFAF7;
+
+  /* ── العمق: ظل + إطار، مش ظل لوحده ── */
+  --elev-1: 0 1px 3px rgba(11,26,22,.09), 0 0 0 1px var(--color-border);
+  --elev-2: 0 16px 36px -26px rgba(11,26,22,.55), 0 0 0 1px var(--color-border-strong);
+  --elev-3: 0 28px 60px -34px rgba(6,59,54,.55), 0 0 0 1px var(--color-border);
+  --elev-teal: 0 3px 10px rgba(6,59,54,.22), 0 1px 3px rgba(11,26,22,.07);
+
+  /* ── الاستدارة ── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* ── الحركة: مدة + منحنى، بأسماء معروفة ── */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-slow: 340ms;
+  --motion-enter: 520ms;
+  --ease-out: cubic-bezier(.22,1,.28,1);
+  --ease-in-out: cubic-bezier(.4,0,.2,1);
+  --ease-spring: cubic-bezier(.34,1.4,.5,1);
+}
+
+/* اللي بيفضّل حركة أقل: المدد بتقصر والمنحنيات بتتفلت */
+@media (prefers-reduced-motion: reduce){
+  :root{
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-slow: 1ms;
+    --motion-enter: 1ms;
+  }
+}
