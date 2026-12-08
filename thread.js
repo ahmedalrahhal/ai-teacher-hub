@@ -103,6 +103,172 @@
     qInput.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
+  /* ── المحادثات: قائمة محفوظة على الجهاز، وسطح بيختار منها ── */
+  var LIST_KEY = 'aithreads-v1';
+  var MAX_THREADS = 40;
+  function readList() {
+    try { var a = JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function writeList(a) { try { localStorage.setItem(LIST_KEY, JSON.stringify(a.slice(0, MAX_THREADS))); } catch (e) {} }
+  function entryIndex(a, id) { for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return i; return -1; }
+  /* بيحرّك المحادثة لأول القائمة ويحدّث عنوانها/تاريخها من غير ما يضيع حاجة */
+  function touchThread(id, patch) {
+    if (!id) return null;
+    var a = readList();
+    var i = entryIndex(a, id);
+    var e = i >= 0 ? a.splice(i, 1)[0] : { id: id, title: '', updated_at: '' };
+    if (patch) {
+      if (patch.title) e.title = patch.title;
+      if (patch.updated_at) e.updated_at = patch.updated_at;
+    }
+    if (!e.updated_at) e.updated_at = new Date().toISOString();
+    a.unshift(e);
+    writeList(a);
+    return e;
+  }
+  function currentThreadId() {
+    try { return localStorage.getItem(THREAD_KEY) || window.__threadId || null; } catch (e) { return window.__threadId || null; }
+  }
+  function setCurrentThread(id) {
+    window.__threadId = id;
+    try { localStorage.setItem(THREAD_KEY, id); } catch (e) {}
+  }
+  function titleFrom(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    return t.length > 40 ? t.slice(0, 40).trim() + '…' : t;
+  }
+  function arDate(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    var diff = Math.floor((Date.now() - d.getTime()) / 86400000);
+    if (diff <= 0) return 'النهاردة';
+    if (diff === 1) return 'امبارح';
+    if (diff < 7) return 'آخر ' + diff + ' أيام';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1);
+  }
+
+  /* الصف: محادثة جديدة على بداية السطر، العنوان في النص، المحادثات على الطرف التاني */
+  var headRow = document.createElement('div');
+  headRow.className = 'th-head';
+  headRow.setAttribute('role', 'group');
+  headRow.setAttribute('aria-label', 'المحادثات');
+
+  var newBtn = document.createElement('button');
+  newBtn.type = 'button';
+  newBtn.className = 'th-head-btn th-new';
+  newBtn.setAttribute('aria-label', 'محادثة جديدة');
+  newBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
+
+  var headTitle = document.createElement('span');
+  headTitle.className = 'th-head-title';
+  headTitle.textContent = 'محادثة جديدة';
+
+  var listBtn = document.createElement('button');
+  listBtn.type = 'button';
+  listBtn.className = 'th-head-btn th-list-btn';
+  listBtn.setAttribute('aria-label', 'المحادثات السابقة');
+  listBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>';
+
+  headRow.appendChild(newBtn);
+  headRow.appendChild(headTitle);
+  headRow.appendChild(listBtn);
+  root.insertBefore(headRow, list);
+
+  function setHeadTitle(t) { headTitle.textContent = t || 'محادثة جديدة'; }
+
+  /* سطح المحادثات: نفس شكل السطح السفلي اللي في الموقع */
+  var sheet = document.createElement('div');
+  sheet.className = 'th-sheet hidden';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', 'المحادثات السابقة');
+  sheet.innerHTML = '<div class="th-sheet-inner">'
+    + '<div class="th-sheet-head"><span>المحادثات السابقة</span>'
+    + '<button type="button" class="th-sheet-close" aria-label="إغلاق">✕</button></div>'
+    + '<div class="th-sheet-list" role="list"></div></div>';
+  document.body.appendChild(sheet);
+
+  function renderSheet() {
+    var box = sheet.querySelector('.th-sheet-list');
+    box.innerHTML = '';
+    var a = readList();
+    var cur = currentThreadId();
+    if (!a.length) {
+      var p = document.createElement('p');
+      p.className = 'th-sheet-empty';
+      p.textContent = 'مفيش محادثات محفوظة لسه';
+      box.appendChild(p);
+      return;
+    }
+    a.forEach(function (e) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'th-sheet-row' + (e.id === cur ? ' is-current' : '');
+      row.setAttribute('role', 'listitem');
+      var t = document.createElement('span');
+      t.className = 'th-sheet-title';
+      t.textContent = e.title || 'محادثة من غير عنوان';
+      var d = document.createElement('span');
+      d.className = 'th-sheet-date';
+      d.textContent = arDate(e.updated_at);
+      row.appendChild(t);
+      row.appendChild(d);
+      row.addEventListener('click', function () { openThread(e.id); });
+      box.appendChild(row);
+    });
+  }
+  function openSheet() { renderSheet(); sheet.classList.remove('hidden'); }
+  function closeSheet() { sheet.classList.add('hidden'); }
+  sheet.addEventListener('click', function (e) {
+    if (e.target === sheet || (e.target.closest && e.target.closest('.th-sheet-close'))) closeSheet();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  var switching = false;
+  function newChat() {
+    if (switching) return;
+    switching = true;
+    return jpost('/api/thread/start', {}).then(function (d) {
+      switching = false;
+      if (!d || !d.thread_id) return;
+      setCurrentThread(d.thread_id);
+      touchThread(d.thread_id, { title: '' });
+      list.innerHTML = '';
+      list.appendChild(empty);
+      setHeadTitle('');
+      closeSheet();
+      qInput.value = '';
+      qInput.dispatchEvent(new Event('input', { bubbles: true }));
+      qInput.focus();
+      if (window.scrollTo) window.scrollTo(0, 0);
+    });
+  }
+  function openThread(id) {
+    if (!id || switching) return;
+    switching = true;
+    closeSheet();
+    return fetch('/api/thread/' + encodeURIComponent(id))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        switching = false;
+        if (!data || !data.thread_id) return;
+        setCurrentThread(data.thread_id);
+        list.innerHTML = '';
+        (data.turns || []).forEach(renderTurn);
+        if (!(data.turns || []).length) list.appendChild(empty);
+        var first = (data.turns || []).filter(function (t) { return t && t.role === 'user' && typeof t.text === 'string' && t.text.trim(); })[0];
+        var title = titleFrom(first ? first.text : '');
+        touchThread(data.thread_id, { title: title, updated_at: data.updated_at || new Date().toISOString() });
+        setHeadTitle(title);
+        if (window.scrollTo) window.scrollTo(0, 0);
+      })
+      .catch(function () { switching = false; });
+  }
+  newBtn.addEventListener('click', function () { newChat(); });
+  listBtn.addEventListener('click', function () { openSheet(); });
+
   /* ── فقاعات ── */
   function nearBottom() {
     return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
@@ -249,6 +415,18 @@
       finalize(aiTurn);
       /* الحقل بيتفضّى بعد إجابة فعلية بس: النص محفوظ في retryPayload، والإعادة بتقرأ منه */
       if (!thumb && aiTurn.querySelector('.th-answer')) { qInput.value = ''; qInput.dispatchEvent(new Event('input', { bubbles: true })); }
+      /* المحادثة الحالية بتاخد عنوانها من أول سؤال ناجح، وبترجع لأول القائمة */
+      if (aiTurn.querySelector('.th-answer')) {
+        var curId = currentThreadId();
+        if (curId) {
+          var curList = readList();
+          var idx = entryIndex(curList, curId);
+          var hadTitle = idx >= 0 && curList[idx] && curList[idx].title;
+          var ttl = hadTitle ? curList[idx].title : titleFrom(text || (thumb ? 'صورة مرفقة' : ''));
+          touchThread(curId, { title: ttl, updated_at: new Date().toISOString() });
+          setHeadTitle(ttl);
+        }
+      }
       setTimeout(function () { if (respCard.parentNode === aiTurn.querySelector('.bubble')) { /* snapshot already taken */ } }, 0);
       return r;
     }, function (err) { finalize(aiTurn); throw err; });
@@ -294,6 +472,14 @@
     bb.appendChild(snap);
     tr.appendChild(bb); list.appendChild(tr);
   }
+  /* عنوان المحادثة = أول سؤال فيها، والقائمة بتتزرع من المحادثة الموجودة
+     عشان المحادثة اللي عنده دلوقتي تظهر أول واحدة ومفيش حاجة تضيع */
+  function seedFromTurns(id, turns, updatedAt) {
+    var first = (turns || []).filter(function (t) { return t && t.role === 'user' && typeof t.text === 'string' && t.text.trim(); })[0];
+    var title = titleFrom(first ? first.text : '');
+    touchThread(id, { title: title, updated_at: updatedAt || new Date().toISOString() });
+    setHeadTitle(title);
+  }
   function boot() {
     var stored = null;
     try { stored = localStorage.getItem(THREAD_KEY); } catch (e) {}
@@ -305,6 +491,7 @@
           window.__threadId = data.thread_id;
           (data.turns || []).forEach(renderTurn);
           if ((data.turns || []).length && empty.parentNode) empty.parentNode.removeChild(empty);
+          seedFromTurns(data.thread_id, data.turns, data.updated_at);
         })
         .catch(function () { try { localStorage.removeItem(THREAD_KEY); } catch (e) {} });
     }
@@ -312,6 +499,7 @@
       if (!d || !d.thread_id) return;
       window.__threadId = d.thread_id;
       try { localStorage.setItem(THREAD_KEY, d.thread_id); } catch (e) {}
+      touchThread(d.thread_id, { title: '' });
     });
   }
   boot();

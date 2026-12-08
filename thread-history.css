@@ -1,0 +1,94 @@
+/* ═══ صف المحادثات فوق الخيط ═══
+   محادثة جديدة على بداية السطر، عنوان المحادثة الحالية في النص،
+   والمحادثات السابقة على الطرف التاني. بيلزق تحت الهيدر ومش بيزحزح
+   لا الشرايط ولا شريط الكتابة: ارتفاعه ثابت وصغير. */
+.th-head{
+  position:sticky;
+  top:var(--thread-head,52px);
+  z-index:6;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 6px;
+  padding:4px 0;
+  background:var(--color-surface);
+  border-bottom:1px solid rgba(18,33,31,.07);
+}
+.th-head-btn{
+  flex:0 0 auto;
+  width:36px; height:36px;
+  border-radius:50%;
+  display:grid; place-items:center;
+  padding:0; cursor:pointer;
+  border:1px solid rgba(18,33,31,.14);
+  background:var(--color-surface);
+  color:var(--color-brand-deep);
+}
+.th-head-btn svg{width:18px; height:18px}
+.th-head-btn:focus-visible{outline:2px solid var(--color-brand-deep); outline-offset:2px}
+.th-new{background:var(--color-brand-deep); color:var(--color-on-brand); border-color:transparent}
+.th-head-title{
+  flex:1 1 auto;
+  min-width:0;
+  text-align:center;
+  font-size:.82rem;
+  font-weight:800;
+  color:var(--txt-1,#12211F);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ═══ سطح المحادثات السابقة ═══ */
+.th-sheet{
+  position:fixed; inset:0; z-index:1200;
+  display:flex; align-items:flex-end;
+  background:rgba(6,26,24,.42);
+}
+.th-sheet.hidden{display:none}
+.th-sheet-inner{
+  width:100%;
+  max-height:min(72vh,560px);
+  display:flex; flex-direction:column;
+  background:var(--color-surface);
+  border-radius:20px 20px 0 0;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -20px 40px -24px rgba(6,26,24,.5);
+}
+.th-sheet-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding-bottom:10px;
+}
+.th-sheet-head span{font-size:.95rem; font-weight:900; color:var(--txt-1,#12211F)}
+.th-sheet-close{
+  width:32px; height:32px; border-radius:50%; padding:0; cursor:pointer;
+  border:1px solid rgba(18,33,31,.14); background:transparent;
+  color:var(--color-brand-deep); font:inherit; font-size:.95rem; line-height:1;
+}
+.th-sheet-list{
+  display:flex; flex-direction:column; gap:6px;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.th-sheet-row{
+  display:flex; align-items:center; gap:10px;
+  width:100%; text-align:start; font:inherit; cursor:pointer;
+  padding:11px 12px; border-radius:14px;
+  border:1px solid rgba(18,33,31,.10);
+  background:var(--color-surface);
+  color:var(--txt-1,#12211F);
+}
+.th-sheet-row.is-current{border-color:rgba(10,79,71,.45); background:rgba(10,79,71,.06)}
+.th-sheet-title{
+  flex:1 1 auto; min-width:0;
+  font-size:.88rem; font-weight:800;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.th-sheet-date{flex:0 0 auto; font-size:.72rem; font-weight:700; opacity:.6}
+.th-sheet-empty{margin:6px 0; font-size:.85rem; opacity:.7; text-align:center}
+
+/* على 364 بالظبط: الصف بيفضل صف واحد، والعنوان هو اللي بيقص */
+@media (max-width:380px){
+  .th-head{gap:6px}
+  .th-head-btn{width:34px; height:34px}
+  .th-head-title{font-size:.78rem}
+}
