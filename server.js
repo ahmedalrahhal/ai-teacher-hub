@@ -1604,6 +1604,7 @@ app.post('/ask-ai/stream', async (req, res) => {
 
   if (!rawQuestion) return res.status(400).json({ error: 'أدخل سؤالاً' });
   const cleanQuestion = rawQuestion.slice(0, 500);
+  const threadId = typeof (req.body && req.body.thread_id) === 'string' && req.body.thread_id.trim() ? req.body.thread_id.trim().slice(0, 60) : null;
 
   let thread = null;
   if (threadId) thread = await loadThread(threadId);
