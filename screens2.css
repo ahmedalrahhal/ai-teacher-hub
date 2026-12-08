@@ -727,14 +727,25 @@ html.a11y-reduce-motion .leaderboard-row:hover{transform:none}
   letter-spacing:0;color:var(--txt-1);
 }
 .lb-greet-sub{margin:8px 0 0;font-size:.95rem;line-height:1.8;letter-spacing:0;color:var(--txt-2)}
-.lb-board{padding:0;overflow:hidden}
+/* الكارت بيتشال منه الحشو بـ!important لأن .card بيحط 22px وبيغلب القاعدة العادية،
+   وساعتها شريط الترتيب بيقعد جوه الكارت مش على حرفه. */
+.card.lb-board{padding:0 !important;overflow:hidden}
 .lb-board .my-rank-card{
-  margin:0;border:0;border-bottom:1.5px solid var(--br);border-radius:0;
-  background:rgba(23,51,47,.05);padding:14px 16px;
+  margin:0 !important;border:0 !important;border-bottom:1.5px solid var(--br) !important;
+  border-radius:0 !important;padding:14px 16px !important;
 }
-.lb-board .leaderboard-list{padding:6px 14px 12px}
+.lb-board .leaderboard-list{padding:6px 10px 12px}
 @media(min-width:768px){
   .lb-greet{padding:44px 8px 26px}
-  .lb-board .my-rank-card{padding:16px 20px}
-  .lb-board .leaderboard-list{padding:8px 18px 16px}
+  .lb-board .my-rank-card{padding:16px 20px !important}
+  .lb-board .leaderboard-list{padding:8px 14px 16px}
+}
+/* على الموبايل عمود المحتوى 252px بس (تابل-بانل بيسيب 56px للكتاب العايم)،
+   فالصف محتاج ياخد من الأجزاء الثابتة عشان عمود الاسم يفضل مقروء. */
+@media(max-width:480px){
+  .lb-board .leaderboard-list{padding:4px 4px 8px}
+  .lb-board .leaderboard-row{grid-template-columns:24px 32px minmax(0,1fr) auto;gap:7px;padding:10px 6px}
+  .lb-board .school-person-avatar{width:32px;height:32px;font-size:.8rem}
+  .lb-board .leaderboard-points{gap:3px;font-size:.6rem}
+  .lb-board .leaderboard-points b{font-size:.9rem}
 }
