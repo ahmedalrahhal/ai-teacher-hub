@@ -899,6 +899,13 @@ function arStatBig(n, forms, zeroText) {
   return v + ' ' + forms[3];
 }
 
+/* الرقم الطويل بياخد مقاس أصغر عشان يفضل على سطر واحد في الخانة */
+function setStatNum(el, text) {
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('is-long', String(text).length > 5);
+}
+
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 regeneratePlanBtn.addEventListener('click', () => {
   plannerResultCard.classList.add('hidden');
@@ -1099,10 +1106,10 @@ async function renderSchoolDashboard() {
 
     schoolContent.classList.remove('hidden');
     schoolWelcome.textContent = ` ${data.school.name}`;
-    schoolTeachersNum.textContent = arStatBig(data.stats.totalTeachers, ['معلم', 'معلمان', 'معلمين', 'معلمًا'], 'لا معلمين');
-    schoolStudentsNum.textContent = arStatBig(data.stats.totalStudents, ['طالب', 'طالبان', 'طلاب', 'طالبًا'], 'لا طلاب');
-    schoolActiveNum.textContent = arStatBig(data.stats.activeToday, ['نشط', 'نشطان', 'نشطين', 'نشط'], 'لا حد');
-    schoolAvgStreakNum.textContent = arCount(data.stats.avgStreak, ['يوم', 'يومان', 'أيام', 'يوم']);
+    setStatNum(schoolTeachersNum, arStatBig(data.stats.totalTeachers, ['معلم', 'معلمان', 'معلمين', 'معلمًا'], 'لا معلمين'));
+    setStatNum(schoolStudentsNum, arStatBig(data.stats.totalStudents, ['طالب', 'طالبان', 'طلاب', 'طالبًا'], 'لا طلاب'));
+    setStatNum(schoolActiveNum, arStatBig(data.stats.activeToday, ['نشط', 'نشطان', 'نشطين', 'نشط'], 'لا حد'));
+    setStatNum(schoolAvgStreakNum, arCount(data.stats.avgStreak, ['يوم', 'يومان', 'أيام', 'يوم']));
     if (schoolTeachersLabel) schoolTeachersLabel.textContent = 'المعلمون';
     if (schoolStudentsLabel) schoolStudentsLabel.textContent = 'الطلاب';
     if (schoolActiveLabel) schoolActiveLabel.textContent = 'النهاردة';

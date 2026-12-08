@@ -867,3 +867,7 @@ html.a11y-mode .dash-surface .request-approve-btn,html.a11y-mode .dash-surface .
   .app-surface .dashboard-stats-grid .dstat-card:nth-child(3){border-inline-start:1px solid var(--br) !important}
   .app-surface .app-sec{padding:16px 20px}
 }
+
+/* الخانة الكبيرة في بطاقة الإحصائيات: النص بيقعد على سطر واحد، ولو طال بيصغر
+   شوية بدل ما يلف سطرين ويكسر شكل الأربع خانات */
+.dstat-num.is-long{font-size:1rem !important; letter-spacing:-.2px; white-space:nowrap}
