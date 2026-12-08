@@ -8,11 +8,12 @@
   var wrap = document.getElementById('welcome');
   if (!wrap) return;
 
+  /* مرة واحدة في الجلسة: تحميل بارد بيشغّلها، والتنقل جوه التطبيق مش بيعيد تحميل الصفحة */
   var seen = false;
-  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
 
-  /* زائر راجع: الشاشة بتتشال قبل أي رسم */
   if (seen) { wrap.remove(); return; }
+  wrap.classList.add('wm-show');
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var started = Date.now();
@@ -36,7 +37,7 @@
   function dismiss(reason) {
     if (done) return;
     done = true;
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
     wrap.classList.add('wm-fly');
     wrap.classList.remove('is-open');   /* الغلاف بيتقفل وهو طاير على مكانه */
     var flight = 0;
@@ -57,11 +58,12 @@
     window.__wm = { reason: reason, ms: Date.now() - started };
   }
   function cleanup() { wrap.remove(); root.classList.remove('wm-lock'); }
+  /* لو المحتوى مش جاهز والحد الأدنى خلص، بنسلّم للتطبيق بدل ما نعلّق الطالب على شاشة فاضية */
   function maybeFinish() {
-    if (done || !ready) return;
+    if (done) return;
     var left = MIN_MS - (Date.now() - started);
-    if (left > 0) setTimeout(function () { if (ready) dismiss('ready'); }, left);
-    else dismiss('ready');
+    if (left > 0) setTimeout(function () { if (!done) dismiss(ready ? 'ready' : 'floor'); }, left);
+    else dismiss(ready ? 'ready' : 'floor');
   }
   setTimeout(function () { dismiss('ceiling'); }, MAX_MS);
   wrap.addEventListener('pointerdown', function () { dismiss('tap'); }, { passive: true });

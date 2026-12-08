@@ -813,8 +813,9 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 </head>
 <body>
 <!-- شاشة الترحيب: الكتاب بيفتح والاسم بيتكوّن، وبعدها بينزل على مكانه في الدوك -->
-<div class="welcome" id="welcome" aria-hidden="true">
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="شاشة الترحيب">
  <div class="welcome-stage">
+  <button type="button" class="welcome-skip" id="welcomeSkip">تخطّي</button>
   <div class="welcome-book">
    <span class="fg-book">
     <span class="fg-book-back"></span>
@@ -1236,7 +1237,7 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
  <div class="card-header">
  <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-folder"/></svg></div>
  <span class="card-label">جدولك الأسبوعي</span>
- <button class="planner-regenerate-btn plan-pdf-btn" id="planPdfBtn"><svg aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg>تحميل PDF</button>
+ <button class="planner-regenerate-btn plan-pdf-btn" id="planPdfBtn"><svg aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg>طباعة الصفحة</button>
  <button class="planner-regenerate-btn" id="regeneratePlanBtn">عدّل الجدول</button>
  </div>
  <div id="plannerLoadingState" class="loading-state hidden">
