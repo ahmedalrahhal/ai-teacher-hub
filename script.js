@@ -2053,8 +2053,9 @@ function renderMathHtml(html) {
         return latexCleanup(tex);
       }
     };
-    out = out.replace(/\$\$([\s\S]{1,600}?)\$\$/g, (m, t) => draw(t, true));
-    out = out.replace(/\\\[([\s\S]{1,600}?)\\\]/g, (m, t) => draw(t, true));
+    const block = (tex) => '<span class="math-block" dir="ltr">' + draw(tex, true) + '</span>';
+    out = out.replace(/\$\$([\s\S]{1,600}?)\$\$/g, (m, t) => block(t));
+    out = out.replace(/\\\[([\s\S]{1,600}?)\\\]/g, (m, t) => block(t));
     out = out.replace(/\\\(([\s\S]{1,600}?)\\\)/g, (m, t) => draw(t, false));
     out = out.replace(/(^|[^\\$])\$([^$]{1,400})\$/g, (m, p, t) => p + draw(t, false));
   }
