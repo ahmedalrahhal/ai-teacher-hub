@@ -2402,7 +2402,7 @@ document.addEventListener('keydown', (e) => {
 a11yMasterToggle.addEventListener('click', ()=>{
   a11yState.master = !a11yState.master; isSimpleMode = a11yState.master;
   applyA11yState(); saveA11yState();
-  showToast(a11yState.master?' وضع سهولة الوصول الشامل مفعّل':'تم تعطيل الوضع الشامل','success');
+  showToast(a11yState.master?' وضع ذوي الإعاقة الشامل مفعّل':'تم تعطيل الوضع الشامل','success');
   if (isSimpleMode && lastResponse) openSimpleMode(lastResponse);
 });
 a11yDyslexiaToggle.addEventListener('click', ()=>{ a11yState.dyslexia=!a11yState.dyslexia; applyA11yState(); saveA11yState(); });
@@ -2454,7 +2454,7 @@ a11yResetAll.addEventListener('click', ()=>{
   applyA11yState(); saveA11yState();
   a11yVoiceDiagResult.classList.add('hidden');
   a11yVoicePickerWrap.classList.add('hidden');
-  showToast('↺ تم إرجاع كل إعدادات سهولة الوصول للوضع الافتراضي','');
+  showToast('↺ تم إرجاع كل إعدادات ذوي الإعاقة للوضع الافتراضي','');
 });
 
 // مسطرة تتبّع القراءة — بتتحرك مع الماوس ولوحة المفاتيح (تفيد عسر القراءة وصعوبات التركيز)
@@ -2652,11 +2652,6 @@ function initTabBar() {
     const btn = e.target.closest('.tabbar-btn');
     if (!btn) return;
     if (btn.dataset.goto) { go(btn.dataset.goto); return; }
-    if (btn.id === 'tabBarA11y') {
-      const t = document.getElementById('simpleToggle');
-      if (t) t.click();
-      btn.classList.toggle('active');
-    }
     if (btn.id === 'tabBarMore' && sheet) sheet.classList.toggle('hidden');
   });
   if (sheet) {
@@ -2667,6 +2662,12 @@ function initTabBar() {
         sheet.classList.add('hidden');
         const a = document.getElementById('authLoggedOutBtn');
         if (a) a.click();
+        return;
+      }
+      if (e.target.closest('#moreSheetA11y')) {
+        sheet.classList.add('hidden');
+        const t = document.getElementById('simpleToggle');
+        if (t) t.click();
         return;
       }
       if (e.target === sheet) sheet.classList.add('hidden');

@@ -121,7 +121,7 @@ html.a11y-mode .plan-table tbody tr:nth-child(even){background: #F1F0EC !importa
 
 /* علامة واضحة إن الوضع شغّال: شريط رقيق فوق الصفحة */
 html.a11y-mode .header::before{
-  content:'وضع سهولة الوصول شغّال — التباين عالي والحركة متوقفة';
+  content:'وضع ذوي الإعاقة شغّال — التباين عالي والحركة متوقفة';
   display:block; width:100%; text-align:center;
   background: var(--a11y-ink); color:var(--color-surface);
   font-size: .78rem; font-weight: 800; padding: 7px 12px;

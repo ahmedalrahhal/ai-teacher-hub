@@ -75,12 +75,25 @@
   sendBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
   bar.appendChild(sendBtn);
   composer.appendChild(bar);
-  if (imagePrompt) { imagePrompt.classList.add('th-photo'); bar.insertBefore(imagePrompt, wrap); }
+  /* الكاميرا جوه الحقل نفسه: صف واحد فيه النص والميكروفون والكاميرا، والإرسال جنبه */
+  if (imagePrompt) { imagePrompt.classList.add('th-photo'); wrap.appendChild(imagePrompt); }
 
   panel.appendChild(root);
   panel.classList.add('th-thread');
   function syncAsk() { document.body.classList.toggle('th-ask', panel.classList.contains('active')); }
   syncAsk();
+  /* ارتفاع الشريط بيتغيّر مع الأوضاع ولفّ الشرايط، والخيط لازم يسيب مساحته بالظبط */
+  function syncComposerH() {
+    try {
+      document.documentElement.style.setProperty('--composer-h', Math.round(composer.getBoundingClientRect().height) + 'px');
+      /* ارتفاع الرأس الفعلي بدل رقم مفترض: الخيط يبدأ تحته بالظبط */
+      var band = headBand();
+      if (band > 0) document.documentElement.style.setProperty('--thread-head', Math.round(band) + 'px');
+    } catch (e) {}
+  }
+  if (window.ResizeObserver) { try { new ResizeObserver(syncComposerH).observe(composer); } catch (e) {} }
+  window.addEventListener('resize', syncComposerH);
+  setTimeout(syncComposerH, 0);
   document.addEventListener('click', function () { setTimeout(syncAsk, 60); }, true);
   document.body.appendChild(composer);
   if (qCard) qCard.classList.add('th-original');
