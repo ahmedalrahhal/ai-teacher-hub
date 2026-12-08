@@ -134,6 +134,10 @@ button,select,textarea{font-family:var(--font)}
 .voice-lang-btn.active{background:linear-gradient(135deg,var(--ink-d),var(--ink-m));color:#fff}
 .voice-close{width:28px;height:28px;flex-shrink:0;background:rgba(16,38,60,.05);border:1px solid var(--br);color:var(--txt-3);border-radius:8px;cursor:pointer;font-size:.78rem;transition:var(--t)}
 .voice-close:hover{color:var(--txt-1);border-color:var(--br-hi)}
+.voice-close{position:relative}
+.voice-close::before,.voice-close::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.6px;background:currentColor;border-radius:2px}
+.voice-close::before{transform:translate(-50%,-50%) rotate(45deg)}
+.voice-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .voice-messages{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
 .voice-empty-hint{text-align:center;color:var(--txt-3);font-size:.85rem;margin:auto}
 .voice-bubble{max-width:82%;padding:10px 14px;border-radius:16px;font-size:.85rem;line-height:1.65;animation:vb-in .3s var(--ease) both}

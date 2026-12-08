@@ -121,17 +121,19 @@ html.wm-lock,html.wm-lock body{overflow:hidden !important; touch-action:none}
 }
 
 /* تخطّي واضح: أي لمسة بتقفل الشاشة، وده زرار بيقولها */
-/* مكان ثابت فوق في النص: بعيد عن الكتاب اللي في نص الشاشة على أي ارتفاع،
-   وبره مساحة الهاتف السفلية اللي فيها شريط النظام */
+/* فوق الشاشة نفسها مش فوق الكتاب: قبل كده كان بيلزق على غلاف الكتاب
+   وأبيض على برتقالي، فكان مش بيتشاف */
 .welcome-skip{
-  position:absolute; z-index:3;
-  top:max(12px, env(safe-area-inset-top));
+  position:fixed; z-index:6;
+  top:max(14px, env(safe-area-inset-top));
   left:50%; transform:translateX(-50%);
-  min-height:44px; padding:0 18px;
+  min-height:44px; padding:0 20px;
   border-radius:999px;
-  background:rgba(255,255,255,.16);
-  color:#fff; border:1px solid rgba(255,255,255,.32);
-  font:inherit; font-size:15px; cursor:pointer;
+  background:rgba(7,43,39,.78);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  color:#fff; border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 6px 18px -10px rgba(0,0,0,.8);
+  font:inherit; font-size:15px; font-weight:700; cursor:pointer;
 }
 .welcome-skip:focus-visible{outline:3px solid #fff; outline-offset:3px}
 
