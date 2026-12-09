@@ -1645,6 +1645,7 @@ async function renderLeaderboard() {
 let voiceLang = 'ar';           // 'ar' | 'en'
 let voiceHistory = [];          // [{role:'user'|'assistant', content:string}, ...]
 let voiceRecognition = null;
+let voiceSeededFor = null;      // الخيط اللي اللوحة اتملت منه
 let voiceState = 'idle';        // idle | listening | thinking | speaking
 
 function voiceSupported() {
@@ -1720,7 +1721,7 @@ async function sendVoiceMessage(transcript) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         question: transcript, mode: 'voice', lang: voiceLang,
-        history: voiceHistory.slice(-6)
+        history: voiceHistory.slice(-6), thread_id: window.__threadId || null
       })
     });
     const data = await res.json();
@@ -1729,6 +1730,14 @@ async function sendVoiceMessage(transcript) {
     thinkingBubble.remove();
     addVoiceBubble('assistant', data.answer);
     voiceHistory.push({ role: 'assistant', content: data.answer });
+    /* الدور اتحفظ في الخيط على السيرفر: نفس الدور يظهر في سطح السؤال من غير إعادة تحميل */
+    if (data.thread_id && window.__threadAddTurns) {
+      voiceSeededFor = data.thread_id;
+      window.__threadAddTurns([
+        { role: 'user', text: transcript, mode: 'voice', status: 'ok' },
+        { turn_id: data.turn_id, role: 'assistant', text: data.answer, mode: 'voice', status: 'ok' }
+      ]);
+    }
     recordStreakActivity();
     speakVoiceAnswer(data.answer);
   } catch (err) {
@@ -1791,6 +1800,30 @@ async function speakVoiceAnswer(text) {
 function openVoiceChat() {
   if (!voiceSupported()) { showToast(' المتصفح ده مش بيدعم المحادثة الصوتية', 'error'); return; }
   voiceOverlay.classList.remove('hidden');
+  seedVoiceFromThread();
+}
+/* اللوحة بتتملا من أدوار الصوت المحفوظة في الخيط الحالي، فبعد إعادة التحميل أو من جهاز تاني
+   المحادثة الصوتية لسه موجودة. لو الخيط اتبدّل بتتبني من أول وجديد */
+async function seedVoiceFromThread() {
+  const id = window.__threadId;
+  if (!id || voiceSeededFor === id) return;
+  try {
+    const res = await fetch('/api/thread/' + encodeURIComponent(id));
+    if (!res.ok) throw new Error('thread read failed');
+    const data = await res.json();
+    if (window.__threadId !== id) return;
+    voiceSeededFor = id;
+    voiceHistory = [];
+    voiceMessages.innerHTML = '';
+    voiceMessages.appendChild(voiceEmptyHint);
+    voiceEmptyHint.style.display = 'block';
+    (data.turns || []).filter(t => t && t.mode === 'voice' && typeof t.text === 'string' && t.text.trim()).forEach(t => {
+      addVoiceBubble(t.role === 'user' ? 'user' : 'assistant', t.text);
+      voiceHistory.push({ role: t.role === 'user' ? 'user' : 'assistant', content: t.text });
+    });
+  } catch (e) {
+    showToast('مقدرناش نجيب المحادثة الصوتية السابقة، جرّب تفتحها تاني', 'error');
+  }
 }
 /* سطح السؤال بيفتح المحادثة الصوتية من زرار ظاهر في صفه العلوي (مش من الزرار المخفي في الهيرو) */
 window.__openVoiceChat = openVoiceChat;
@@ -1802,6 +1835,9 @@ voiceClose.addEventListener('click', () => {
   setVoiceState('idle');
 });
 voiceResetBtn.addEventListener('click', () => {
+  /* محادثة جديدة بجد: خيط جديد، وإلا السيرفر كان هيفضل فاكر الكلام القديم من الخيط */
+  voiceSeededFor = null;
+  if (window.__threadNewChat) window.__threadNewChat();
   voiceHistory = [];
   voiceMessages.innerHTML = '';
   voiceMessages.appendChild(voiceEmptyHint);

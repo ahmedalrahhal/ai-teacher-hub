@@ -372,7 +372,7 @@
   }
 
   var switching = false;
-  function newChat() {
+  function newChat(quiet) {
     if (switching) return;
     switching = true;
     var gen = ++surfaceGen;    /* من هنا أي رسم قديم مش مسموح له يملا السطح */
@@ -388,8 +388,7 @@
     syncLive();
     setHeadTitle('');
     closeSheet();
-    qInput.focus();
-    if (window.scrollTo) window.scrollTo(0, 0);
+    if (quiet !== true) { qInput.focus(); if (window.scrollTo) window.scrollTo(0, 0); }
     return jpost('/api/thread/start', {}).then(function (d) {
       switching = false;
       if (gen !== surfaceGen) return;          /* الطالب بدّل تاني وهو في الطريق */
@@ -760,6 +759,15 @@
   }
   boot();
   claimCurrentThread();
+
+  /* المحادثة الصوتية بتكتب في نفس الخيط: الأدوار الجديدة بتتحط في السطح من غير إعادة تحميل،
+     و"محادثة جديدة" من جواها بتبدأ خيط جديد زي زرار الرأس */
+  window.__threadAddTurns = function (turns) {
+    (turns || []).forEach(renderTurn);
+    if ((turns || []).length && empty.parentNode) empty.parentNode.removeChild(empty);
+    if (typeof toBottom === 'function') { try { toBottom(); } catch (e) {} }
+  };
+  window.__threadNewChat = function () { return newChat(true); };
 
   /* ── متابعة البث ── */
   var follow = 0;
