@@ -686,6 +686,9 @@ app.post('/api/auth/register', async (req, res) => {
   if (!auth.VALID_ROLES.includes(role)) {
     return res.status(400).json({ error: 'اختار نوع حساب صحيح' });
   }
+  if (auth.CLOSED_SELF_REGISTER_ROLES.includes(role)) {
+    return res.status(403).json({ error: 'نوع الحساب ده مش متاح للتسجيل المباشر دلوقتي. التسجيل المفتوح للطالب وولي الأمر ومسؤول المدرسة.' });
+  }
   const cleanGrade = (role === 'student' && typeof grade === 'string') ? grade.trim().slice(0, 20) : null;
 
   let cleanSchoolName = null;

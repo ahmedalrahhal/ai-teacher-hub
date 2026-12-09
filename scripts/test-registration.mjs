@@ -22,12 +22,20 @@ for (const role of ['teacher', 'ministry', 'tutoring_company']) {
   const r = await reg(role);
   check(`blocked role ${role} gets 4xx`, r.status >= 400 && r.status < 500, `status ${r.status}`);
   check(`blocked role ${role} sets no session cookie`, !ck(r));
+  check(`blocked role ${role} returns an Arabic error message`, /[\u0600-\u06FF]/.test((await r.clone().json().catch(() => ({}))).error || ''));
 }
 // محاولة بحروف مختلفة أو مسافات ما تعدّيش
 for (const role of ['Teacher', 'MINISTRY', ' ministry']) {
   const r = await post('/api/auth/register', { email: `t-v-${role.trim()}-${run}@example.com`, password: 'Passw0rd!', full_name: 'اختبار', role });
   check(`variant role "${role}" gets 4xx`, r.status >= 400 && r.status < 500, `status ${r.status}`);
 }
+
+// الفورم مبتعرضش الأدوار المقفولة
+const html = await (await fetch(BASE + '/')).text();
+for (const role of ['teacher', 'ministry', 'tutoring_company'])
+  check(`signup form does not offer ${role}`, !new RegExp(`<option value="${role}"`).test(html));
+for (const role of ['student', 'parent', 'school_admin'])
+  check(`signup form still offers ${role}`, new RegExp(`<option value="${role}"`).test(html));
 
 // 2. الطالب وولي الأمر والمسؤول لسه بيسجّلوا ويدخلوا
 const s = await reg('student', { grade: '10' });

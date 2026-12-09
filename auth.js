@@ -21,6 +21,11 @@ if (!JWT_SECRET || JWT_SECRET === 'PUT_A_LONG_RANDOM_SECRET_HERE') {
 
 const VALID_ROLES = ['student', 'teacher', 'parent', 'school_admin', 'ministry', 'tutoring_company'];
 
+/* احتواء مؤقت: الأدوار دي مبتتسجّلش من الإنترنت المفتوح. التسجيل كان بياخد الدور من الطلب
+   من غير أي تحقق، فأي حد كان يسجّل «وزارة» ويشوف لوحة الدولة كلها، أو «معلم» ويشوف طلاب أي مدرسة.
+   للتراجع: امسح السطر ده والشرط اللي بيستخدمه في /api/auth/register ورجّع الخيارات في index.html. */
+const CLOSED_SELF_REGISTER_ROLES = ['teacher', 'ministry', 'tutoring_company'];
+
 async function hashPassword(plain) {
   return bcrypt.hash(plain, 10);
 }
@@ -121,7 +126,7 @@ function requireRole(...roles) {
 }
 
 module.exports = {
-  VALID_ROLES, COOKIE_NAME,
+  VALID_ROLES, CLOSED_SELF_REGISTER_ROLES, COOKIE_NAME,
   hashPassword, verifyPassword,
   signToken, setAuthCookie, clearAuthCookie,
   attachUser, requireAuth, requireRole, failIfUnavailable
