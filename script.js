@@ -2526,10 +2526,35 @@ function syncRuler() {
   ensureRuler();
   if (rulerPointerBound) return;
   rulerPointerBound = true;
+  const placeRuler = (y) => {
+    (document.getElementById('accRuler') || ensureRuler()).style.top = (y - 22) + 'px';
+  };
   document.addEventListener('pointermove', (e) => {
     if (!a11yState.ruler) return;
-    (document.getElementById('accRuler') || ensureRuler()).style.top = (e.clientY - 22) + 'px';
+    placeRuler(e.clientY);
   }, { passive: true });
+  /* لمس: نفس الشريط يتبع الإصبع، من غير ما يمنع السكرول */
+  document.addEventListener('touchmove', (e) => {
+    if (!a11yState.ruler || !e.touches || !e.touches.length) return;
+    placeRuler(e.touches[0].clientY);
+  }, { passive: true });
+  /* كيبورد: الأسهم تحرك الشريط، Home/End لأوله وآخره */
+  document.addEventListener('keydown', (e) => {
+    if (!a11yState.ruler) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+    const r = document.getElementById('accRuler') || ensureRuler();
+    const cur = parseFloat(r.style.top) || 0;
+    const max = Math.max(0, window.innerHeight - 44);
+    let next = null;
+    if (e.key === 'ArrowUp') next = cur - 24;
+    else if (e.key === 'ArrowDown') next = cur + 24;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = max;
+    if (next === null) return;
+    e.preventDefault();
+    r.style.top = Math.max(0, Math.min(max, next)) + 'px';
+  });
 }
 
 function applyA11yState() {
