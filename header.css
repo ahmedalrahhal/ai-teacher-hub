@@ -20,20 +20,21 @@
   .header{background:transparent !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important}
 }
 
-/* اللابتوب: صف واحد بضبط المقاسات بدل ما يلف على تلات صفوف.
-   البيل كان بيلف على صفين بين ٩٠٠ و١١٠٠ فيبقى مستطيل بني كبير راكب على الرأس،
-   وكان لازق في حرف الهيدر من تحت وفوق. دلوقتي: صف واحد بيفضل يتزحلق لو ضاق،
-   ومسافة فوقه وتحتة جوه الهيدر عشان يبان صف تحتي الرأس مش شريط راكب عليه. */
+/* اللابتوب: البيل بيلف بدل ما يتزحلق.
+   كان صف واحد بـoverflow-x:auto، فعند 900px كان بيتقطع 262px من الشريط — وفيهم
+   بيل الحساب نفسه، يعني اللي مسجّل دخول مايشوفش حسابه ولا يوصلّه غير لو اكتشف
+   إن الشريط بيتزحلق. بقى بيلف على صفين جوه نفس البيل، والحساب ظاهر على الصف التاني. */
 @media (min-width:900px){
   .header-inner{padding-bottom:12px}
   .header-nav{
-    flex-wrap:nowrap; row-gap:0; column-gap:0; padding-inline:6px;
-    justify-content:flex-start; overflow-x:auto; overflow-y:hidden;
+    flex-wrap:wrap; row-gap:6px; column-gap:6px; padding-inline:6px;
+    justify-content:center; overflow:visible;
     margin-block:8px 0;
   }
-  /* الفاضي بيتقسم على الطرفين لما الصف يساع، وبيبقى صفر لما يضيق فيتزحلق من غير ما يتقطع */
-  .header-nav > :first-child{margin-inline-start:auto}
-  .header-nav > :last-child{margin-inline-end:auto}
+  /* الهامشين التلقائيين بتوع الصف الواحد بيتشالوا، وإلا أول زرار وآخر زرار يبعدوا
+     عن صفهم لما يبقى في أكتر من صف */
+  .header-nav > :first-child{margin-inline-start:0}
+  .header-nav > :last-child{margin-inline-end:0}
   .header-nav > *{padding-inline:7px; white-space:nowrap}
   .header-nav .nav-pill, .header-nav .simple-toggle, .header-nav .auth-btn{font-size:.76rem}
   .header-nav .pill-icon{width:15px; height:15px}

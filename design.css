@@ -191,6 +191,12 @@ html.a11y-mode .a11y-panel-overlay{background:rgba(11,26,22,.86) !important}
 .more-sheet-item .ico{width:20px;height:20px;color:var(--color-brand-deep)}
 /* الرابط اللي جوه الشيت لازم يبان زي باقي الأزرار، مش لينك متسطّر */
 a.more-sheet-item{text-decoration:none;color:inherit}
+/* الديسكتوب: الشيت كان بيفتح بعرض الشاشة كلها وأزراره ٦٦٠px — ده شكل موبايل على
+   شاشة كبيرة. عرض ثابت في النص، ولسه طالع من تحت زي الشيت. */
+@media (min-width:900px){
+  .more-sheet-inner{width:min(520px, calc(100vw - 48px)); margin-inline:auto; border-radius:24px 24px 0 0}
+  .more-sheet-grid{gap:12px}
+}
 @media (max-width:899.98px){
   .header-nav{display:none !important}
   .tabbar{
