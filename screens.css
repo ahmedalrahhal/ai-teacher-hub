@@ -168,7 +168,7 @@
 }
 .response-body .answer-table-wrap{
   margin:1em 0 1.15em; overflow-x:auto; -webkit-overflow-scrolling:touch;
-  border:1px solid var(--hair); border-radius:12px; background:var(--color-surface,#fff);
+  border:1px solid var(--hair); border-radius:var(--radius-sm); background:var(--color-surface,#fff);
 }
 .response-body table.answer-table{
   width:100%; border-collapse:collapse; font-size:.86rem; direction:rtl;

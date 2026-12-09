@@ -49,7 +49,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 .th-head-title{font-family:var(--font);font-weight:800}
 
 /* ── المارك والوورد مارك ── */
-.brand-icon{background:var(--color-ink-1)!important;border-radius:12px;box-shadow:none!important}
+.brand-icon{background:var(--color-ink-1)!important;border-radius:var(--radius-sm);box-shadow:none!important}
 .brand-icon svg{width:80%;height:80%;filter:none!important}
 .brand-sub{color:var(--color-ink-soft)!important}
 .wm-hl{background:var(--color-lime)!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;
@@ -87,7 +87,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 .th-empty-mark{color:var(--color-lime)!important}
 .th-scope{border-color:var(--color-border)!important}
 .th-scope-txt{color:var(--color-ink-2)!important}
-.th-sheet-inner,.more-sheet-inner{background:#fff!important;border-radius:24px 24px 0 0!important}
+.th-sheet-inner,.more-sheet-inner{background:#fff!important;border-radius:var(--radius-xl) var(--radius-xl) 0 0!important}
 
 /* ── شريط التنقل السفلي ── */
 .tabbar{background:#fff!important;border-top:1px solid var(--color-border)!important}
@@ -117,7 +117,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 .streak-widget .streak-flame{background:var(--color-copper)!important;color:#191C18!important;border-radius:50%}
 .streak-widget .streak-today{background:#fff!important;color:var(--color-lime-ink)!important;border-color:transparent!important}
 .streak-widget.fm-zero{background:var(--color-surface-2)!important}
-.badge-card{border-radius:16px!important;background:var(--color-surface-2)!important;border:1px solid var(--color-border)!important}
+.badge-card{border-radius:var(--radius-lg)!important;background:var(--color-surface-2)!important;border:1px solid var(--color-border)!important}
 .badge-card.earned{background:var(--color-lime-tint)!important;border-color:var(--color-lime)!important}
 .badge-title{font-weight:700;color:var(--color-ink-1)}
 .badge-progress{color:var(--color-ink-soft)!important}

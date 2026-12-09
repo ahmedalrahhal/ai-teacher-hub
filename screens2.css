@@ -177,7 +177,7 @@
 /* ── 2. الجدول الدراسي ──────────────────────────────────────── */
 .plan-table-wrap{
   border:1px solid var(--rule);
-  border-radius:16px;
+  border-radius:var(--radius-md);
   box-shadow:0 1px 2px var(--color-rule-faint);
 }
 .plan-table{font-size:.87rem}
@@ -447,7 +447,7 @@
 }
 
 /* ── 4. لوحة سهولة الوصول ──────────────────────────────────── */
-.a11y-panel{border-radius:20px}
+.a11y-panel{border-radius:var(--radius-lg)}
 .a11y-panel-title{font-weight:900;}
 .a11y-panel-row{padding:9px 0}
 .a11y-panel-label{color:var(--txt-1);font-weight:700}

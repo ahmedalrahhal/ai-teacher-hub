@@ -172,7 +172,7 @@ body{color:var(--txt-1)}
 
 /* ── الأقسام السفلية ── */
 .dstat-card{border-radius:14px !important}
-.lesson-grid-card{border-radius:16px !important; box-shadow:none !important}
+.lesson-grid-card{border-radius:var(--radius-md) !important; box-shadow:none !important}
 .lesson-grid-card:hover{
   transform:translateY(-2px) !important; border-color:var(--hair-2) !important;
   box-shadow:0 16px 32px -26px rgba(11,26,22,.75) !important;

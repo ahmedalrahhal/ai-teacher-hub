@@ -16,7 +16,7 @@ a{color:var(--color-brand-deep)}
 .acc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .acc-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--br);border-radius:var(--r-pill);background:var(--color-surface);color:var(--txt-1);font-weight:800;font-size:.85rem;text-decoration:none}
 .acc-back:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:2px}
-.acc-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(10,79,71,.08);color:var(--color-brand-deep);flex:0 0 auto}
+.acc-mark{width:40px;height:40px;border-radius:var(--radius-sm);display:grid;place-items:center;background:rgba(10,79,71,.08);color:var(--color-brand-deep);flex:0 0 auto}
 .acc-mark svg{width:22px;height:22px}
 
 h1{font-size:clamp(1.35rem,6vw,1.7rem);line-height:1.35;margin:0 0 8px;font-weight:900;letter-spacing:0}

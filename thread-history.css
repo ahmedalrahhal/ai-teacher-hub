@@ -51,7 +51,7 @@
   max-height:min(72vh,560px);
   display:flex; flex-direction:column;
   background:var(--color-surface);
-  border-radius:20px 20px 0 0;
+  border-radius:var(--radius-lg) var(--radius-lg) 0 0;
   padding:14px 14px calc(14px + env(safe-area-inset-bottom));
   box-shadow:0 -20px 40px -24px rgba(6,26,24,.5);
 }
