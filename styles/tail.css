@@ -259,3 +259,14 @@ html.a11y-ruler #accRuler{display:block}
    والقايمة خدت مساحة على الشمال عشان الرقم مايتلخبطش معاه */
 .select-wrap .selector{ padding-inline-end: 26px; }
 
+
+/* «بنحمّل…» على الشاشات اللي بتجيب بياناتها من السيرفر، وفي سطح المحادثات */
+.dash-loading{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0;padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:#fff;color:var(--color-ink-soft);font-size:.88rem;font-weight:700}
+.dash-loading[hidden]{display:none}
+.dash-loading-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--color-border);border-top-color:var(--color-brand);animation:dash-spin .8s linear infinite}
+@keyframes dash-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dash-loading-spin{animation:none}}
+html.a11y-reduce-motion .dash-loading-spin{animation:none}
+.th-sheet-retry{margin-inline-start:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--color-border);background:var(--color-brand);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+/* الأرقام اللي تحت سطر التحميل لسه مش نهائية: بتبان باهتة لحد ما البيانات توصل */
+.tab-panel[aria-busy="true"] > :not(.dash-loading):not(.app-greet):not(.dash-greet):not(.lb-greet){opacity:.45;transition:opacity .2s}

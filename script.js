@@ -1027,6 +1027,41 @@ function appendBlockError(el, message, retry) {
   if (b && typeof retry === 'function') b.addEventListener('click', () => { p.remove(); retry(); });
 }
 
+/* سطر «بنحمّل…» لكل شاشة بتجيب بياناتها من السيرفر: من غير ده الشاشة كانت بتفضل فاضية
+   أو بالأرقام القديمة طول ما الطلب شغال، ومفيش حاجة تقول إنها لسه بتشتغل */
+function trackLoading(fn, panelId) {
+  return async function () {
+    const panel = document.getElementById(panelId);
+    if (!panel) return fn.apply(this, arguments);
+    let host = panel.querySelector(':scope > .dash-loading');
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'dash-loading';
+      host.setAttribute('role', 'status');
+      host.innerHTML = '<span class="dash-loading-spin" aria-hidden="true"></span><span>بنحمّل بياناتك…</span>';
+      const g = panel.querySelector('.app-greet, .dash-greet, .lb-greet');
+      let top = g;
+      while (top && top.parentNode !== panel) top = top.parentNode;
+      if (top && top.nextSibling) panel.insertBefore(host, top.nextSibling);
+      else panel.insertBefore(host, panel.firstChild);
+    }
+    host._n = (host._n || 0) + 1;
+    host.hidden = false;
+    panel.setAttribute('aria-busy', 'true');
+    try { return await fn.apply(this, arguments); }
+    finally {
+      host._n -= 1;
+      if (host._n <= 0) { host.hidden = true; panel.removeAttribute('aria-busy'); }
+    }
+  };
+}
+renderDashboard = trackLoading(renderDashboard, 'tab-dashboard');
+renderLeaderboard = trackLoading(renderLeaderboard, 'tab-leaderboard');
+renderSchoolDashboard = trackLoading(renderSchoolDashboard, 'tab-school');
+renderTeacherDashboard = trackLoading(renderTeacherDashboard, 'tab-teacher');
+renderParentDashboard = trackLoading(renderParentDashboard, 'tab-parent');
+renderMinistryDashboard = trackLoading(renderMinistryDashboard, 'tab-ministry');
+
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 regeneratePlanBtn.addEventListener('click', () => {
   plannerResultCard.classList.add('hidden');

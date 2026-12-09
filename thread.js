@@ -200,13 +200,14 @@
     writeList(out);
   }
   function syncFromServer(done) {
+    /* done(ok): ok=false لو السيرفر مردّش، عشان السطح يفرّق بين «مفيش محادثات» و«مقدرناش نجيبها» */
     fetch('/api/threads', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (d && d.logged_in && Array.isArray(d.threads)) mergeServerList(d.threads);
-        if (typeof done === 'function') done();
+        if (typeof done === 'function') done(!!d);
       })
-      .catch(function () { if (typeof done === 'function') done(); });
+      .catch(function () { if (typeof done === 'function') done(false); });
   }
   function claimCurrentThread() {
     var id = currentThreadId();
@@ -290,7 +291,8 @@
     + '<div class="th-sheet-list" role="list"></div></div>';
   document.body.appendChild(sheet);
 
-  function renderSheet() {
+  /* state: 'loading' لسه بيجيب، 'failed' فشل. القائمة المحلية بتتعرض في الحالتين لو فيها حاجة */
+  function renderSheet(state) {
     var box = sheet.querySelector('.th-sheet-list');
     box.innerHTML = '';
     var a = readList();
@@ -298,7 +300,21 @@
     if (!a.length) {
       var p = document.createElement('p');
       p.className = 'th-sheet-empty';
-      p.textContent = 'مفيش محادثات محفوظة لسه';
+      if (state === 'loading') {
+        p.setAttribute('role', 'status');
+        p.textContent = 'بنحمّل محادثاتك…';
+      } else if (state === 'failed') {
+        p.setAttribute('role', 'alert');
+        p.textContent = 'مقدرناش نجيب محادثاتك دلوقتي. ';
+        var rb = document.createElement('button');
+        rb.type = 'button';
+        rb.className = 'th-sheet-retry';
+        rb.textContent = 'حاول تاني';
+        rb.addEventListener('click', openSheet);
+        p.appendChild(rb);
+      } else {
+        p.textContent = 'مفيش محادثات محفوظة لسه';
+      }
       box.appendChild(p);
       return;
     }
@@ -320,10 +336,10 @@
     });
   }
   function openSheet() {
-    renderSheet();
+    renderSheet('loading');
     sheet.classList.remove('hidden');
     /* القائمة بتتحدّث من السيرفر كل مرة يتفتح السطح: جهاز تاني بيدخل من هنا */
-    syncFromServer(function () { if (!sheet.classList.contains('hidden')) renderSheet(); });
+    syncFromServer(function (ok) { if (!sheet.classList.contains('hidden')) renderSheet(ok ? undefined : 'failed'); });
   }
   function closeSheet() { sheet.classList.add('hidden'); }
   sheet.addEventListener('click', function (e) {
