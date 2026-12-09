@@ -137,7 +137,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 .empty-chip{border-color:var(--color-border)!important;background:#fff!important;color:var(--color-ink-1)!important}
 .empty-chip:hover{background:var(--color-lime-tint)!important;border-color:var(--color-lime)!important;color:var(--color-lime-ink)!important}
 .nav-pill.active{background:var(--color-lime)!important;color:var(--color-lime-ink)!important}
-.nav-pill{color:var(--color-ink-soft)!important}
+.nav-pill{color:var(--color-on-brand-soft)!important}
 .auth-btn{background:var(--color-brand)!important;color:#fff!important}
 .auth-card{border-radius:var(--radius-lg)!important;box-shadow:var(--elev-3)!important}
 .form-input,.question-input,select,textarea{border-color:var(--color-border)!important;color:var(--color-ink-1)!important}
