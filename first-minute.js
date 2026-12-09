@@ -50,14 +50,6 @@
       new MutationObserver(syncStreak).observe(count, { childList: true, characterData: true, subtree: true });
     }
 
-    /* 2 · زر الهيرو بينزّل على اختيار الدرس */
-    bind('#fmHeroCta', 'click', function () {
-      if (!lessonCard) return;
-      lessonCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      var g = $('#gradeSelect');
-      if (g) setTimeout(function () { try { g.focus({ preventScroll: true }); } catch (e) {} }, 420);
-    });
-
     /* 3 · المختارات: 2 و3 مقفولين لحد ما تختار الصف */
     var grade = $('#gradeSelect'), subject = $('#subjectSelect'), lesson = $('#lessonSelect');
     var selectors = $('.selectors');
