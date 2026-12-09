@@ -240,3 +240,18 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
    نفس شكل الشريط اللي في صفحة سهولة الوصول، عشان الإعداد يشتغل على كل شاشة. */
 #accRuler{position:fixed;left:0;right:0;height:44px;background:rgba(10,79,71,.14);border-top:2px solid rgba(10,79,71,.35);border-bottom:2px solid rgba(10,79,71,.35);pointer-events:none;z-index:60;display:none}
 html.a11y-ruler #accRuler{display:block}
+
+/* ═══ أيام الأسبوع: سبعة شرائط في تلات أعمدة = الجمعة لوحدها في صف ═══
+   أربعة أعمدة بتخليها ٤ + ٣، فتقرأ مخلّصة على 364 وعلى 1440. */
+#dayPills{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width:419.98px){
+  #dayPills .day-pill{ font-size: .74rem; padding-inline: 2px; }
+}
+/* اسم الحساب في البيل: الدور كلمة واحدة، والباقي بياخد مساحة أكبر على الديسكتوب */
+@media (min-width:768px){
+  .auth-user-name{ max-width: 168px; }
+}
+/* بيل الحساب: الاسم يتقص بالثلاث نقط، والدور يفضل كامل مهما طال الاسم */
+.auth-user-name{ display: inline-flex; align-items: baseline; min-width: 0; }
+.auth-user-name .au-name{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.auth-user-name .au-role{ flex: none; white-space: nowrap; }

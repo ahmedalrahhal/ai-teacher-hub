@@ -267,7 +267,9 @@ navPills.forEach(pill => {
 });
 
 // ── 3b. AUTH ───────────────────────────────────────────────────
-const ROLE_LABELS = { student:'طالب', parent:'ولي أمر', teacher:'معلم', school_admin:'مسؤول مدرسة', tutoring_company:'شركة دروس', ministry:'الوزارة' };
+/* الأسماء الطويلة كانت بتتقص في البيل (120px) فتضيع كلمة الدور كلها،
+   فبقى الدور كلمة واحدة قصيرة تكفي مهما كان الاسم طويل */
+const ROLE_LABELS = { student:'طالب', parent:'ولي أمر', teacher:'معلم', school_admin:'مدرسة', tutoring_company:'شركة دروس', ministry:'وزارة' };
 
 let currentUser = null; // بيانات المستخدم لو مسجّل دخول، وإلا null (يبقى وضع ضيف/localStorage)
 
@@ -275,7 +277,17 @@ function showLoggedInHeader(user) {
   currentUser = user;
   authLoggedOutBtn.classList.add('hidden');
   authUserChip.classList.remove('hidden');
-  authUserName.textContent = `${user.full_name} · ${ROLE_LABELS[user.role]||user.role}`;
+  const roleLabel = ROLE_LABELS[user.role] || user.role;
+  /* الاسم هو اللي يتقص لو المساحة ضاقت، والدور يفضل مقروء دايمًا */
+  const nameEl = document.createElement('span');
+  nameEl.className = 'au-name';
+  nameEl.textContent = user.full_name || '';
+  const roleEl = document.createElement('span');
+  roleEl.className = 'au-role';
+  roleEl.textContent = ` · ${roleLabel}`;
+  authUserName.textContent = '';
+  authUserName.append(nameEl, roleEl);
+  authUserName.title = `${user.full_name} · ${roleLabel}`;
   syncStreakForLoggedInUser();
   syncStudyPlanForLoggedInUser();
 }
