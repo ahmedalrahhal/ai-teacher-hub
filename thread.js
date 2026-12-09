@@ -295,7 +295,8 @@
   function renderSheet(state) {
     var box = sheet.querySelector('.th-sheet-list');
     box.innerHTML = '';
-    var a = readList();
+    /* مدخل من غير عنوان = محادثة اتفتحت ومحدش سأل فيها (العنوان بيتحط مع أول سؤال)، فمش بتتعرض */
+    var a = readList().filter(function (e) { return e && e.title; });
     var cur = currentThreadId();
     if (!a.length) {
       var p = document.createElement('p');

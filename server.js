@@ -2146,7 +2146,8 @@ app.get('/api/thread/:id', auth.failIfUnavailable, async (req, res) => {
 app.get('/api/threads', auth.failIfUnavailable, async (req, res) => {
   if (!req.user) return res.json({ logged_in: false, threads: [] });
   try {
-    const rows = await db.prepare('SELECT id, turns_json, updated_at FROM threads WHERE user_id = ? ORDER BY updated_at DESC LIMIT 40').all(Number(req.user.id));
+    /* محادثة فاضية (اتفتحت ومحدش سأل فيها) مش بتتعرض ومبتاخدش مكان من الـ40 */
+    const rows = await db.prepare("SELECT id, turns_json, updated_at FROM threads WHERE user_id = ? AND turns_json NOT IN ('[]', '', 'null') ORDER BY updated_at DESC LIMIT 40").all(Number(req.user.id));
     const threads = rows.map((r) => {
       let turns = [];
       try { turns = JSON.parse(r.turns_json || '[]'); } catch {}
