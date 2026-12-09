@@ -633,7 +633,15 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname)));
+/* بنقدّم ملفات المتصفح بس (public-files.js). قبل كده كان بيتقدّم كل ملف في المجلد، فيهم server.js وdb.js */
+const { isPublic } = require('./public-files');
+const staticFiles = express.static(path.join(__dirname));
+app.use((req, res, next) => {
+  if ((req.method === 'GET' || req.method === 'HEAD') && isPublic(req.path)) return staticFiles(req, res, next);
+  next();
+});
+/* نفس rewrite بتاع Vercel: /accessibility بتفتح صفحة سهولة الوصول */
+app.get('/accessibility', (req, res) => res.sendFile(path.join(__dirname, 'accessibility.html')));
 app.use(cookieParser());
 app.use(auth.attachUser); // بيحط req.user لو المستخدم مسجّل دخول، من غير ما يمنع أي طلب
 
@@ -2425,6 +2433,8 @@ app.use('/api', async (req, res) => {
 
 // أي مسار تاني بيرجّع الصفحة الرئيسية (SPA)
 app.get('*', async (req, res) => {
+  /* مسار بيشاور على ملف (فيه امتداد) ومش من ملفات المتصفح المسموحة: 404 حقيقي، مش الصفحة الرئيسية */
+  if (/\.[A-Za-z0-9]+$/.test(req.path) || /%2e|%5c|\\/i.test(req.path)) return res.status(404).type('text/plain').send('Not found');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 

@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# بيتبني وقت النشر من public-files.js
+public/
+
 # Environment variables (فيها أسرار زي API keys و JWT secret)
 .env
 .env.local

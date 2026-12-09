@@ -29,6 +29,9 @@ for (const [n, body] of Object.entries({ 'fontLevel 3': { fontLevel: 3 }, 'fontL
 ok((await put(a, {})).status === 400, 'rejects a missing a11y object');
 ok((await get(a)).a11y.fontLevel === 2, 'rejected saves changed nothing');
 ok((await put(a, { a11y: {} })).status === 200 && Object.keys((await get(a)).a11y).length === 0, 'reset saves an empty object');
+// الصفحة ما تقولش إن الإعدادات للجهاز بس
+const pageHtml = await (await fetch(BASE + '/accessibility.html')).text();
+ok(!/على الجهاز نفسه|الجهاز ده بس، ومش مربوطة|مش مربوطة بحساب/.test(pageHtml) && /بحسابك/.test(pageHtml), 'accessibility page no longer says settings are device-only');
 // ── المتصفح
 const [n, v] = a.split('=');
 let port = 9251;
