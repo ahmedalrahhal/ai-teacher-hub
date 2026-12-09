@@ -703,7 +703,14 @@
     }
     var snap = document.createElement('div');
     snap.className = 'th-answer response-body';
-    snap.innerHTML = window.formatAiText ? window.formatAiText(turnText(turn)) : '';
+    var shownText = turnText(turn), chip = '';
+    /* حلّ الواجب: سطر النوع/التقييم مش بيتعرض كنص، وبيتحوّل لشريط التقييم زي ما كان وقت الإجابة */
+    if (turn.mode === 'homework' && window.stripHomeworkMarker && window.homeworkChipHtml) {
+      var hw = window.stripHomeworkMarker(shownText);
+      shownText = hw.clean;
+      chip = window.homeworkChipHtml({ type: hw.type, score: hw.score });
+    }
+    snap.innerHTML = window.formatAiText ? chip + window.formatAiText(shownText) : '';
     bb.appendChild(snap);
     tr.appendChild(bb); list.appendChild(tr);
   }

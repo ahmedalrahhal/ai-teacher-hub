@@ -2556,15 +2556,10 @@ function formatAiTextRaw(raw) {
   return out.join('');
 }
 
-function renderResponse(text,mode,homeworkInfo) {
-  responseBadge.textContent=MODE_LABELS[mode]||mode;
-  responseBadge.className='response-badge';
-  if(mode==='summarize') responseBadge.classList.add('badge-summarize');
-  if(mode==='questions') responseBadge.classList.add('badge-questions');
-  if(mode==='homework')  responseBadge.classList.add('badge-homework');
-
+/* شريط التقييم/الحل لوضع حلّ الواجب: نفس الشكل في الإجابة الجديدة وفي المحادثة لما تتفتح تاني */
+function homeworkChipHtml(homeworkInfo) {
   let scoreChipHtml = '';
-  if (mode === 'homework' && homeworkInfo) {
+  if (homeworkInfo) {
     if (homeworkInfo.type === 'تصحيح' && homeworkInfo.score !== null) {
       const score = homeworkInfo.score;
       const level = score>=8 ? 'score-good' : score>=5 ? 'score-mid' : 'score-low';
@@ -2580,6 +2575,17 @@ function renderResponse(text,mode,homeworkInfo) {
       </div>`;
     }
   }
+  return scoreChipHtml;
+}
+
+function renderResponse(text,mode,homeworkInfo) {
+  responseBadge.textContent=MODE_LABELS[mode]||mode;
+  responseBadge.className='response-badge';
+  if(mode==='summarize') responseBadge.classList.add('badge-summarize');
+  if(mode==='questions') responseBadge.classList.add('badge-questions');
+  if(mode==='homework')  responseBadge.classList.add('badge-homework');
+
+  const scoreChipHtml = mode === 'homework' ? homeworkChipHtml(homeworkInfo) : '';
 
   responseBody.innerHTML = scoreChipHtml + formatAiText(text);
 }
