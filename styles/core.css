@@ -214,7 +214,8 @@ button,select,textarea{font-family:var(--font)}
 .selector{width:100%;padding:12px 36px 12px 14px;background:rgba(23,51,47,.05);border:1.5px solid var(--br);border-radius:var(--r-md);color:var(--txt-1);font-size:.87rem;font-weight:500;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none;transition:var(--t);min-height:46px}
 .selector:focus,.selector:hover{border-color:var(--br-hi);background:rgba(23,51,47,.1);box-shadow:var(--sh-f)}
 .selector option{background:#FFFFFF;color:var(--txt-1)}
-.select-arrow{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--txt-3);pointer-events:none;font-size:.75rem}
+.select-arrow{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--txt-3);pointer-events:none;display:flex;width:12px;height:8px}
+.select-arrow svg{width:12px;height:8px;display:block}
 .lesson-preview{margin-top:12px;padding:12px 14px;background:rgba(23,51,47,.07);border:1px solid var(--br-hi);border-right:3px solid var(--ink-m);border-radius:var(--r-md);font-size:.83rem;line-height:1.7;color:var(--txt-2);animation:cin .25s var(--ease) both}
 .lesson-preview strong{display:block;margin-bottom:5px;color:var(--ink-l);font-size:.87rem}
 

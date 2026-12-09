@@ -255,3 +255,7 @@ html.a11y-ruler #accRuler{display:block}
 .auth-user-name{ display: inline-flex; align-items: baseline; min-width: 0; }
 .auth-user-name .au-name{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .auth-user-name .au-role{ flex: none; white-space: nowrap; }
+/* سهم القوايم: كان حرف ▾ بيتقري مثلث غامق فوق الرقم. بقى شيفرون SVG،
+   والقايمة خدت مساحة على الشمال عشان الرقم مايتلخبطش معاه */
+.select-wrap .selector{ padding-inline-end: 26px; }
+
