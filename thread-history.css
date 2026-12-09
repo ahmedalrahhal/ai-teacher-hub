@@ -55,6 +55,11 @@
   padding:14px 14px calc(14px + env(safe-area-inset-bottom));
   box-shadow:0 -20px 40px -24px rgba(6,26,24,.5);
 }
+/* الديسكتوب: نفس الشيت بس بزاوية المقياس الكبيرة. الموبايل 18 من فوق،
+   والديسكتوب 22 — زي شيت «باقي الأقسام» بالظبط. */
+@media (min-width:900px){
+  .th-sheet-inner{border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+}
 .th-sheet-head{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
   padding-bottom:10px;

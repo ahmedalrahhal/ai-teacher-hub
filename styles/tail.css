@@ -87,7 +87,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 .th-empty-mark{color:var(--color-lime)!important}
 .th-scope{border-color:var(--color-border)!important}
 .th-scope-txt{color:var(--color-ink-2)!important}
-.th-sheet-inner,.more-sheet-inner{background:#fff!important;border-radius:var(--radius-xl) var(--radius-xl) 0 0!important}
+.th-sheet-inner,.more-sheet-inner{background:#fff!important}
 
 /* ── شريط التنقل السفلي ── */
 .tabbar{background:#fff!important;border-top:1px solid var(--color-border)!important}
