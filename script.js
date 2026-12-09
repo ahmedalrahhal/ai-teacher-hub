@@ -291,6 +291,7 @@ function showLoggedInHeader(user) {
   authUserName.title = `${user.full_name} · ${roleLabel}`;
   syncStreakForLoggedInUser();
   syncStudyPlanForLoggedInUser();
+  if (window.A11ySync) window.A11ySync.pull();
 }
 function showLoggedOutHeader() {
   currentUser = null;
@@ -2605,6 +2606,7 @@ const A11Y_KEY = 'aiTeacherA11ySettings';
 const FONT_LEVELS = [null, 'a11y-font-lg', 'a11y-font-xl']; // 0=عادي 1=كبير 2=أكبر
 let a11yState = { master:false, fontLevel:0, speed:'normal', dyslexia:false, grayscale:false, cursor:false, opaque:false, ruler:false, underline:false, autoRead:false, manualVoiceURI:null, switchScan:false };
 
+const A11Y_DEFAULTS = Object.assign({}, a11yState);
 function loadA11yState() {
   try {
     const saved = JSON.parse(localStorage.getItem(A11Y_KEY) || '{}');
@@ -2613,6 +2615,7 @@ function loadA11yState() {
 }
 function saveA11yState() {
   try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11yState)); } catch {}
+  if (window.A11ySync) window.A11ySync.push();
 }
 function setSwitch(btn, on) { btn.setAttribute('aria-checked', on ? 'true' : 'false'); }
 
@@ -2772,6 +2775,13 @@ a11ySwitchScanStop.addEventListener('click', () => { a11yState.switchScan = fals
 
 loadA11yState();
 applyA11yState();
+/* إعدادات الحساب وصلت من جهاز تاني: نرجع للقيم الأصلية ونطبّق اللي اتحفظ */
+window.addEventListener('a11y-synced', () => {
+  a11yState = Object.assign({}, A11Y_DEFAULTS);
+  loadA11yState();
+  applyA11yState();
+  isSimpleMode = a11yState.master;
+});
 isSimpleMode = a11yState.master; // التوافق مع منطق "الوضع المبسّط" الأصلي لعرض إجابات الـ AI
 
 // زر ذوي الإعاقة بقى رابط لصفحة سهولة الوصول — اللوحة القديمة اتشالت من الموقع

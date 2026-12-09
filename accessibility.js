@@ -5,7 +5,7 @@
   var state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} if (window.A11ySync) window.A11ySync.push(); }
 
   var FONT = ['', 'a11y-font-lg', 'a11y-font-xl'];
   function apply() {
@@ -111,6 +111,7 @@
   document.getElementById('accReset').addEventListener('click', function(){
     try { localStorage.removeItem(KEY); } catch (e) {}
     state = {};
+    if (window.A11ySync) window.A11ySync.push();
     apply();
     stopScan();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -205,6 +206,11 @@
   window.addEventListener('storage', function(e){
     if (e.key !== KEY) return;
     try { state = JSON.parse(e.newValue || '{}') || {}; } catch (err) { state = {}; }
+    apply();
+    if (state.switchScan) startScan(); else stopScan();
+  });
+  window.addEventListener('a11y-synced', function(){
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (err) { state = {}; }
     apply();
     if (state.switchScan) startScan(); else stopScan();
   });

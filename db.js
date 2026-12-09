@@ -49,6 +49,11 @@ CREATE TABLE IF NOT EXISTS study_plans (
   plan_json TEXT,
   updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS user_settings (
+  user_id INTEGER PRIMARY KEY,
+  a11y_json TEXT,
+  updated_at TEXT
+);
 CREATE TABLE IF NOT EXISTS activity_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,

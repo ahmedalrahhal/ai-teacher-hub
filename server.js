@@ -1153,6 +1153,59 @@ app.post('/api/study-plan', auth.requireAuth, async (req, res) => {
 // ACTIVITY LOG — لعرضه في لوحة الطالب
 // ──────────────────────────────────────────────────────────────
 
+/* إعدادات سهولة الوصول على الحساب: نفس المفاتيح اللي الموقع وصفحة سهولة الوصول بيستخدموها.
+   مفتاح مش معروف بيتشال، ونوع غلط بيرجّع 400 */
+const A11Y_BOOL_KEYS = ['master', 'dyslexia', 'grayscale', 'cursor', 'opaque', 'ruler', 'underline', 'autoRead', 'contrast', 'spacing',
+  'reduceMotion', 'boldText', 'colorBlind', 'hideImages', 'bigTargets', 'speakFocus', 'switchScan'];
+function cleanA11y(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const k of A11Y_BOOL_KEYS) {
+    if (raw[k] === undefined) continue;
+    if (typeof raw[k] !== 'boolean') return null;
+    out[k] = raw[k];
+  }
+  if (raw.fontLevel !== undefined) {
+    if (!Number.isInteger(raw.fontLevel) || raw.fontLevel < 0 || raw.fontLevel > 2) return null;
+    out.fontLevel = raw.fontLevel;
+  }
+  if (raw.speed !== undefined) {
+    if (!['slow', 'normal', 'fast'].includes(raw.speed)) return null;
+    out.speed = raw.speed;
+  }
+  if (raw.manualVoiceURI !== undefined && raw.manualVoiceURI !== null) {
+    if (typeof raw.manualVoiceURI !== 'string' || raw.manualVoiceURI.length > 200) return null;
+    out.manualVoiceURI = raw.manualVoiceURI;
+  }
+  return out;
+}
+
+app.get('/api/settings', auth.failIfUnavailable, async (req, res) => {
+  if (!req.user) return res.json({ logged_in: false, a11y: null });
+  try {
+    const row = await db.prepare('SELECT a11y_json FROM user_settings WHERE user_id = ?').get(req.user.id);
+    let a11y = null;
+    if (row && row.a11y_json) { try { a11y = cleanA11y(JSON.parse(row.a11y_json)); } catch {} }
+    res.json({ logged_in: true, a11y });
+  } catch (e) {
+    res.status(500).json({ error: 'تعذّر تحميل الإعدادات' });
+  }
+});
+
+app.put('/api/settings', auth.requireAuth, async (req, res) => {
+  const a11y = cleanA11y(req.body && req.body.a11y);
+  if (!a11y) return res.status(400).json({ error: 'إعدادات غير صحيحة' });
+  try {
+    await db.prepare(`
+      INSERT INTO user_settings (user_id, a11y_json, updated_at) VALUES (?, ?, datetime('now'))
+      ON CONFLICT(user_id) DO UPDATE SET a11y_json = excluded.a11y_json, updated_at = excluded.updated_at
+    `).run(req.user.id, JSON.stringify(a11y));
+    res.json({ ok: true, a11y });
+  } catch (e) {
+    res.status(500).json({ error: 'تعذّر حفظ الإعدادات' });
+  }
+});
+
 app.get('/api/activity', auth.requireAuth, async (req, res) => {
   const rows = await db.prepare(
     'SELECT mode, snippet, created_at FROM activity_log WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 20'
