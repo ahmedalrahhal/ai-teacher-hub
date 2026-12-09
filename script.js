@@ -2179,10 +2179,20 @@ async function askAI(mode, reuse) {
 
 // يفصل سطر الماركر الخاص بوضع "حلّ الواجب" (النوع/التقييم) عن باقي النص
 function stripHomeworkMarker(text) {
-  const markerMatch = text.match(/^\s*النوع:\s*(حل|تصحيح|غير واضحة?)(?:\s*\|\s*التقييم:\s*(\d{1,2})\s*\/\s*10)?\s*\n+/);
-  if (!markerMatch) return { clean: text, type: null, score: null };
-  const [fullMatch, type, scoreStr] = markerMatch;
-  return { clean: text.slice(fullMatch.length), type, score: scoreStr ? parseInt(scoreStr,10) : null };
+  /* أي سطر بيبدأ بـ «النوع:» هو سطر الماركر، حتى لو الموديل كمّل كلام على نفس السطر.
+     النوع المعروف (حل / تصحيح / غير واضح) بيتشال هو والتقييم بس، وباقي الكلام اللي على السطر بيفضل
+     للطالب. نوع تاني مش معروف: السطر كله بيتشال ومفيش شريط. */
+  text = typeof text === 'string' ? text : '';
+  const m = text.match(/^\s*النوع:[ \t]*([^\n]*)/);
+  if (!m) return { clean: text, type: null, score: null };
+  const line = m[1];
+  const known = line.match(/^(حل|تصحيح|غير واضحة?)(?![\u0621-\u064A])(?:\s*\|\s*التقييم:\s*(\d{1,2})\s*\/\s*10)?[ \t]*[،,:؛\-–.]*[ \t]*/);
+  const rest = text.slice(m[0].length);
+  if (!known) return { clean: rest.replace(/^\n+/, ''), type: null, score: null };
+  const type = known[1].startsWith('غير') ? null : known[1];
+  const after = line.slice(known[0].length);
+  const clean = (after ? after + rest : rest.replace(/^\n+/, ''));
+  return { clean, type, score: known[2] && type === 'تصحيح' ? parseInt(known[2], 10) : null };
 }
 
 // ── اختبار تفاعلي (Quiz) ────────────────────────────────────────
