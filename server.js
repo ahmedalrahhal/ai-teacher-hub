@@ -1604,7 +1604,8 @@ app.post('/ask-ai', async (req, res) => {
       const nowIso = new Date().toISOString();
       const quizUserTurn = {
         turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: 'quiz', lesson: lesson || null,
-        image: null, model: null, cached: null, source: null, status: 'ok', error: null, created_at: nowIso
+        image: parsedImage ? { mime: parsedImage.mimeType, bytes: parsedImage.base64.length, thumb: cleanThumb(req.body.image_thumb) } : null,
+        model: null, cached: null, source: null, status: 'ok', error: null, created_at: nowIso
       };
       const quizAsstTurn = {
         turn_id: newId('t'), role: 'assistant', text: `اختبار: ${storedQuiz.topic || cleanQuestion}`.slice(0, 200), mode: 'quiz', lesson: lesson || null,
@@ -1628,7 +1629,7 @@ app.post('/ask-ai', async (req, res) => {
 
     const userTurn = {
       turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: cleanMode, lesson: lesson || null,
-      image: parsedImage ? { mime: parsedImage.mimeType, bytes: parsedImage.base64.length } : null,
+      image: parsedImage ? { mime: parsedImage.mimeType, bytes: parsedImage.base64.length, thumb: cleanThumb(req.body.image_thumb) } : null,
       model: null, cached: null, source: null, status: 'ok', error: null, created_at: new Date().toISOString()
     };
     const asstTurn = {
@@ -2105,12 +2106,28 @@ function threadTitleFrom(turns) {
   return t.length > 40 ? t.slice(0, 40).trim() + '…' : t;
 }
 
+/* مصغّرة الصورة اللي بتتحفظ في المحادثة: JPEG بس، تحت 40KB، وإلا بتتشال والسؤال يتحفظ من غيرها.
+   الصورة الأصلية عمرها ما بتتخزّن */
+const THUMB_MAX_CHARS = 40000;
+const THUMB_KEEP = 8;
+function cleanThumb(v) {
+  if (typeof v !== 'string' || v.length > THUMB_MAX_CHARS) return null;
+  if (!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(v)) return null;
+  return v;
+}
+
 async function recordTurns(threadId, userTurn, assistantTurn) {
   if (!threadId) return { thread_id: null, turn_id: assistantTurn ? assistantTurn.turn_id : null };
   const t = (await loadThread(threadId)) || { turns: [] };
   const turns = t.turns.slice();
   if (userTurn) turns.push(userTurn);
   if (assistantTurn) turns.push(assistantTurn);
+  /* آخر 8 صور بس بتفضل بمصغّرتها: المحادثة والقائمة ما يتقلوش. الأقدم بيتعرض ليها «الصورة مش محفوظة» */
+  let kept = 0;
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const im = turns[i] && turns[i].image;
+    if (im && im.thumb && ++kept > THUMB_KEEP) turns[i] = Object.assign({}, turns[i], { image: Object.assign({}, im, { thumb: null }) });
+  }
   await saveThread(threadId, turns);
   return { thread_id: threadId, turn_id: assistantTurn ? assistantTurn.turn_id : (userTurn ? userTurn.turn_id : null) };
 }

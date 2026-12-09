@@ -50,6 +50,7 @@ body.th-ask .blob{display:none !important}
   font-size:.98rem; line-height:2.05; letter-spacing:0; word-break:break-word;
 }
 .th-text{white-space:pre-wrap}
+.th-photo-missing{font-size:.8125rem; opacity:.75; margin-bottom:6px}
 .th-photo-bubble{display:block; width:100%; max-width:220px; border-radius:var(--radius-md); margin-bottom:8px}
 
 /* الإجابة جوه الفقاعة */

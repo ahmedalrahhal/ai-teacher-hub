@@ -442,7 +442,7 @@
   function syncLive() {
     document.body.classList.toggle('th-live', !!list.querySelector('.turn'));
   }
-  function addUserTurn(text, thumb) {
+  function addUserTurn(text, thumb, missing) {
     if (empty.parentNode) empty.parentNode.removeChild(empty);
     syncLive();
     var turn = document.createElement('div');
@@ -455,6 +455,12 @@
       im.src = thumb; im.alt = 'الصورة المرفقة';
       im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); };
       b.appendChild(im);
+    }
+    if (missing) {
+      var miss = document.createElement('div');
+      miss.className = 'th-photo-missing';
+      miss.textContent = 'الصورة مش محفوظة';
+      b.appendChild(miss);
     }
     if (text) {
       var p = document.createElement('div');
@@ -670,7 +676,8 @@
   function renderTurn(turn) {
     if (!turn) return;
     if (turn.role === 'user') {
-      addUserTurn(turnText(turn), (turn.image && turn.image.thumb_url) ? turn.image.thumb_url : null);
+      var tu = turn.image ? (turn.image.thumb || turn.image.thumb_url || null) : null;
+      addUserTurn(turnText(turn), tu, !!turn.image && !tu);
       return;
     }
     var tr = document.createElement('div');

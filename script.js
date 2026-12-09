@@ -232,11 +232,12 @@ function rememberTurn(q,a){ if(!q||!a) return; threadHistory.push({role:'user',c
 // الجديدة يروح للموديل ومعاه سياق المحادثة القديمة.
 function clearThreadHistory(){ threadHistory.length=0; }
 window.__clearThreadHistory=clearThreadHistory;
+let selectedThumb=null; // مصغّرة صغيرة (≈20KB) بتتحفظ مع السؤال في المحادثة
 let selectedImage=null; // base64 data URL (resized) of the attached image, or null
 
 /* سطح المحادثة بينادي على دول لما بيبدّل محادثة: الصورة والوضع وبيانات الإعادة
    مش بينقلوا لمحادثة تانية، وإلا الطالب يبعت سؤال ويجيله رد عن صورة حطها قبل كده */
-window.__clearAttachment=function(){ try{ selectedImage=null; }catch(e){}
+window.__clearAttachment=function(){ try{ selectedImage=null; selectedThumb=null; }catch(e){}
   const pv=document.getElementById('imagePreview'), pr=document.getElementById('imageAttachPrompt'),
         th=document.getElementById('imagePreviewThumb'), inp=document.getElementById('imageInput');
   if(pv) pv.classList.add('hidden');
@@ -496,6 +497,8 @@ imageInput.addEventListener('change', async () => {
   try {
     const resizedDataUrl = await resizeImageFile(file, MAX_IMAGE_DIMENSION, IMAGE_JPEG_QUALITY);
     selectedImage = resizedDataUrl;
+    selectedThumb = null;
+    makeThumb(resizedDataUrl).then(t => { if (selectedImage === resizedDataUrl) selectedThumb = t; });
     imagePreviewThumb.src = resizedDataUrl;
     imageAttachPrompt.classList.add('hidden');
     imagePreview.classList.remove('hidden');
@@ -513,11 +516,35 @@ imageInput.addEventListener('change', async () => {
 });
 
 removeImageBtn.addEventListener('click', () => {
-  selectedImage = null;
+  selectedImage = null; selectedThumb = null;
   imagePreviewThumb.src = '';
   imagePreview.classList.add('hidden');
   imageAttachPrompt.classList.remove('hidden');
 });
+
+// مصغّرة للمحادثة: أطول ضلع 320 وجودة تنزل لحد ما الحجم يدخل تحت 20KB. لو مدخلتش ترجع null والسؤال يتحفظ من غيرها
+function makeThumb(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onerror = () => resolve(null);
+    img.onload = () => {
+      try {
+        for (const dim of [320, 240]) {
+          const scale = Math.min(1, dim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          for (const q of [0.6, 0.45, 0.3]) {
+            const out = c.toDataURL('image/jpeg', q);
+            if (out.length <= 20000) return resolve(out);
+          }
+        }
+      } catch (e) {}
+      resolve(null);
+    };
+    img.src = dataUrl;
+  });
+}
 
 // يصغّر الصورة على المتصفح قبل الإرسال عشان يقلل حجم الـ payload ويسرّع الرفع
 function resizeImageFile(file, maxDim, quality) {
@@ -1957,7 +1984,7 @@ async function askAI(mode, reuse) {
   const lesson=lessonId?LESSONS_DB.find(l=>l.id===lessonId):null;
   const payload = reuse
     ? Object.assign({}, reuse, {mode, question})
-    : {question,mode,lesson:lesson||null,image:selectedImage||null,history:threadHistory.slice(-8),thread_id:window.__threadId||null};
+    : {question,mode,lesson:lesson||null,image:selectedImage||null,image_thumb:(selectedImage&&selectedThumb)||null,history:threadHistory.slice(-8),thread_id:window.__threadId||null};
   retryPayload={mode,payload}; lastMode=mode;
 
   setUIState('loading');
