@@ -418,3 +418,70 @@
     white-space:nowrap;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   design-01 — أنصاف الأقطار والمقياس الطباعي والظلال، زي ما الشيت مطبوع
+
+   تلات حاجات الشيت بيحددها بدقة وكانت لسه بقيم تانية في الكود:
+   أنصاف الأقطار (10/14/18/22 مش 12/16/20/24)، والمقياس الطباعي فوق الليبل
+   (عنوان صفحة 34/800، عنوان كارت 18/700، إحصائية 30/800، قسم 21/700)،
+   والظلال الأربعة.
+
+   الظل في الشيت مفصول عن الحد: العيّنة فيها box-shadow وborder 1px مع بعض،
+   فالتوكنز هنا بتاخد الظل من الشيت وبتسيب حلقة الحد 1px زي ما هي — يعني
+   الشكل اللي في الشيت بالظبط، مش ظل من غير حد.
+
+   الليموني سايبه #C9F24D زي ما اشتغل على الموقع (الشيت مطبوع C9F240).
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root{
+  /* أنصاف الأقطار */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  /* المقياس الطباعي فوق الليبل */
+  --type-page:    34px;   /* display-1 · Baloo 800 · 1.2 */
+  --type-hero:    34px;
+  --type-section: 21px;   /* display-3 · Baloo 700 · 1.3 */
+  --type-card:    18px;   /* title · Cairo 700 */
+  --type-stat:    30px;   /* stat · Baloo 800 */
+
+  /* الظلال الأربعة */
+  --elev-1: 0 1px 2px rgba(25,28,24,.06), 0 0 0 1px var(--color-border);
+  --elev-2: 0 6px 16px rgba(25,28,24,.08), 0 0 0 1px var(--color-border);
+  --elev-3: 0 16px 40px rgba(25,28,24,.14), 0 0 0 1px var(--color-border);
+  --elev-4: 0 -6px 24px rgba(25,28,24,.10), 0 0 0 1px var(--color-border);
+}
+
+/* عنوان الصفحة: 34px · 800 · 1.2 — كان 32.8px بوزن 300 (خفيف) */
+.dash-greet-title,
+.pl-greet-title,
+.lb-greet-title,
+.app-greet-title{
+  font-size: var(--type-page) !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+}
+
+/* عنوان الكارت والقسم */
+.card-title{font-size: var(--type-card) !important; font-weight: 700 !important}
+.card-header h2,
+.card-header h3{font-size: var(--type-section) !important; font-weight: 700 !important}
+
+/* رقم الإحصائية: 30px · 800 */
+.dstat-num{font-size: var(--type-stat) !important; font-weight: 800 !important; line-height: 1.15 !important}
+
+/* الظلال: الأربعة بقت من الشيت */
+.card,
+.dstat-card{box-shadow: var(--elev-1) !important}
+
+/* مفتاح «تسجيل الدخول / حساب جديد» في نافذة الدخول: نفس قاعدة مفتاح
+   الصدارة — الناحية المختارة ليموني. كان برتقالي، فبقى عندنا نفس المكوّن
+   بلونين على موقع واحد. */
+.auth-tab.active{
+  background:var(--color-lime) !important;
+  border-color:var(--color-lime-600) !important;
+  color:var(--color-lime-ink) !important;
+}

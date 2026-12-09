@@ -121,7 +121,7 @@
 .response-badge.badge-quiz{background:rgba(120,86,180,.10) !important; color:#5B3E96 !important; border-color:rgba(120,86,180,.22) !important}
 .response-actions{display:flex !important; gap:8px; align-items:center}
 .icon-btn{
-  width:36px !important; height:36px !important; border-radius:11px !important;
+  width:36px !important; height:36px !important; border-radius:var(--radius-sm) !important;
   border:1px solid var(--hair) !important; background:var(--color-surface) !important;
   color:var(--txt-2) !important;
   display:inline-flex !important; align-items:center; justify-content:center;

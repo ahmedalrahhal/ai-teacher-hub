@@ -166,7 +166,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 }
 /* كارت السلسلة الأول في اللوحة = ليمون زي الموك */
 .dashboard-stats-grid .dstat-card:first-child .dstat-num{background:var(--color-lime);color:var(--color-lime-ink)!important;
-  border-radius:8px;padding:0 10px;display:inline-block;line-height:1.5;
+  border-radius:var(--radius-sm);padding:0 10px;display:inline-block;line-height:1.5;
   /* البيل لازم يفضل جوه عموده: على الموبايل الكارت بيتقسم عمودين ضيقين،
      وأطول صيغة للعد ("لا معلمين") كانت بتاخد عرض أكبر من العمود وتعدي الخط الفاصل. */
   max-width:100%;box-sizing:border-box;padding-inline:7px;white-space:normal;text-align:center}

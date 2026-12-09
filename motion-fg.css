@@ -163,7 +163,7 @@
   .fg-dock[data-open="1"] .fg-orb-back{opacity:1; transform:translate3d(var(--fg-pan-shift,0px),0,0); pointer-events:auto}
   .fg-orb-back .fg-dock-item{
     display:flex; align-items:center; gap:9px; min-height:44px;
-    border-radius:13px; padding:0 12px;
+    border-radius:var(--radius-sm); padding:0 12px;
     background:linear-gradient(180deg,#16806F 0%,#0C5A50 100%);
     border:1px solid rgba(208,138,78,.45);
     color:var(--color-bg); font:inherit; font-size:.8rem; font-weight:800;
