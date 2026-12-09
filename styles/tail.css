@@ -51,7 +51,7 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 /* ── المارك والوورد مارك ── */
 .brand-icon{background:var(--color-ink-1)!important;border-radius:12px;box-shadow:none!important}
 .brand-icon svg{width:80%;height:80%;filter:none!important}
-.brand-sub{color:var(--color-ink-soft)!important;letter-spacing:.6px}
+.brand-sub{color:var(--color-ink-soft)!important}
 .wm-hl{background:var(--color-lime)!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;
   color:var(--color-lime-ink)!important;-webkit-text-fill-color:var(--color-lime-ink)!important;
   border-radius:6px;padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
