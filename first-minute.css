@@ -33,7 +33,7 @@
 .fm-nudge{
   display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;
   background:rgba(198,124,63,.09);border:1px dashed rgba(198,124,63,.5);
-  border-radius:var(--r-md,12px);font-size:.78rem;font-weight:700;color:var(--color-copper-deep);line-height:1.7;
+  border-radius:var(--r-md);font-size:.78rem;font-weight:700;color:var(--color-copper-deep);line-height:1.7;
 }
 .fm-nudge b{font-weight:900}
 
