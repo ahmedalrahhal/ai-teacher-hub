@@ -297,9 +297,11 @@ function showLoggedOutHeader() {
   authUserChip.classList.add('hidden');
 }
 
-async function checkSession() {
+async function checkSession(retried) {
   try {
     const res = await fetch('/api/auth/me');
+    /* 5xx معناها مشكلة مؤقتة في السيرفر مش إن المستخدم خرج: ما نقلبش الهيدر، ونحاول مرة تانية */
+    if (res.status >= 500) { if (!retried) setTimeout(() => checkSession(true), 3000); return; }
     if (!res.ok) { showLoggedOutHeader(); return; }
     const data = await res.json();
     showLoggedInHeader(data.user);

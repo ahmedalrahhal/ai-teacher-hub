@@ -1040,6 +1040,7 @@ app.post('/api/auth/logout', async (req, res) => {
 });
 
 app.get('/api/auth/me', async (req, res) => {
+  if (req.authUnavailable) return res.status(503).json({ error: 'الخدمة مشغولة لحظة، حاول تاني' });
   if (!req.user) return res.status(401).json({ error: 'مش مسجّل دخول' });
   return res.json({ user: req.user });
 });
@@ -1162,7 +1163,7 @@ app.get('/api/activity', auth.requireAuth, async (req, res) => {
 
 const KNOWN_UPCOMING_FEATURES = ['pdf_meeting'];
 
-app.get('/api/feature-interest/count', async (req, res) => {
+app.get('/api/feature-interest/count', auth.failIfUnavailable, async (req, res) => {
   const feature = KNOWN_UPCOMING_FEATURES.includes(req.query.feature) ? req.query.feature : null;
   if (!feature) return res.status(400).json({ error: 'ميزة غير معروفة' });
   const row = await db.prepare('SELECT COUNT(*) AS c FROM feature_interest WHERE feature = ?').get(feature);
@@ -2121,14 +2122,14 @@ function threadHistoryFrom(turns) {
     .map(t => ({ role: t.role, content: stripArabicFromMath(String(t.text)).slice(0, 900) }));
 }
 
-app.post('/api/thread/start', async (req, res) => {
+app.post('/api/thread/start', auth.failIfUnavailable, async (req, res) => {
   const id = newId('th');
   const ok = await saveThread(id, [], req.user && req.user.id);
   if (!ok) return res.status(500).json({ error: 'تعذّر بدء المحادثة' });
   res.json({ thread_id: id, turns: [] });
 });
 
-app.get('/api/thread/:id', async (req, res) => {
+app.get('/api/thread/:id', auth.failIfUnavailable, async (req, res) => {
   const t = await loadThread(req.params.id);
   if (!t) return res.status(404).json({ error: 'المحادثة مش موجودة' });
   /* محادثة حد تاني مش بتتفتح: من غير السطر ده أي حد عنده الـid كان يقراها */
@@ -2139,7 +2140,7 @@ app.get('/api/thread/:id', async (req, res) => {
 });
 
 /* قائمة المحادثات بتاعت الحساب نفسه: بقت من السيرفر عشان تبان على أي جهاز */
-app.get('/api/threads', async (req, res) => {
+app.get('/api/threads', auth.failIfUnavailable, async (req, res) => {
   if (!req.user) return res.json({ logged_in: false, threads: [] });
   try {
     const rows = await db.prepare('SELECT id, turns_json, updated_at FROM threads WHERE user_id = ? ORDER BY updated_at DESC LIMIT 40').all(Number(req.user.id));
@@ -2155,7 +2156,7 @@ app.get('/api/threads', async (req, res) => {
   }
 });
 
-app.post('/api/thread/claim', async (req, res) => {
+app.post('/api/thread/claim', auth.failIfUnavailable, async (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'مش مسجّل دخول' });
   const id = typeof (req.body && req.body.thread_id) === 'string' ? req.body.thread_id.trim().slice(0, 60) : '';
   if (!id) return res.status(400).json({ error: 'مفيش محادثة' });
