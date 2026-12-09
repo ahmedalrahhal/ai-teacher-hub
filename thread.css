@@ -157,12 +157,14 @@ body:not(.th-ask) .composer{display:none !important}
 .composer .action-btn .btn-hint,
 .composer .action-btn .btn-glow{display:none}
 .composer .action-btn .btn-text{font-size:.76rem; font-weight:800}
+/* الوضع المختار: ليموني زي حالة الاختيار في باقي الموقع، وباين قبل ما يبعت */
 .composer .action-btn.active-btn,
 html.a11y-mode .composer .action-btn.active-btn,
 html.a11y-contrast .composer .action-btn.active-btn{
-  background:var(--color-brand-deep); color:var(--color-on-brand);
-  border-color:var(--color-brand-deep);
+  background:var(--color-lime); color:var(--color-lime-ink);
+  border-color:var(--color-lime-600);
 }
+.composer .action-btn.active-btn .btn-text{color:var(--color-lime-ink) !important}
 .composer .action-btn.active-btn .btn-text,
 html.a11y-mode .composer .action-btn.active-btn .btn-text,
 html.a11y-contrast .composer .action-btn.active-btn .btn-text{color:var(--color-on-brand)}
@@ -347,3 +349,19 @@ body.th-ask .logos-bar .th-head-title{font-size:.8rem}
   border-radius:var(--r-pill);background:#fff;color:var(--teal-text);font-family:inherit;font-size:.78rem;
   font-weight:900;cursor:pointer}
 .th-scope-x:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:2px}
+
+/* شريط الشركاء مش جزء من المحادثة: يفضل في الحالة الفاضية وشاشات المعلومات،
+   ويختفي أول ما يبقى في المحادثة كلام. */
+body.th-ask.th-live .footer-partners-label,
+body.th-ask.th-live .footer-logos{display:none}
+
+/* الحالة الفاضية على الشاشة العريضة: تكوين واحد في نص الشاشة بدل جزيرة صغيرة
+   في فراغ. التلات شرائح بيقفوا صف واحد بعرض واحد. */
+@media (min-width:900px){
+  .th-empty{max-width:760px; margin-inline:auto; gap:14px}
+  .th-empty .th-starters{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; width:100%; max-width:none}
+  /* القاعدة القديمة بتخلي أول شريحة تاخد الصف كله من 600px — على الشاشة العريضة
+     عايزين التلاتة صف واحد متساوي. */
+  .th-empty .th-starter:first-child{grid-column:auto}
+  .th-empty .th-starter{padding:14px 16px; font-size:.9rem; line-height:1.55; min-height:88px}
+}

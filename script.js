@@ -2895,6 +2895,21 @@ function initTabBar() {
       if (e.target === sheet) sheet.classList.add('hidden');
     });
   }
+  /* بيل الحساب في الهيدر بيفتح نفس قائمة الحساب اللي في «المزيد» بدل ما يبقى
+     بيل ساكن مفيهوش أي فعل. زر الخروج جوه البيل لسه بيخرج زي ما هو. */
+  const chip = document.getElementById('authUserChip');
+  if (chip && sheet) {
+    chip.setAttribute('role', 'button');
+    chip.setAttribute('tabindex', '0');
+    const openChipMenu = (e) => {
+      if (e.target.closest('#authLogoutBtn')) return;
+      sheet.classList.remove('hidden');
+    };
+    chip.addEventListener('click', openChipMenu);
+    chip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChipMenu(e); }
+    });
+  }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) sheet.classList.add('hidden'); });
   document.addEventListener('click', (e) => {
     const pill = e.target.closest && e.target.closest('.nav-pill');

@@ -346,8 +346,8 @@
   function resetMode() {
     lastMode = 'explain';
     var chips = document.querySelectorAll('.composer .action-btn');
-    for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active-btn');
-    if (chips.length) chips[0].classList.add('active-btn');
+    for (var i = 0; i < chips.length; i++) { chips[i].classList.remove('active-btn'); chips[i].setAttribute('aria-pressed', 'false'); }
+    if (chips.length) { chips[0].classList.add('active-btn'); chips[0].setAttribute('aria-pressed', 'true'); }
     if (typeof window.__resetMode === 'function') { try { window.__resetMode(); } catch (e) {} }
   }
   function clearRetry() {
@@ -368,6 +368,7 @@
        السؤال في الفترة دي، كان الرد المتأخر بيمسحه */
     list.innerHTML = '';
     list.appendChild(empty);
+    syncLive();
     setHeadTitle('');
     closeSheet();
     qInput.focus();
@@ -420,8 +421,13 @@
   }
   function toBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
 
+  /* المحادثة الحيّة: شريط الشركاء مش جزء منها */
+  function syncLive() {
+    document.body.classList.toggle('th-live', !!list.querySelector('.turn'));
+  }
   function addUserTurn(text, thumb) {
     if (empty.parentNode) empty.parentNode.removeChild(empty);
+    syncLive();
     var turn = document.createElement('div');
     turn.className = 'turn user';
     var b = document.createElement('div');
@@ -459,6 +465,7 @@
     b.appendChild(respCard);
     turn.appendChild(b);
     list.appendChild(turn);
+    syncLive();
     if (nearBottom()) toBottom();
     return turn;
   }
@@ -614,11 +621,25 @@
   qInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(lastMode); }
   });
+  /* الوضع المختار لازم يبان على طول: الدوس على الشريحة بيحط الوضع للسؤال الجاي
+     وبيلوّنها ليموني، مش بس بينقل المؤشر على مربع الكتابة. */
+  function markMode(chip) {
+    if (!actionButtons) return;
+    var chips = actionButtons.querySelectorAll('[data-mode]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i] === chip;
+      chips[i].classList.toggle('active-btn', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
   if (actionButtons) {
     actionButtons.addEventListener('click', function (e) {
       var b = e.target.closest('[data-mode]');
-      if (b) lastMode = b.getAttribute('data-mode');
+      if (!b) return;
+      lastMode = b.getAttribute('data-mode');
+      markMode(b);
     }, true);
+    markMode(actionButtons.querySelector('.action-btn.active-btn'));
   }
 
   /* ── الخيط على السيرفر: start / get ── */
@@ -637,6 +658,7 @@
     }
     var tr = document.createElement('div');
     tr.className = 'turn ai';
+    setTimeout(syncLive, 0);
     var bb = document.createElement('div');
     bb.className = 'bubble';
     if (turn.status === 'pending') {
