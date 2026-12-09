@@ -2046,21 +2046,37 @@ function newId(prefix) { return prefix + Date.now().toString(36) + Math.random()
 
 async function loadThread(id) {
   try {
-    const row = await db.prepare('SELECT id, turns_json, created_at, updated_at FROM threads WHERE id = ?').get(id);
+    const row = await db.prepare('SELECT id, user_id, turns_json, created_at, updated_at FROM threads WHERE id = ?').get(id);
     if (!row) return null;
     let turns = [];
     try { turns = JSON.parse(row.turns_json || '[]'); } catch {}
-    return { thread_id: row.id, created_at: row.created_at, updated_at: row.updated_at, turns: Array.isArray(turns) ? turns : [] };
+    return { thread_id: row.id, user_id: row.user_id == null ? null : Number(row.user_id), created_at: row.created_at, updated_at: row.updated_at, turns: Array.isArray(turns) ? turns : [] };
   } catch { return null; }
 }
 
-async function saveThread(id, turns) {
+async function saveThread(id, turns, userId) {
   const trimmed = turns.slice(-THREAD_MAX_TURNS);
   try {
-    await db.prepare("INSERT INTO threads (id, turns_json, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET turns_json = excluded.turns_json, updated_at = datetime('now')")
-      .run(id, JSON.stringify(trimmed));
+    await db.prepare("INSERT INTO threads (id, user_id, turns_json, updated_at) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET turns_json = excluded.turns_json, updated_at = datetime('now'), user_id = COALESCE(threads.user_id, excluded.user_id)")
+      .run(id, userId == null ? null : Number(userId), JSON.stringify(trimmed));
     return true;
   } catch (e) { console.warn('thread save failed:', String(e && e.message || e).slice(0, 120)); return false; }
+}
+
+/* محادثة بدأت قبل الدخول: أول ما صاحبها يسجّل دخول بتتنسب لحسابه بدل ما تفضل معلّقة */
+async function claimThread(id, userId) {
+  if (!id || userId == null) return false;
+  try {
+    const r = await db.prepare('UPDATE threads SET user_id = ? WHERE id = ? AND user_id IS NULL').run(Number(userId), id);
+    return !!(r && r.changes);
+  } catch { return false; }
+}
+
+/* عنوان المحادثة في القائمة = أول سؤال فيها، بنفس القاعدة اللي في المتصفح */
+function threadTitleFrom(turns) {
+  const first = (turns || []).find(t => t && t.role === 'user' && typeof t.text === 'string' && t.text.trim());
+  const t = first ? String(first.text).replace(/\s+/g, ' ').trim() : '';
+  return t.length > 40 ? t.slice(0, 40).trim() + '…' : t;
 }
 
 async function recordTurns(threadId, userTurn, assistantTurn) {
@@ -2107,7 +2123,7 @@ function threadHistoryFrom(turns) {
 
 app.post('/api/thread/start', async (req, res) => {
   const id = newId('th');
-  const ok = await saveThread(id, []);
+  const ok = await saveThread(id, [], req.user && req.user.id);
   if (!ok) return res.status(500).json({ error: 'تعذّر بدء المحادثة' });
   res.json({ thread_id: id, turns: [] });
 });
@@ -2115,7 +2131,36 @@ app.post('/api/thread/start', async (req, res) => {
 app.get('/api/thread/:id', async (req, res) => {
   const t = await loadThread(req.params.id);
   if (!t) return res.status(404).json({ error: 'المحادثة مش موجودة' });
-  res.json(t);
+  /* محادثة حد تاني مش بتتفتح: من غير السطر ده أي حد عنده الـid كان يقراها */
+  if (t.user_id != null && (!req.user || Number(req.user.id) !== t.user_id)) {
+    return res.status(404).json({ error: 'المحادثة مش موجودة' });
+  }
+  res.json({ thread_id: t.thread_id, created_at: t.created_at, updated_at: t.updated_at, turns: t.turns });
+});
+
+/* قائمة المحادثات بتاعت الحساب نفسه: بقت من السيرفر عشان تبان على أي جهاز */
+app.get('/api/threads', async (req, res) => {
+  if (!req.user) return res.json({ logged_in: false, threads: [] });
+  try {
+    const rows = await db.prepare('SELECT id, turns_json, updated_at FROM threads WHERE user_id = ? ORDER BY updated_at DESC LIMIT 40').all(Number(req.user.id));
+    const threads = rows.map((r) => {
+      let turns = [];
+      try { turns = JSON.parse(r.turns_json || '[]'); } catch {}
+      return { id: r.id, title: threadTitleFrom(turns), updated_at: r.updated_at, turns: Array.isArray(turns) ? turns.length : 0 };
+    });
+    res.json({ logged_in: true, threads });
+  } catch (e) {
+    console.warn('thread list failed:', String(e && e.message || e).slice(0, 120));
+    res.status(500).json({ error: 'تعذّر تحميل المحادثات' });
+  }
+});
+
+app.post('/api/thread/claim', async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'مش مسجّل دخول' });
+  const id = typeof (req.body && req.body.thread_id) === 'string' ? req.body.thread_id.trim().slice(0, 60) : '';
+  if (!id) return res.status(400).json({ error: 'مفيش محادثة' });
+  const claimed = await claimThread(id, req.user.id);
+  res.json({ claimed });
 });
 
 // ──────────────────────────────────────────────────────────────

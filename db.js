@@ -136,6 +136,10 @@ async function init() {
     if (!lcols.includes('unit_ar')) await client.execute('ALTER TABLE curriculum_lessons ADD COLUMN unit_ar TEXT');
     if (!lcols.includes('unit_order')) await client.execute('ALTER TABLE curriculum_lessons ADD COLUMN unit_order INTEGER DEFAULT 0');
     await client.execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)');
+    /* المحادثات بقت ملك صاحبها: من غير العمود ده القائمة كانت بتعيش على الجهاز بس */
+    const tcols = (await client.execute("SELECT name FROM pragma_table_info('threads')")).rows.map(r => r.name);
+    if (!tcols.includes('user_id')) await client.execute('ALTER TABLE threads ADD COLUMN user_id INTEGER');
+    await client.execute('CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id, updated_at)');
   } catch (e) {
     console.warn('DB migration note:', e.message);
   }

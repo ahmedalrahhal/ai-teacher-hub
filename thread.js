@@ -180,6 +180,44 @@
     window.__threadId = id;
     try { localStorage.setItem(THREAD_KEY, id); } catch (e) {}
   }
+  /* ── القائمة بقت من السيرفر لما يكون مسجّل دخول ──
+     قبل كده كانت على الجهاز بس، فمحادثاته على التليفون مكانتش موجودة على اللابتوب.
+     لو مش مسجّل دخول (أو السيرفر ما ردّش) بيفضل شغّال على النسخة المحلية زي الأول. */
+  function mergeServerList(serverThreads) {
+    var local = readList();
+    var localById = {};
+    local.forEach(function (e) { if (e && e.id) localById[e.id] = e; });
+    var seen = {};
+    var out = [];
+    serverThreads.forEach(function (s) {
+      if (!s || !s.id || seen[s.id]) return;
+      seen[s.id] = 1;
+      var prev = localById[s.id];
+      out.push({ id: s.id, title: s.title || (prev && prev.title) || '', updated_at: s.updated_at || (prev && prev.updated_at) || '' });
+    });
+    /* محادثة اتعملت قبل الدخول: بتفضل في القائمة لحد ما تتنسب للحساب */
+    local.forEach(function (e) { if (e && e.id && !seen[e.id]) out.push(e); });
+    writeList(out);
+  }
+  function syncFromServer(done) {
+    fetch('/api/threads', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.logged_in && Array.isArray(d.threads)) mergeServerList(d.threads);
+        if (typeof done === 'function') done();
+      })
+      .catch(function () { if (typeof done === 'function') done(); });
+  }
+  function claimCurrentThread() {
+    var id = currentThreadId();
+    if (!id) return;
+    fetch('/api/thread/claim', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ thread_id: id })
+    }).then(function () { syncFromServer(); }).catch(function () {});
+  }
+
   function titleFrom(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return '';
@@ -281,7 +319,12 @@
       box.appendChild(row);
     });
   }
-  function openSheet() { renderSheet(); sheet.classList.remove('hidden'); }
+  function openSheet() {
+    renderSheet();
+    sheet.classList.remove('hidden');
+    /* القائمة بتتحدّث من السيرفر كل مرة يتفتح السطح: جهاز تاني بيدخل من هنا */
+    syncFromServer(function () { if (!sheet.classList.contains('hidden')) renderSheet(); });
+  }
   function closeSheet() { sheet.classList.add('hidden'); }
   sheet.addEventListener('click', function (e) {
     if (e.target === sheet || (e.target.closest && e.target.closest('.th-sheet-close'))) closeSheet();
@@ -655,6 +698,7 @@
       });
   }
   boot();
+  claimCurrentThread();
 
   /* ── متابعة البث ── */
   var follow = 0;
