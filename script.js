@@ -2479,6 +2479,33 @@ function saveA11yState() {
 }
 function setSwitch(btn, on) { btn.setAttribute('aria-checked', on ? 'true' : 'false'); }
 
+/* ── شريط القراءة على الموقع نفسه ──
+   المفتاح ده كان موجود في صفحة سهولة الوصول بس، فكان بيتحفظ في التخزين
+   ومش بيعمل أي حاجة على الشاشات التانية. بقى هنا بنفس العنصر ونفس الكلاس. */
+let rulerPointerBound = false;
+function ensureRuler() {
+  let r = document.getElementById('accRuler');
+  if (!r) {
+    r = document.createElement('div');
+    r.id = 'accRuler';
+    r.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(r);
+  }
+  return r;
+}
+function syncRuler() {
+  const on = !!a11yState.ruler;
+  document.documentElement.classList.toggle('a11y-ruler', on);
+  if (!on) return;
+  ensureRuler();
+  if (rulerPointerBound) return;
+  rulerPointerBound = true;
+  document.addEventListener('pointermove', (e) => {
+    if (!a11yState.ruler) return;
+    (document.getElementById('accRuler') || ensureRuler()).style.top = (e.clientY - 22) + 'px';
+  }, { passive: true });
+}
+
 function applyA11yState() {
   const html = document.documentElement;
   html.classList.toggle('a11y-mode', a11yState.master);
@@ -2498,6 +2525,7 @@ function applyA11yState() {
   html.classList.toggle('a11y-tap', !!a11yState.bigTargets);
   html.classList.toggle('a11y-speak-focus', !!a11yState.speakFocus);
   ttsRate = a11yState.speed === 'slow' ? 0.65 : a11yState.speed === 'fast' ? 1.25 : 0.9;
+  syncRuler();
 
 
   toggleReadingRuler(a11yState.ruler);

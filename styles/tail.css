@@ -235,3 +235,8 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
      فبيتقطعوا ويركبوا على بعض. على الموبايل بقوا صف كامل لكل هدف. */
   .goal-pills{ grid-template-columns: 1fr; }
 }
+
+/* ═══ شريط القراءة على الموقع نفسه ═══
+   نفس شكل الشريط اللي في صفحة سهولة الوصول، عشان الإعداد يشتغل على كل شاشة. */
+#accRuler{position:fixed;left:0;right:0;height:44px;background:rgba(10,79,71,.14);border-top:2px solid rgba(10,79,71,.35);border-bottom:2px solid rgba(10,79,71,.35);pointer-events:none;z-index:60;display:none}
+html.a11y-ruler #accRuler{display:block}
