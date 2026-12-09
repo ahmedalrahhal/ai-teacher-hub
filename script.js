@@ -619,7 +619,10 @@ async function recordStreakActivity() {
   if (currentUser) {
     try {
       const res = await fetch('/api/streak/record', { method: 'POST' });
+      /* رد فاشل كان بيترسم كأرقام حقيقية: "يوم undefined متتالي" وصفر مكان النقاط */
+      if (!res.ok) throw new Error('streak record failed');
       const data = await res.json();
+      if (typeof data.currentStreak !== 'number') throw new Error('bad streak payload');
       renderStreak({ currentStreak: data.currentStreak, longestStreak: data.longestStreak, points: data.points }, true);
       if (data.milestone) showStreakCelebration(data.milestone);
       else if (!data.alreadyToday) showToast(` يوم ${data.currentStreak} متتالي! استمر`, 'success');
@@ -806,13 +809,16 @@ async function syncStudyPlanForLoggedInUser() {
   try {
     const raw = localStorage.getItem(STUDY_PLAN_STORAGE_KEY);
     const res = await fetch('/api/study-plan');
+    if (!res.ok) throw new Error('study plan read failed');
     const data = await res.json();
     if (!data.plan && raw) {
       const localPlan = JSON.parse(raw);
-      await fetch('/api/study-plan', {
+      const up = await fetch('/api/study-plan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan: localPlan })
       });
+      /* النسخة المحلية كانت بتتشال حتى لو الرفع فشل، فيضيع جدول الضيف */
+      if (!up.ok) throw new Error('study plan upload failed');
     }
     localStorage.removeItem(STUDY_PLAN_STORAGE_KEY);
   } catch {}
@@ -1173,16 +1179,21 @@ dashParentRequestsList.addEventListener('click', async (e) => {
   if (!btn) return;
   const linkId = Number(btn.dataset.linkId);
   const approve = btn.dataset.approve === '1';
-  btn.closest('.school-person-row').style.opacity = '.5';
+  const row = btn.closest('.school-person-row');
+  const prevOpacity = row ? row.style.opacity : '';
+  if (row) row.style.opacity = '.5';
   try {
-    await fetch('/api/student/respond-request', {
+    const res = await fetch('/api/student/respond-request', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ link_id: linkId, approve })
     });
+    /* من غير السطر ده كان أي فشل (401/500) بيطلع رسالة نجاح كدبة والطلب لسه واقف */
+    if (!res.ok) throw new Error('respond failed');
     showToast(approve ? ' تم قبول طلب المتابعة' : ' تم رفض الطلب', approve ? 'success' : '');
     renderDashboard();
   } catch {
-    showToast('حصل خطأ، حاول تاني', 'error');
+    if (row) row.style.opacity = prevOpacity;
+    showToast('الطلب ما اتغيّرش، جرّب تاني', 'error');
   }
 });
 
@@ -1514,6 +1525,7 @@ async function renderLeaderboard() {
 
   try {
     const res = await fetch(`/api/leaderboard?scope=${currentLbScope}`);
+    if (!res.ok) throw new Error('leaderboard failed');
     const data = await res.json();
 
     if (data.noSchool) {
@@ -1773,6 +1785,8 @@ soonNotifyBtn.addEventListener('click', async () => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ feature: SOON_FEATURE_KEY })
     });
+    /* كان بيكتب "تم تسجيل اهتمامك" ويقفل الزرار حتى لو السيرفر رفض */
+    if (!res.ok) throw new Error('interest failed');
     const data = await res.json();
     soonNotifyBtn.textContent = ' سجّلنا اهتمامك — هنعلن الميزة هنا أول ما تتاح';
     showToast(data.alreadyRegistered ? 'إنت مسجّل بالفعل ' : ' تم تسجيل اهتمامك بنجاح', 'success');
