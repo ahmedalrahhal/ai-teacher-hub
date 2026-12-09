@@ -2062,7 +2062,7 @@ async function askAI(mode, reuse) {
 
     if (mode === 'quiz') {
       responseActionsEl.classList.add('hidden');
-      renderQuiz(data.quiz);
+      renderQuiz(data.quiz, { thread_id: data.thread_id, turn_id: data.turn_id });
       setUIState('response');
       recordStreakActivity();
       return;
@@ -2135,10 +2135,9 @@ document.addEventListener('click', function (e) {
   if (quiz) gradeQuiz(quiz, wrap);
 });
 
-function renderQuiz(quiz) {
-  responseBadge.textContent = 'اختبار تفاعلي';
-  responseBadge.className = 'response-badge badge-quiz';
-
+/* الاختبار بيتحفظ على دوره في المحادثة (السيرفر): الأسئلة والإجابات والتصحيح.
+   الكليك والتصحيح نفس الكود سواء الاختبار لسه متولّد أو مفتوح من محادثة قديمة */
+function quizHtml(quiz, meta) {
   const quizId = 'qz' + (++quizSeq) + Date.now().toString(36);
   const questionsHtml = quiz.questions.map((q, qi) => `
     <div class="quiz-question-block" data-qindex="${qi}">
@@ -2157,18 +2156,63 @@ function renderQuiz(quiz) {
 
   quizStore[quizId] = quiz;
 
-  responseBody.innerHTML = `
-    <div class="quiz-wrap" id="quizWrap" data-quiz-id="${quizId}">
+  const ref = meta && meta.turn_id && meta.thread_id
+    ? ` data-thread-id="${escapeHtml(meta.thread_id)}" data-turn-id="${escapeHtml(meta.turn_id)}"` : '';
+  return `
+    <div class="quiz-wrap" data-quiz-id="${quizId}"${ref}>
       <div class="quiz-topic"> ${escapeHtml(quiz.topic || '')}</div>
       ${questionsHtml}
-      <button class="planner-generate-btn quiz-submit-btn" id="quizSubmitBtn"> صحّح إجاباتي</button>
-      <div class="quiz-result hidden" id="quizResult"></div>
+      <button class="planner-generate-btn quiz-submit-btn"> صحّح إجاباتي</button>
+      <div class="quiz-result hidden"></div>
     </div>`;
-
 }
 
-function gradeQuiz(quiz, wrapEl) {
-  const wrap = wrapEl || document.getElementById('quizWrap');
+function renderQuiz(quiz, meta) {
+  responseBadge.textContent = 'اختبار تفاعلي';
+  responseBadge.className = 'response-badge badge-quiz';
+  responseBody.innerHTML = quizHtml(quiz, meta);
+}
+
+/* بيرسم اختبار محفوظ جوّه عنصر (دور في المحادثة) برجوع الإجابات والنتيجة */
+function mountQuiz(container, quiz, meta, answers, graded) {
+  container.innerHTML = quizHtml(quiz, meta);
+  const wrap = container.querySelector('.quiz-wrap');
+  Object.keys(answers || {}).forEach(qi => {
+    const el = wrap.querySelector(`input[data-q="${Number(qi)}"][value="${Number(answers[qi])}"]`);
+    if (el) el.checked = true;
+  });
+  if (graded) gradeQuiz(quiz, wrap, true);
+  return wrap;
+}
+window.mountQuiz = mountQuiz;
+
+/* حفظ الإجابات على السيرفر: طلب ورا طلب بالترتيب، ومحاولة تانية لو فشل */
+const quizQueues = new WeakMap();
+function quizSync(wrap, graded) {
+  const threadId = wrap.getAttribute('data-thread-id'), turnId = wrap.getAttribute('data-turn-id');
+  if (!threadId || !turnId) return;
+  const quiz = quizStore[wrap.getAttribute('data-quiz-id')];
+  if (!quiz) return;
+  const answers = {};
+  quiz.questions.forEach((q, qi) => { const c = wrap.querySelector(`input[data-q="${qi}"]:checked`); if (c) answers[qi] = Number(c.value); });
+  const send = () => fetch(`/api/thread/${encodeURIComponent(threadId)}/turn/${encodeURIComponent(turnId)}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers, graded: !!graded })
+  }).then(r => { if (!r.ok) throw new Error('http ' + r.status); });
+  const prev = quizQueues.get(wrap) || Promise.resolve();
+  const next = prev.then(() => send().catch(() => new Promise(r => setTimeout(r, 1200)).then(send))).catch(() => {
+    if (graded) showToast('نتيجتك ظاهرة هنا بس مش اتحفظت في المحادثة', 'error');
+  });
+  quizQueues.set(wrap, next);
+}
+document.addEventListener('change', function (e) {
+  const r = e.target && e.target.matches && e.target.matches('.quiz-wrap input[type=radio]') ? e.target : null;
+  if (!r) return;
+  const wrap = r.closest('.quiz-wrap');
+  if (wrap && !r.disabled) quizSync(wrap, false);
+});
+
+function gradeQuiz(quiz, wrapEl, restoring) {
+  const wrap = wrapEl || document.querySelector('.quiz-wrap');
   if (!wrap) return;
   const total = quiz.questions.length;
   let score = 0;
@@ -2219,6 +2263,9 @@ function gradeQuiz(quiz, wrapEl) {
     resultEl.setAttribute('role', 'status');
     resultEl.setAttribute('aria-live', 'polite');
   }
+
+  if (restoring) return;
+  quizSync(wrap, true);
 
   if (currentUser) {
     /* النقاط كانت بتضيع في صمت لما التسجيل يفشل: محاولة تانية، وبعدها كلمة للطالب */

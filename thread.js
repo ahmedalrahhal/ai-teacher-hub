@@ -686,6 +686,14 @@
         tr.appendChild(bb); list.appendChild(tr); return;
       }
     }
+    if (turn.mode === 'quiz' && turn.quiz && Array.isArray(turn.quiz.questions) && turn.quiz.questions.length && window.mountQuiz) {
+      var qsnap = document.createElement('div');
+      qsnap.className = 'th-answer response-body';
+      window.mountQuiz(qsnap, turn.quiz, { thread_id: window.__threadId, turn_id: turn.turn_id }, turn.answers || {}, !!turn.graded);
+      bb.appendChild(qsnap);
+      tr.appendChild(bb); list.appendChild(tr);
+      return;
+    }
     var snap = document.createElement('div');
     snap.className = 'th-answer response-body';
     snap.innerHTML = window.formatAiText ? window.formatAiText(turnText(turn)) : '';

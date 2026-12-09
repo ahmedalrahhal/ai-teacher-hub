@@ -1591,7 +1591,29 @@ app.post('/ask-ai', async (req, res) => {
         } catch {}
       }
 
-      return res.json({ quiz, mode: cleanMode, model: usedModel });
+      /* الاختبار بقى دور في المحادثة: بيتفتح تاني بأسئلته وإجاباته من أي جهاز */
+      const storedQuiz = {
+        topic: String(quiz.topic || '').slice(0, 120),
+        questions: quiz.questions.slice(0, 10).map(q => ({
+          question: String(q.question).slice(0, 600),
+          options: q.options.map(o => String(o).slice(0, 300)),
+          correctIndex: q.correctIndex,
+          explanation: typeof q.explanation === 'string' ? q.explanation.slice(0, 800) : ''
+        }))
+      };
+      const nowIso = new Date().toISOString();
+      const quizUserTurn = {
+        turn_id: newId('t'), role: 'user', text: cleanQuestion, mode: 'quiz', lesson: lesson || null,
+        image: null, model: null, cached: null, source: null, status: 'ok', error: null, created_at: nowIso
+      };
+      const quizAsstTurn = {
+        turn_id: newId('t'), role: 'assistant', text: `اختبار: ${storedQuiz.topic || cleanQuestion}`.slice(0, 200), mode: 'quiz', lesson: lesson || null,
+        image: null, model: usedModel, cached: false, source: 'ai', status: 'ok', error: null, created_at: nowIso,
+        quiz: storedQuiz, answers: {}, graded: false, score: null
+      };
+      const qrec = await recordTurns(threadId, quizUserTurn, quizAsstTurn);
+
+      return res.json({ quiz, mode: cleanMode, model: usedModel, thread_id: qrec.thread_id, turn_id: qrec.turn_id });
     }
 
     if (req.user) {
@@ -2140,6 +2162,44 @@ app.get('/api/thread/:id', auth.failIfUnavailable, async (req, res) => {
     return res.status(404).json({ error: 'المحادثة مش موجودة' });
   }
   res.json({ thread_id: t.thread_id, created_at: t.created_at, updated_at: t.updated_at, turns: t.turns });
+});
+
+/* إجابات الاختبار والتصحيح بتتحفظ على دور الاختبار نفسه.
+   نفس قاعدة الفتح: محادثة حد تاني بترجع 404. التصحيح بيتحسب هنا من الأسئلة المخزّنة. */
+app.patch('/api/thread/:id/turn/:turnId', auth.failIfUnavailable, async (req, res) => {
+  const t = await loadThread(req.params.id);
+  if (!t) return res.status(404).json({ error: 'المحادثة مش موجودة' });
+  if (t.user_id != null && (!req.user || Number(req.user.id) !== t.user_id)) {
+    return res.status(404).json({ error: 'المحادثة مش موجودة' });
+  }
+  const idx = t.turns.findIndex(x => x && x.turn_id === req.params.turnId);
+  const turn = idx >= 0 ? t.turns[idx] : null;
+  if (!turn || turn.role !== 'assistant' || turn.mode !== 'quiz' || !turn.quiz || !Array.isArray(turn.quiz.questions)) {
+    return res.status(404).json({ error: 'الاختبار مش موجود' });
+  }
+  const n = turn.quiz.questions.length;
+  const body = req.body || {};
+  const raw = body.answers;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return res.status(400).json({ error: 'إجابات غير صالحة' });
+  const answers = {};
+  for (const k of Object.keys(raw)) {
+    const qi = Number(k), v = raw[k];
+    if (!Number.isInteger(qi) || qi < 0 || qi >= n || !Number.isInteger(v) || v < 0 || v > 3) {
+      return res.status(400).json({ error: 'إجابات غير صالحة' });
+    }
+    answers[qi] = v;
+  }
+  if (turn.graded) return res.json({ ok: true, graded: true, answers: turn.answers || {}, score: turn.score, total: n });
+  const graded = body.graded === true;
+  let score = null;
+  if (graded) {
+    if (Object.keys(answers).length !== n) return res.status(400).json({ error: 'جاوب على كل الأسئلة الأول' });
+    score = turn.quiz.questions.reduce((s, q, i) => s + (answers[i] === q.correctIndex ? 1 : 0), 0);
+  }
+  t.turns[idx] = Object.assign({}, turn, { answers, graded, score });
+  const saved = await saveThread(t.thread_id, t.turns, t.user_id);
+  if (!saved) return res.status(500).json({ error: 'تعذّر حفظ الإجابات' });
+  res.json({ ok: true, graded, answers, score, total: n });
 });
 
 /* قائمة المحادثات بتاعت الحساب نفسه: بقت من السيرفر عشان تبان على أي جهاز */
