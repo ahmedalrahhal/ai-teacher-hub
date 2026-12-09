@@ -19,6 +19,8 @@ const mk = (id, mode, text) => db.prepare("INSERT INTO threads (id, user_id, tur
 mk('th-hw-grade', 'homework', 'النوع: تصحيح | التقييم: 7/10\n\n## ملاحظات\nإجابتك قريبة، راجع الخطوة التانية.');
 mk('th-hw-low', 'homework', 'النوع: تصحيح | التقييم: 3/10\n\nمحتاج تراجع القانون.');
 mk('th-hw-solve', 'homework', 'النوع: حل\n\n## الحل\nالخطوة الأولى: نكتب المعطيات.');
+mk('th-hw-unclear', 'homework', 'النوع: غير واضح\n\nمش قادر أقرا الصورة كويس، ممكن تصوّر الجزء التاني؟');
+mk('th-hw-unclear2', 'homework', 'النوع: غير واضح | التقييم: 4/10\n\nالصورة مهزوزة.');
 mk('th-hw-nomarker', 'homework', '## الحل\nمن غير ماركر.');
 mk('th-explain', 'explain', 'النوع: حل\n\nشرح عادي بيذكر الكلمة دي في نصه.');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -43,6 +45,10 @@ ok(!/النوع:/.test(r.text) && /score-low/.test(r.chip) && /3\/10/.test(r.chi
 await open('th-hw-solve'); r = await ev(READ);
 ok(!/النوع:/.test(r.text) && /score-good/.test(r.chip) && /خطوة بخطوة/.test(r.chipText) && /الخطوة الأولى/.test(r.text), 'solved: chip says solved step by step, steps text kept', JSON.stringify(r));
 await send('Page.captureScreenshot', { format: 'png' }).then(s => (require('node:fs')).writeFileSync('/tmp/homework-reopen-364.png', Buffer.from(s.data, 'base64')));
+await open('th-hw-unclear'); r = await ev(READ);
+ok(!/النوع:/.test(r.text) && !/غير واضح/.test(r.text) && r.chip === '' && /مش قادر أقرا/.test(r.text), 'unclear photo: marker line hidden, no chip, the question to the student stays', JSON.stringify(r));
+await open('th-hw-unclear2'); r = await ev(READ);
+ok(!/النوع:/.test(r.text) && r.chip === '' && /مهزوزة/.test(r.text), 'unclear type never makes a score chip even if a score is attached', JSON.stringify(r));
 await open('th-hw-nomarker'); r = await ev(READ);
 ok(r.chip === '' && /من غير ماركر/.test(r.text), 'homework turn without a marker renders as before, no chip', JSON.stringify(r));
 await open('th-explain'); r = await ev(READ);

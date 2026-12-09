@@ -2179,7 +2179,7 @@ async function askAI(mode, reuse) {
 
 // يفصل سطر الماركر الخاص بوضع "حلّ الواجب" (النوع/التقييم) عن باقي النص
 function stripHomeworkMarker(text) {
-  const markerMatch = text.match(/^\s*النوع:\s*(حل|تصحيح)(?:\s*\|\s*التقييم:\s*(\d{1,2})\s*\/\s*10)?\s*\n+/);
+  const markerMatch = text.match(/^\s*النوع:\s*(حل|تصحيح|غير واضحة?)(?:\s*\|\s*التقييم:\s*(\d{1,2})\s*\/\s*10)?\s*\n+/);
   if (!markerMatch) return { clean: text, type: null, score: null };
   const [fullMatch, type, scoreStr] = markerMatch;
   return { clean: text.slice(fullMatch.length), type, score: scoreStr ? parseInt(scoreStr,10) : null };
