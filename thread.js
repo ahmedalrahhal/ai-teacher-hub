@@ -31,7 +31,9 @@
   list.className = 'thread';
   list.id = 'threadList';
   list.setAttribute('role', 'log');
-  list.setAttribute('aria-live', 'polite');
+  /* كانت polite: كل رد كان بيتعلن كله تاني مع كل جزء من البث. الإعلان بقى من
+     #a11yLive في setUIState (تحضير / جاهز / فشل) مرة واحدة لكل حالة. */
+  list.setAttribute('aria-live', 'off');
   list.setAttribute('aria-label', 'المحادثة مع المعلم الذكي');
   /* شريط بيقول الدرس اللي الأسئلة بتتحسب عليه، عشان ما يبقاش سكوب مخفي */
   var scopeChip = document.createElement('div');

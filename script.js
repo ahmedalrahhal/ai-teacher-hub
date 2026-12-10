@@ -2638,12 +2638,40 @@ function renderResponse(text,mode,homeworkInfo) {
 }
 
 // ── 11. UI STATES ──────────────────────────────────────────────
+/* الإعلان لقارئ الشاشة: منطقة واحدة مخفية بصريًا بتتكلم لما الحالة تتغير.
+   قبل كده كان #responseBody نفسه aria-live=polite، والبث بيحط جواه نص جزء جزء،
+   فقارئ الشاشة كان بيقرا شذرات متقطعة ومحدش يقول للطالب «الرد جاهز» ولا
+   «الاختبار جاهز». النص بيتكتب في #responseBody من غير إعلان (aria-live=off)،
+   والإعلان الحقيقي بيطلع من هنا مرة واحدة. */
+function announce(text) {
+  const live = document.getElementById('a11yLive');
+  if (!live || !text) return;
+  /* نفس الجملة مرتين ورا بعض مش بتتعلن تاني، فبنمسح الأول */
+  live.textContent = '';
+  setTimeout(() => { live.textContent = text; }, 60);
+}
+
 function setUIState(state) {
   [loadingState,emptyState,responseContent,errorState].forEach(el=>el.classList.add('hidden'));
   if(state==='loading')  loadingState.classList.remove('hidden');
   if(state==='empty')    emptyState.classList.remove('hidden');
   if(state==='response') responseContent.classList.remove('hidden');
   if(state==='error')    errorState.classList.remove('hidden');
+
+  /* aria-busy على مكان الإجابة: قارئ الشاشة يعرف إن المحتوى لسه بيتغيّر */
+  if (responseBody) responseBody.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+
+  if (state === 'loading') announce('بيتم تحضير الرد…');
+  else if (state === 'response') {
+    const quiz = document.querySelector('.quiz-card');
+    const shown = (responseBody && (responseBody.innerText || responseBody.textContent)) || lastResponse || '';
+    let text = String(shown).replace(/\s+/g, ' ').trim();
+    /* لو اللي رجع بيانات مش كلام (زي JSON)، مش بنقرا للطالب أقواس */
+    if (/^[[{]/.test(text)) text = '';
+    announce(quiz ? 'الاختبار جاهز' : text ? 'الرد جاهز: ' + text.slice(0, 160) : 'الرد جاهز');
+  } else if (state === 'error') {
+    announce((errorMsg && errorMsg.textContent) || 'حدث خطأ، جرّب تاني');
+  }
 }
 
 // ── 12. BUTTONS ────────────────────────────────────────────────

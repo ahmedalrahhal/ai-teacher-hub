@@ -358,7 +358,7 @@
  </button>
  </div>
  </div>
- <div class="response-body" id="responseBody" aria-live="polite" aria-atomic="false" role="region" aria-label="رد المعلم الذكي"></div>
+ <div class="response-body" id="responseBody" aria-live="off" aria-busy="false" role="region" aria-label="رد المعلم الذكي"></div>
  </div>
  <div class="error-state hidden" id="errorState">
  <div class="error-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-warn"/></svg></div>
@@ -924,6 +924,9 @@
  </div>
 
  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+ <!-- منطقة الإعلان الوحيدة: بتقول «بيتم تحضير الرد» و«الرد جاهز» و«الاختبار جاهز»
+      والفشل، مرة واحدة لكل حالة. مخفية بصريًا ومقروءة بصوت. -->
+ <div id="a11yLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
  
  <div class="simple-overlay hidden" id="simpleOverlay">
  <div class="simple-card">
