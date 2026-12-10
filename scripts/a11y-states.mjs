@@ -146,6 +146,10 @@ try {
       await b.goto(BASE + '/', 800);
       await b.ev(`localStorage.setItem('aiTeacherA11ySettings', ${JSON.stringify(JSON.stringify(state))});localStorage.removeItem('aiTeacherA11yDirty');1`);
       await b.goto(BASE + '/', 5800);
+      if (process.env.TAB) {
+        await b.ev(`document.querySelector('.nav-pill[data-tab="${process.env.TAB}"]').click();1`);
+        await sleep(2200);
+      }
       const cls = await b.ev(`[...document.documentElement.classList].filter(c=>c.startsWith('a11y-')).join(' ')`);
       const v = await axeRun();
       const file = `/tmp/mode-${name}-${width}.png`;

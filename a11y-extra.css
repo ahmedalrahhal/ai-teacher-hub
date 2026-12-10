@@ -74,6 +74,20 @@ html.a11y-contrast{
   --br:rgba(0,0,0,.62); --br-hi:rgba(0,0,0,.9);
   --bg:var(--color-surface); --bg2:var(--color-surface); --bg-card:var(--color-surface);
   --ink-m:#1B3A55; --ink-l:#173247; --sand-d:#0B6B62;
+  /* الأسطح والحدود بقت تتقلّب من التوكنز نفسها، مش من قايمة كروت بأسمائها.
+     القاعدة القديمة كانت بتعدّد كروت بأسمائها، فأي شاشة اتضافت بعدها (المحادثة،
+     الاختبار، الواجب، الجدول، لوحة الطالب، الصدارة، المدرسة) كانت بتفضل زي ما هي
+     والوضع مش بيعمل حاجة عليها. */
+  --color-surface:#fff; --color-bg:#fff;
+  --color-border:#000; --color-border-strong:#000;
+  --hair-2:#000; --color-rule:rgba(0,0,0,.55); --color-rule-faint:rgba(0,0,0,.28);
+  --color-ink-1:#000; --color-ink-2:#111; --color-ink-3:#1A1A1A; --color-ink-soft:#111;
+}
+html.a11y-contrast *{box-shadow:none !important;text-shadow:none !important}
+html.a11y-contrast :is(.composer,.th-bar,.th-starter,.quiz-card,.quiz-option,.th-bubble,
+  .welcome-card,.auth-card,.lb-row,.dstat-card,.planner-day-card,.lesson-grid-card,
+  .app-stat,.school-person-card,.voice-bubble){
+  background:#fff !important; border-color:#000 !important;
 }
 html.a11y-contrast body{ background:var(--color-surface); }
 html.a11y-contrast .bg-base,
