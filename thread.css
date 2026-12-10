@@ -183,7 +183,7 @@ html.a11y-contrast .composer .action-btn.active-btn .btn-text{color:var(--color-
   line-height:1.6; letter-spacing:0; color:var(--txt-1,#12211F); border-radius:26px;
 }
 .composer .question-input:focus{outline:none}
-.composer .textarea-wrap:focus-within{border-color:rgba(10,79,71,.45); box-shadow:0 0 0 3px rgba(10,79,71,.10)}
+.composer .textarea-wrap:focus-within{border-color:var(--color-brand-deep); box-shadow:0 0 0 3px var(--color-brand-deep)}
 .composer .voice-btn{left:7px; bottom:7px; width:32px; height:32px; border-radius:50%; border-width:1px}
 .composer .voice-btn svg{width:15px; height:15px}
 /* الكاميرا جوه الحقل جنب الميكروفون، مش زرار طايح في الطرف التاني */
@@ -331,7 +331,7 @@ body.th-ask:has(#tab-ask .th-empty) .th-new{display:none}
 .th-bar .th-send{width:44px; height:44px}
 .composer .textarea-wrap{border:0; border-radius:22px; background:transparent}
 .composer .textarea-wrap:focus-within{border:0; box-shadow:none}
-.th-bar:focus-within{border-color:rgba(10,79,71,.45); box-shadow:0 0 0 3px rgba(10,79,71,.10)}
+.th-bar:focus-within{border-color:var(--color-brand-deep); box-shadow:0 0 0 3px var(--color-brand-deep)}
 .composer .question-input{height:56px; min-height:56px; padding-block:10px}
 /* صف الهيدر بيفضل ٤٠px: الزراير ٣٠ والحشو ٤ */
 body.th-ask .logos-bar{padding-block:4px}

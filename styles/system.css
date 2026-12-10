@@ -101,7 +101,7 @@
   --color-sand-line:     var(--color-neutral-200);
   --color-rule:          rgba(25,28,24,.10);
   --color-rule-faint:    rgba(25,28,24,.05);
-  --color-focus:         rgba(180,68,15,.34);
+  --color-focus:         #8A340B;
 
   /* أسماء قديمة لسه الكومبوننتس بتقراها — كلها بتشاور على نفس العائلات */
   --txt-1: var(--color-neutral-900);

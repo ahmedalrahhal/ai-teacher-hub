@@ -237,3 +237,18 @@ html.a11y-speak-focus :focus-visible{outline:4px solid var(--accent) !important;
 .a11y-panel-page-link:hover{background:rgba(23,51,47,.08)}
 .a11y-panel-page-link:focus-visible{outline:4px solid var(--ink-m);outline-offset:3px}
 html.a11y-hide-images .acc-sample-svg{display:none !important}
+
+/* ══════════ حلقة التركيز: قاعدة واحدة لكل عنصر تفاعلي ══════════
+   كان فيه قاعدتين عامتين متضاربتين في core.css (٣px في مكان و٢px في مكان تاني
+   بيغلبها)، والاتنين كانوا بيغيّروا border-radius العنصر لـ4px وهو مركّز — يعني
+   الزرار المدوّر كان بيتحول مربع أول ما توصله بالكيبورد. وعناصر تانية كانت بتطلع
+   بحلقة المتصفح الافتراضية (1px) أو بحلقة بلون الشريط اللي هي واقفة عليه فمش
+   باينة خالص. الملف ده موجود في الباندلين الاتنين (الموقع وصفحة سهولة الوصول). */
+html body :is(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="switch"], [role="button"]):focus-visible{
+  outline:3px solid var(--color-brand-deep);
+  outline-offset:3px;
+}
+/* على الأسطح الغامقة الحلقة لازم تكون فاتحة، وإلا بتبقى غامق على غامق */
+html body :is(.header-nav, .acc-video-box) :is(a[href], button):focus-visible{
+  outline-color:#fff;
+}

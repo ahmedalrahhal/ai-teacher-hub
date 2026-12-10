@@ -147,7 +147,7 @@ body{color:var(--txt-1)}
 }
 .selector:hover{border-color:#A9B8BD !important}
 .selector:focus,.selector:focus-visible{
-  outline:none !important; border-color:var(--accent) !important;
+  border-color:var(--accent) !important;
   box-shadow:0 0 0 3px var(--color-brand-tint) !important;
 }
 .select-arrow{color:#5A6B71 !important}
@@ -158,7 +158,7 @@ body{color:var(--txt-1)}
   border-radius:var(--radius-md) !important; color:var(--txt-1) !important;
 }
 .planner-date-input:focus{
-  outline:none !important; border-color:var(--accent) !important;
+  border-color:var(--accent) !important;
   box-shadow:0 0 0 3px var(--color-brand-tint) !important;
 }
 .planner-date-input::placeholder,.question-input::placeholder{color:#8B9AA0 !important}

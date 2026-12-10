@@ -23,7 +23,7 @@
   --color-lime:#C9F24D; --color-lime-tint:#EFFAD1; --color-lime-ink:#2C3D00;
   --color-border:#E6E4DB; --color-border-strong:#D2CFC2;
   --color-rule:rgba(25,28,24,.10); --color-rule-faint:rgba(25,28,24,.05);
-  --color-focus:rgba(180,68,15,.34);
+  --color-focus:#8A340B;
   /* نصوص وحدود النسخة القديمة */
   --txt-1:#191C18; --txt-2:#4C524B; --txt-3:#6E736B; --txt-d:#FFFFFF;
   --teal-text:#2C3D00; --bg-card:#FFFFFF; --br:#E6E4DB; --br-hi:#D2CFC2;

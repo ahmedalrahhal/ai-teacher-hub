@@ -77,6 +77,49 @@ try {
     })`) });
   }
 
+  if (scenario === 'focusring') {
+    // كل عنصر قابل للتركيز: بنقيس شكله قبل التركيز وبعده. لو مفيش فرق مرئي خالص،
+    // يبقى المستخدم بالكيبورد مش شايف هو واقف فين.
+    await b.goto(BASE + (process.env.SHOT_PATH || '/'), 5800);
+    if (process.env.TAB) {
+      await b.ev(`document.querySelector('.nav-pill[data-tab="${process.env.TAB}"]').click();1`);
+      await sleep(2000);
+    }
+    await b.key('Tab', 'Tab', 9); // آخر تفاعل يبقى كيبورد، عشان :focus-visible يشتغل
+    const data = await b.ev(`(() => {
+      const sel = 'a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"]),[role=button],[role=switch],[role=link]';
+      const snap = (el) => {
+        const cs = getComputedStyle(el);
+        return [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset, cs.boxShadow, cs.borderColor, cs.backgroundColor, cs.textDecorationLine].join('|');
+      };
+      const out = [];
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        if (el.type === 'hidden') continue;
+        const before = snap(el);
+        el.focus();
+        const cs = getComputedStyle(el);
+        const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0)
+          ? cs.outlineWidth + 'px ' + cs.outlineStyle + ' ' + cs.outlineColor + ' offset ' + cs.outlineOffset : '';
+        const after = snap(el);
+        out.push({
+          el: (el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && el.className.toString ? '.' + el.className.toString().trim().split(/\\s+/).slice(0,2).join('.') : '')).slice(0, 60),
+          name: (el.getAttribute('aria-label') || (el.textContent || '').replace(/\\s+/g, ' ').trim()).slice(0, 28),
+          changed: before !== after,
+          ring,
+          auto: cs.outlineStyle === 'auto'
+        });
+        el.blur();
+      }
+      return out;
+    })()`);
+    step('focusable', { data: data.length });
+    step('no visible change', { data: data.filter((d) => !d.changed).map((d) => `${d.el} [${d.name}]`) });
+    step('browser default ring', { data: data.filter((d) => d.auto).map((d) => `${d.el} [${d.name}] ${d.ring}`) });
+    step('all', { data: data.map((d) => `${d.el} [${d.name}] ${d.changed ? (d.ring || 'changed-non-outline') : 'NOTHING'}`) });
+  }
+
   if (scenario === 'tabs') {
     await b.goto(BASE + '/', 5800);
     const tabs = ['dashboard', 'planner', 'lessons', 'leaderboard', 'school'];

@@ -478,7 +478,6 @@ button,select,textarea{font-family:var(--font)}
 @media (max-width:419.98px){.soon-features-grid{grid-template-columns:1fr}}
 
 /* ══════════ FOCUS (كل المستخدمين، مش بس وضع سهولة الوصول) ══════════ */
-:focus-visible{outline:3px solid var(--ink-m);outline-offset:2px;border-radius:4px}
 .selector:focus-visible,.question-input:focus-visible,.planner-date-input:focus-visible{outline:3px solid var(--ink-m);outline-offset:1px}
 
 /* ══════════ وضع سهولة الوصول الشامل (a11y-mode) ══════════
@@ -747,7 +746,6 @@ html.a11y-underline .lgc-title,html.a11y-underline .card-label{text-decoration:u
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:var(--ink-d);border-radius:2px}
-:focus-visible{outline:2px solid var(--ink-m);outline-offset:3px;border-radius:var(--r-sm)}
 
 /* ══════════ RESPONSIVE ══════════ */
 @media (max-width:419.98px){
