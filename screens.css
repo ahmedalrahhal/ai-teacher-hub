@@ -46,7 +46,7 @@
 /* حالة فاضية مفهومة، مش سطر رمادي تايه */
 .dash-plan-empty, .dash-activity-empty, .school-list-empty{
   font-size:.87rem; color:var(--txt-3); line-height:1.8; margin:0;
-  background:#F7F1E4; border:1px dashed var(--hair-2); border-radius:var(--radius-md);
+  background:var(--color-surface-2); border:1px dashed var(--hair-2); border-radius:var(--radius-md);
   padding:16px 14px; text-align:center;
 }
 .dash-plan-preview p{margin:0 0 8px}

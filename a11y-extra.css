@@ -78,7 +78,7 @@ html.a11y-contrast{
      القاعدة القديمة كانت بتعدّد كروت بأسمائها، فأي شاشة اتضافت بعدها (المحادثة،
      الاختبار، الواجب، الجدول، لوحة الطالب، الصدارة، المدرسة) كانت بتفضل زي ما هي
      والوضع مش بيعمل حاجة عليها. */
-  --color-surface:#fff; --color-bg:#fff;
+  --color-surface:#fff; --color-bg:#fff; --color-surface-2:#fff;
   --color-border:#000; --color-border-strong:#000;
   --hair-2:#000; --color-rule:rgba(0,0,0,.55); --color-rule-faint:rgba(0,0,0,.28);
   --color-ink-1:#000; --color-ink-2:#111; --color-ink-3:#1A1A1A; --color-ink-soft:#111;
@@ -149,6 +149,15 @@ html.a11y-contrast .nav-pill,
 html.a11y-contrast .card-label{ text-decoration:underline; text-underline-offset:3px; }
 html.a11y-contrast :focus-visible{ outline:4px solid #000 !important; outline-offset:3px !important; }
 html.a11y-contrast .toast{ background:#000 !important; color:var(--color-surface) !important; }
+
+/* الحالات الفاضية في لوحة الطالب والمدرسة كان لونها كريمي مكتوب بالأرقام مش من
+   التوكنز، ففضلت كريمي على أبيض في الوضع العالي. بقت من --color-surface-2
+   (اللي بيتقلّب أبيض فوق)، وهنا بنخلّي حدها خط متصل واضح بدل المتقطّع الخفيف. */
+html.a11y-contrast :is(.dash-plan-empty,.dash-activity-empty,.school-list-empty){
+  background:var(--color-surface-2) !important;
+  border:1px solid #000 !important;
+  color:#000 !important;
+}
 
 /* ── 3. تباعد النص (يساعد عسر القراءة والتركيز) ─────────────── */
 html.a11y-spacing body,
