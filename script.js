@@ -3102,18 +3102,12 @@ function initTabBar() {
   }
   /* بيل الحساب في الهيدر بيفتح نفس قائمة الحساب اللي في «المزيد» بدل ما يبقى
      بيل ساكن مفيهوش أي فعل. زر الخروج جوه البيل لسه بيخرج زي ما هو. */
-  const chip = document.getElementById('authUserChip');
-  if (chip && sheet) {
-    chip.setAttribute('role', 'button');
-    chip.setAttribute('tabindex', '0');
-    const openChipMenu = (e) => {
-      if (e.target.closest('#authLogoutBtn')) return;
-      sheet.classList.remove('hidden');
-    };
-    chip.addEventListener('click', openChipMenu);
-    chip.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChipMenu(e); }
-    });
+  /* اسم الحساب بقى زرار حقيقي بيفتح قائمة الحساب، وزر الخروج قاعد جنبه مش جواه.
+     قبل كده الشريحة كلها كانت role=button وtabindex=0 وفيها زر الخروج، وده
+     تداخل تفاعلي (nested-interactive): قارئ الشاشة بيعلن زرار جوه زرار. */
+  const chipName = document.getElementById('authUserName');
+  if (chipName && sheet) {
+    chipName.addEventListener('click', () => { sheet.classList.remove('hidden'); });
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) sheet.classList.add('hidden'); });
   document.addEventListener('click', (e) => {
