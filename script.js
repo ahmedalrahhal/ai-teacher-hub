@@ -2055,7 +2055,8 @@ async function askAI(mode, reuse) {
         responseBadge.textContent = MODE_LABELS[mode] || mode;
         responseBadge.className = 'response-badge';
         responseBody.innerHTML = '<span class="stream-caret"></span>';
-        setUIState('response');
+        setUIState('response', { quiet: true });
+        if (responseBody) responseBody.setAttribute('aria-busy', 'true');
         // المعادلة اللي لسه مفتوحة بتتشال من العرض لحد ما تقفل
         const streamSafe = (s) => {
           let out = s;
@@ -2651,7 +2652,7 @@ function announce(text) {
   setTimeout(() => { live.textContent = text; }, 60);
 }
 
-function setUIState(state) {
+function setUIState(state, opts) {
   [loadingState,emptyState,responseContent,errorState].forEach(el=>el.classList.add('hidden'));
   if(state==='loading')  loadingState.classList.remove('hidden');
   if(state==='empty')    emptyState.classList.remove('hidden');
@@ -2660,6 +2661,11 @@ function setUIState(state) {
 
   /* aria-busy على مكان الإجابة: قارئ الشاشة يعرف إن المحتوى لسه بيتغيّر */
   if (responseBody) responseBody.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+
+  /* البث بينادي الدالة دي مرتين: أول ما يبدأ (ومفيش نص لسه) ولما يخلص. لو إعلنّا
+     في المرة الأولى، قارئ الشاشة بيسمع «الرد جاهز» وبعدها الجملة كاملة —
+     إعلانين لحالة واحدة. المرة الأولى بتتنادى بـ quiet، والإعلان بيطلع مرة واحدة مع النص. */
+  if (opts && opts.quiet) return;
 
   if (state === 'loading') announce('بيتم تحضير الرد…');
   else if (state === 'response') {
