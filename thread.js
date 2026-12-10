@@ -72,6 +72,10 @@
   var composer = document.createElement('div');
   composer.className = 'composer';
   composer.id = 'threadComposer';
+  /* الشريط ده بيتنقل لآخر <body> فبقى بره <main>، وكل محتواه كان بيبقى خارج أي معلم
+     (axe: region). دور region باسم واضح بيرجّعه معلمًا ويوصّف نفسه لقارئ الشاشة. */
+  composer.setAttribute('role', 'region');
+  composer.setAttribute('aria-label', 'كتابة السؤال وإرساله');
 
   var attachRow = document.createElement('div');
   attachRow.className = 'th-attach';
@@ -128,7 +132,7 @@
     if (un && un.textContent.trim()) greetName = un.textContent.trim().split(/\s+/)[0];
   } catch (e) {}
   empty.innerHTML = '<div class="th-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13.4 1.5 4.2 13.4c-.4.5 0 1.3.7 1.3h5.2l-1 7.6c-.1.8.9 1.2 1.4.5l9.3-12c.4-.5 0-1.3-.7-1.3h-5.3l.9-7.4c.1-.8-.9-1.2-1.3-.6Z" fill="currentColor"/></svg></div>' +
-    '<h3 class="th-greet">مرحبًا' + (greetName ? '، ' + greetName : '') + '</h3>' +
+    '<h2 class="th-greet">مرحبًا' + (greetName ? '، ' + greetName : '') + '</h2>' +
     '<p class="th-greet-sub">اسأل أي حاجة عشان نبدأ</p>' +
     /* أمثلة أسئلة حقيقية بدل أسماء الأوضاع: الشريط تحت فيه أسماء الأوضاع خلاص،
        فالبطاقات هنا بتوريه الشكل اللي السؤال بياخده بدل ما تكرّر نفس الكلام. */
@@ -247,7 +251,9 @@
   newBtn.setAttribute('aria-label', 'محادثة جديدة');
   newBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
 
-  var headTitle = document.createElement('span');
+  /* عنوان المحادثة هو عنوان الصفحة الفعلي على شاشة «اسأل»، وبيبقى موجود في كل الحالات
+     (قبل أي سؤال وبعد ما المحادثة تمتلي). span كان بيسيب الصفحة من غير h1 خالص. */
+  var headTitle = document.createElement('h1');
   headTitle.className = 'th-head-title';
   headTitle.textContent = 'محادثة جديدة';
 

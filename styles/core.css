@@ -76,7 +76,7 @@ button,select,textarea{font-family:var(--font)}
 .nav-pill:hover{color:var(--txt-1);border-color:var(--br-hi);background:rgba(23,51,47,.1)}
 .nav-pill.active{background:linear-gradient(135deg,var(--ink-d),var(--ink-m));border-color:transparent;color:#fff;box-shadow:var(--sh-teal)}
 .pill-icon{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;font-size:.88rem}
-.simple-toggle{display:inline-flex;align-items:center;gap:5px;margin-right:auto;flex-shrink:0;padding:7px 11px;background:rgba(14,110,99,.08);border:1.5px solid rgba(14,110,99,.3);color:var(--teal-text);border-radius:var(--r-pill);font-size:.78rem;font-weight:700;cursor:pointer;transition:var(--ts);min-height:38px}
+.simple-toggle{display:inline-flex;align-items:center;gap:5px;margin-right:auto;flex-shrink:0;padding:7px 11px;background:rgba(14,110,99,.08);border:1.5px solid rgba(14,110,99,.3);color:var(--teal-text);border-radius:var(--r-pill);font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:none;transition:var(--ts);min-height:38px}
 .simple-toggle:hover,.simple-toggle.active{background:rgba(14,110,99,.15);border-color:var(--sand-m);box-shadow:var(--sh-terra);transform:translateY(-1px)}
 
 /* ══════════ AUTH ══════════ */

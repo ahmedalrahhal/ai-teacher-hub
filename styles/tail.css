@@ -183,7 +183,10 @@ h1,h2,h3,.th-greet,.stat-num,.streak-count,.dash-num,.lb-greet-title,.auth-title
 /* === IDENTITY-D4 END === */
 
 /* خانة رفع الصورة: مخفية بصريًا لكن موجودة في شجرة الوصول عشان تتقدر تتجرب وتتاخد بالكيبورد */
-  #imageInput.vh-file { position:absolute; width:2px; height:2px; opacity:0.01; border:0; padding:0; margin:-1px; overflow:hidden; }
+  /* حقل الملف مخفي بصريًا بس مقروء: كان 2px بشفافية 0.01، وده كان بيخلّي axe يشوفه
+     نص بلون #fdfdfd على #ffffff (تباين 1.01) وهدف لمس عرضه 2px. القص ده بيشيله من
+     الرسم تمامًا ويسيبه في شجرة الوصول لو احتاجه حد، والزرار هو اللي بيفتحه. */
+  #imageInput.vh-file { position:absolute; width:1px; height:1px; border:0; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
 
 /* ═══ الكارت: التعريف الوحيد ═══
    قبل كده: core.css وdesign.css وrefine.css وsurfaces.css كل واحد كان بيعرّف سطح

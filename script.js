@@ -252,7 +252,8 @@ window.__resetMode=function(){ try{ lastMode='explain'; }catch(e){} };
 navPills.forEach(pill => {
   pill.addEventListener('click', () => {
     const tab = pill.dataset.tab; if (!tab) return;
-    navPills.forEach(p => p.classList.remove('active')); pill.classList.add('active');
+    navPills.forEach(p => { p.classList.remove('active'); p.removeAttribute('aria-current'); });
+    pill.classList.add('active'); pill.setAttribute('aria-current', 'page');
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.getElementById(`tab-${tab}`).classList.add('active');
     if (tab === 'lessons') renderLessonsGrid();
@@ -2836,9 +2837,8 @@ window.addEventListener('a11y-synced', () => {
 });
 isSimpleMode = a11yState.master; // التوافق مع منطق "الوضع المبسّط" الأصلي لعرض إجابات الـ AI
 
-// زر ذوي الإعاقة بقى رابط لصفحة سهولة الوصول — اللوحة القديمة اتشالت من الموقع
-simpleToggle.setAttribute('role','link');
-simpleToggle.addEventListener('click', ()=>{ location.href = '/accessibility'; });
+// زر ذوي الإعاقة بقى لينك حقيقي لصفحة سهولة الوصول (كان زرار وبيتحوّل بالجافاسكريبت،
+// وده كان بيدي قارئ الشاشة دور «لينك» على زرار ومعه aria-pressed مش مسموح عليه)
 
 
 
@@ -3046,7 +3046,11 @@ function initTabBar() {
   const go = (tab) => {
     const pill = document.querySelector('.nav-pill[data-tab="' + tab + '"]');
     if (pill) pill.click();
-    bar.querySelectorAll('.tabbar-btn[data-goto]').forEach(b => b.classList.toggle('active', b.dataset.goto === tab));
+    bar.querySelectorAll('.tabbar-btn[data-goto]').forEach(b => {
+      const on = b.dataset.goto === tab;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     if (sheet) sheet.classList.add('hidden');
   };
   bar.addEventListener('click', (e) => {

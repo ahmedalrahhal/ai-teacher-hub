@@ -169,7 +169,7 @@
  <button class="nav-pill" data-tab="lessons"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-lessons"/></svg><span>الدروس</span></button>
  <button class="nav-pill nav-pill-soon" data-tab="pdf-soon"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg><span>PDF</span><span class="soon-dot"></span></button>
  <button class="nav-pill" data-tab="about"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg><span>المبادرة</span></button>
- <button class="simple-toggle" id="simpleToggle" aria-pressed="false" title="وضع ذوي الإعاقة الشامل — خط أكبر، تباين أعلى، حركة أقل، وقراءة بصوت عالٍ"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span class="simple-label">ذوي الإعاقة</span></button>
+ <a class="simple-toggle" id="simpleToggle" href="/accessibility" title="وضع ذوي الإعاقة الشامل — خط أكبر، تباين أعلى، حركة أقل، وقراءة بصوت عالٍ"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span class="simple-label">ذوي الإعاقة</span></a>
  <button class="auth-btn" id="authLoggedOutBtn"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg><span class="auth-label">دخول</span></button>
  <div class="auth-user-chip hidden" id="authUserChip">
  <span class="auth-user-name" id="authUserName"></span>
@@ -183,7 +183,10 @@
  <main class="main" id="mainContent">
  
  <!-- TAB: ASK -->
- <section class="tab-panel active" id="tab-ask">
+ <section class="tab-panel active" id="tab-ask" aria-labelledby="askPageTitle">
+ <!-- عنوان الصفحة: الشاشة دي ملهاش عنوان ظاهر (المحادثة نفسها هي الصفحة)، ومن غير
+      عنوان h1 قارئ الشاشة بيلاقي صفحة من غير اسم، وaxe بيسجّل page-has-heading-one -->
+ <h1 class="sr-only" id="askPageTitle">اسأل المعلم الذكي</h1>
  <div class="fm-stats-strip">
  <div class="stat"><span class="stat-num">10+</span><span class="stat-lbl">دروس</span></div>
  <div class="stat-divider"></div>
@@ -266,9 +269,9 @@
  </svg>
  </button>
  
- <input type="file" id="imageInput" class="vh-file" accept="image/png,image/jpeg,image/webp" aria-label="ارفع صورة الواجب">
+ <input type="file" id="imageInput" class="vh-file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true">
  </div>
- <button type="button" class="image-attach-prompt" id="imageAttachPrompt">
+ <button type="button" class="image-attach-prompt" id="imageAttachPrompt" aria-label="ارفق صورة سؤال أو واجب">
  <span class="iap-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-camera"/></svg></span>
  <span class="iap-text">اضغط هنا عشان ترفق صورة سؤال أو واجب</span>
  </button>
@@ -398,7 +401,7 @@
  </div>
 
  <div class="planner-field">
- <label class="planner-label">⏱ كام ساعة تقريبًا تقدر تذاكر في اليوم؟</label>
+ <label class="planner-label" for="hoursPerDaySelect">⏱ كام ساعة تقريبًا تقدر تذاكر في اليوم؟</label>
  <div class="select-wrap">
  <select id="hoursPerDaySelect" class="selector">
  <option value="1">ساعة واحدة</option>
@@ -478,7 +481,7 @@
 
  <div class="card dashboard-login-cta" id="dashboardLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h3>
+ <h2 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h2>
  <p class="dlc-desc">تقدر تتابع سلسلة استمراريتك، جدولك الدراسي، وآخر أسئلتك من أي جهاز</p>
  <button class="planner-generate-btn dlc-btn" id="dashboardLoginBtn">سجّل دخولك</button>
  </div>
@@ -552,7 +555,7 @@
 
  <div class="card dashboard-login-cta" id="leaderboardLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">سجّل دخول عشان تشوف ترتيبك</h3>
+ <h2 class="dlc-title">سجّل دخول عشان تشوف ترتيبك</h2>
  <p class="dlc-desc">وتقدر تتنافس مع زمايلك على النقاط</p>
  <button class="planner-generate-btn dlc-btn" id="leaderboardLoginBtn">سجّل دخولك</button>
  </div>
@@ -585,14 +588,14 @@
 
  <div class="card dashboard-login-cta" id="schoolLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">سجّل دخول عشان تشوف لوحة مدرستك</h3>
+ <h2 class="dlc-title">سجّل دخول عشان تشوف لوحة مدرستك</h2>
  <p class="dlc-desc">اللوحة دي متاحة لحسابات "مسؤول مدرسة" بس</p>
  <button class="planner-generate-btn dlc-btn" id="schoolLoginBtn">سجّل دخولك</button>
  </div>
 
  <div class="card dashboard-login-cta hidden" id="schoolWrongRoleCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">اللوحة دي لمسؤولي المدارس بس</h3>
+ <h2 class="dlc-title">اللوحة دي لمسؤولي المدارس بس</h2>
  <p class="dlc-desc">حسابك الحالي مش من نوع "مسؤول مدرسة"، فمعندكش صلاحية توصل للوحة دي</p>
  </div>
 
@@ -649,20 +652,20 @@
 
  <div class="card dashboard-login-cta" id="teacherLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h3>
+ <h2 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h2>
  <p class="dlc-desc">اللوحة دي متاحة لحسابات "معلم" بس</p>
  <button class="planner-generate-btn dlc-btn" id="teacherLoginBtn">تسجيل الدخول / حساب جديد</button>
  </div>
 
  <div class="card dashboard-login-cta hidden" id="teacherWrongRoleCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">اللوحة دي لحسابات المعلمين بس</h3>
+ <h2 class="dlc-title">اللوحة دي لحسابات المعلمين بس</h2>
  <p class="dlc-desc">حسابك الحالي مش من نوع "معلم"</p>
  </div>
 
  <div class="card dashboard-login-cta hidden" id="teacherNoSchoolCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">حسابك مش مرتبط بمدرسة</h3>
+ <h2 class="dlc-title">حسابك مش مرتبط بمدرسة</h2>
  <p class="dlc-desc">لازم تختار مدرستك وقت التسجيل عشان تقدر تشوف طلابها هنا. لو مش لاقي مدرستك في القائمة، اطلب من مسؤول المدرسة يعمل حساب "مسؤول مدرسة" الأول</p>
  </div>
 
@@ -726,14 +729,14 @@
 
  <div class="card dashboard-login-cta" id="parentLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">سجّل دخول عشان تتابع ابنك</h3>
+ <h2 class="dlc-title">سجّل دخول عشان تتابع ابنك</h2>
  <p class="dlc-desc">اللوحة دي متاحة لحسابات "ولي أمر" بس</p>
  <button class="planner-generate-btn dlc-btn" id="parentLoginBtn">تسجيل الدخول / حساب جديد</button>
  </div>
 
  <div class="card dashboard-login-cta hidden" id="parentWrongRoleCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">اللوحة دي لحسابات أولياء الأمور بس</h3>
+ <h2 class="dlc-title">اللوحة دي لحسابات أولياء الأمور بس</h2>
  <p class="dlc-desc">حسابك الحالي مش من نوع "ولي أمر"</p>
  </div>
 
@@ -772,14 +775,14 @@
 
  <div class="card dashboard-login-cta" id="ministryLoginCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">سجّل دخول للوصول للوحة</h3>
+ <h2 class="dlc-title">سجّل دخول للوصول للوحة</h2>
  <p class="dlc-desc">اللوحة دي متاحة لحسابات "الوزارة" بس</p>
  <button class="planner-generate-btn dlc-btn" id="ministryLoginBtn">تسجيل الدخول / حساب جديد</button>
  </div>
 
  <div class="card dashboard-login-cta hidden" id="ministryWrongRoleCta">
  <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h3 class="dlc-title">اللوحة دي لحسابات الوزارة بس</h3>
+ <h2 class="dlc-title">اللوحة دي لحسابات الوزارة بس</h2>
  <p class="dlc-desc">حسابك الحالي مش من نوع "وزارة التربية والتعليم"</p>
  </div>
 
@@ -1029,7 +1032,7 @@
  
  
 
-<div class="fg-dock" id="fgDock" data-open="0" data-side="left" data-v="down" aria-label="أدوات سريعة">
+<div class="fg-dock" id="fgDock" role="region" data-open="0" data-side="left" data-v="down" aria-label="أدوات سريعة">
  <div class="fg-orb-tilt" id="fgOrbTilt">
   <div class="fg-orb-flip" id="fgOrbFlip">
    <button type="button" class="fg-book-hit" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList" aria-label="أدوات سريعة">

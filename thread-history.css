@@ -30,6 +30,7 @@
 .th-head-title{
   flex:1 1 auto;
   min-width:0;
+  margin:0;
   text-align:center;
   font-size:.82rem;
   font-weight:800;
