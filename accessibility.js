@@ -30,6 +30,30 @@
     t('a11y-speak-focus', state.speakFocus);
     t('a11y-ruler', state.ruler);
     syncControls();
+    updateStatus();
+  }
+
+  /* سطر الحالة فوق: بيسمّي الإعدادات اللي شغّالة دلوقتي بالاسم، فاللي بيدوس بيشوف
+     أثر ضغطته مكتوب قدامه من غير ما يدور في الصفحة. role=status بيخلي قارئ الشاشة يسمعه. */
+  var NAMES = {
+    master: 'الوضع الكامل', spacing: 'مسافة أكبر بين السطور', dyslexia: 'مسافات أوسع بين الحروف',
+    boldText: 'خط أتخن', contrast: 'تباين عالي', colorBlind: 'ألوان أوضح', grayscale: 'أبيض وأسود',
+    opaque: 'خلفيات صلبة', reduceMotion: 'إيقاف الحركة', cursor: 'مؤشر أكبر', ruler: 'شريط القراءة',
+    underline: 'إظهار اللينكات', bigTargets: 'زراير أكبر', hideImages: 'إخفاء الصور',
+    autoRead: 'قراءة الإجابة بصوت', speakFocus: 'قراءة عند الوقوف', switchScan: 'المسح بمفتاح واحد'
+  };
+  function updateStatus() {
+    var el = document.getElementById('accStatus');
+    if (!el) return;
+    var on = [];
+    Object.keys(NAMES).forEach(function(k){ if (state[k]) on.push(NAMES[k]); });
+    var fl = parseInt(state.fontLevel, 10) || 0;
+    if (fl === 1) on.push('خط كبير'); else if (fl === 2) on.push('خط أكبر');
+    if (state.speed === 'slow') on.push('سرعة قراءة بطيئة');
+    else if (state.speed === 'fast') on.push('سرعة قراءة سريعة');
+    el.textContent = on.length
+      ? 'شغّال دلوقتي: ' + on.join('، ')
+      : 'مفيش إعداد مشغّل — دوس الزرار اللي فوق، أو اختار أي إعداد من تحت';
   }
 
   function sw(id, key) {

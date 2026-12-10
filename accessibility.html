@@ -31,6 +31,19 @@
   <h1>سهولة الوصول</h1>
   <p class="acc-lead">الصفحة دي بتخلي الموقع على مقاس ابنك. كل حاجة هنا بتتحفظ، وبتفضل زي ما هي لما تفتح الموقع تاني. لو داخل بحسابك بتظهر على أي جهاز، ولو من غير حساب بتتحفظ على الجهاز ده. تقدر تشغّل أي إعداد لوحده، أو تشغّل الوضع الكامل مرة واحدة.</p>
 
+  <!-- أول حاجة في الصفحة: زرار واحد بيشغّل كل حاجة، وتحته سطر بيقول شغّال إيه
+       بالظبط دلوقتي. اللي بيوصل الصفحة عشان «يخليها أسهل» بيلاقي الزرار قبل أي
+       شرح، والسطر بيتغيّر مع كل ضغطة فبيبان أثرها فورًا. -->
+  <div class="acc-block acc-first">
+    <h2>شغّل كل حاجة مرة واحدة</h2>
+    <p class="acc-hint">بيفتح الوضع الكامل: خط أكبر، تباين أعلى، حركة أقل، ومسافات أوسع. تقدر تعدّل أي حاجة بعده، وكل حاجة بتتحفظ.</p>
+    <div class="acc-row" style="border-top:0">
+      <div class="acc-row-txt"><span class="acc-lbl">وضع سهولة الوصول الكامل</span></div>
+      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-master" role="switch" aria-checked="false" aria-label="وضع سهولة الوصول الكامل"><span></span></button></div>
+    </div>
+    <p class="acc-status" id="accStatus" role="status">مفيش إعداد مشغّل — دوس الزرار اللي فوق، أو اختار أي إعداد من تحت</p>
+  </div>
+
   <div class="acc-block acc-video-slot" id="accVideo">
     <h2>فيديو: إزاي تظبط الموقع لابنك</h2>
     <p class="acc-hint">فيديو قصير بالمصري بيمشي على كل إعداد في الصفحة دي خطوة خطوة.</p>
@@ -84,15 +97,6 @@
     <div class="acc-motion-demo" aria-hidden="true"><span></span></div>
     <p class="acc-motion-hint">النقطة اللي بتتحرك دي بتقف لما تشغّل «إيقاف الحركة»، عشان تشوف الفرق بعينك.</p>
     <button type="button" class="acc-speak-demo" id="accSpeakDemo">اسمع مثال بالصوت</button>
-  </div>
-
-  <div class="acc-block">
-    <h2>تشغيل كل حاجة مع بعض</h2>
-    <p class="acc-hint">بيفتح الوضع الكامل: خط أكبر، تباين أعلى، حركة أقل، ومسافات أوسع. تقدر تعدّل أي حاجة بعده.</p>
-    <div class="acc-row" style="border-top:0">
-      <div class="acc-row-txt"><span class="acc-lbl">وضع سهولة الوصول الكامل</span></div>
-      <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-master" role="switch" aria-checked="false" aria-label="وضع سهولة الوصول الكامل"><span></span></button></div>
-    </div>
   </div>
 
   <div class="acc-block">
@@ -159,12 +163,12 @@
     </div>
 
     <div class="acc-row">
-      <div class="acc-row-txt"><span class="acc-lbl">مؤشر الماوس أكبر</span><span class="acc-desc">بيكبّر سهم الماوس عشان ما يتوهش على الشاشة.</span><span class="acc-note">الإعداد ده بيشتغل جوه الموقع نفسه، مش على الصفحة دي.</span></div>
+      <div class="acc-row-txt"><span class="acc-lbl">مؤشر الماوس أكبر</span><span class="acc-desc">بيكبّر سهم الماوس عشان ما يتوهش على الشاشة.</span><span class="acc-note">حرّك الماوس على الزراير هنا وشوف الفرق.</span></div>
       <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-cursor" role="switch" aria-checked="false" aria-label="مؤشر أكبر"><span></span></button></div>
     </div>
 
     <div class="acc-row">
-      <div class="acc-row-txt"><span class="acc-lbl">شريط القراءة</span><span class="acc-desc">شريط بيمشي مع السطر اللي بتقرأه، عشان العين ما تقفزش.</span><span class="acc-note">الإعداد ده بيشتغل جوه الموقع نفسه، مش على الصفحة دي.</span></div>
+      <div class="acc-row-txt"><span class="acc-lbl">شريط القراءة</span><span class="acc-desc">شريط بيمشي مع السطر اللي بتقرأه، عشان العين ما تقفزش.</span><span class="acc-note">حرّك الماوس على الصفحة والشريط هيمشي مع السطر.</span></div>
       <div class="acc-ctl"><button type="button" class="acc-sw" id="sw-ruler" role="switch" aria-checked="false" aria-label="شريط القراءة"><span></span></button></div>
     </div>
 

@@ -26,6 +26,13 @@ h1{font-size:clamp(1.35rem,6vw,1.7rem);line-height:1.35;margin:0 0 8px;font-weig
 .acc-block h2{font-size:1rem;margin:0 0 4px;font-weight:900;letter-spacing:0}
 .acc-block .acc-hint{margin:0 0 6px;color:var(--txt-2);font-size:.85rem;line-height:1.85}
 
+/* سطر الحالة: بيقول شغّال إيه بالاسم دلوقتي. بنفس توكنز الأسطح عشان
+   يتقلّب مع التباين العالي زي باقي الصفحة، مش لون مكتوب بالأرقام. */
+.acc-first{margin-bottom:14px}
+.acc-status{margin:12px 0 0;padding:10px 14px;border-radius:var(--radius-md);
+  background:var(--color-surface-2);border:1px solid var(--color-border-strong);
+  color:var(--color-ink-1);font-size:.86rem;font-weight:700;line-height:1.8}
+
 .acc-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--br)}
 .acc-row:first-of-type{border-top:0}
 .acc-row-txt{min-width:0;flex:1 1 auto}

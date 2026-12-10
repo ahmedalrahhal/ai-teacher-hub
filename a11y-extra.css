@@ -159,6 +159,13 @@ html.a11y-contrast :is(.dash-plan-empty,.dash-activity-empty,.school-list-empty)
   color:#000 !important;
 }
 
+/* المؤشر الكبير: القاعدة الأصلية في styles/core.css، والملف ده الوحيد من CSS
+   الموقع اللي صفحة سهولة الوصول بتحمّله، فالإعداد كان بيشتغل جوه الموقع
+   ومش بيشتغل على الصفحة اللي بتشرحه. نفس القاعدة هنا بنفس الشكل. */
+html.a11y-big-cursor,
+html.a11y-big-cursor *{
+  cursor:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"><path d="M4 2l14 8-6 2-2 6z" fill="black" stroke="white" stroke-width="1.5"/></svg>') 4 4,auto!important}
+
 /* ── 3. تباعد النص (يساعد عسر القراءة والتركيز) ─────────────── */
 html.a11y-spacing body,
 html.a11y-spacing p,
