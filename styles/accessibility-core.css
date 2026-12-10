@@ -78,7 +78,7 @@ h1{font-size:clamp(1.35rem,6vw,1.7rem);line-height:1.35;margin:0 0 8px;font-weig
 .acc-video-player::-webkit-media-controls-panel,
 .acc-video-player::-webkit-media-controls-play-button{display:none!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
 
-.acc-foot{margin-top:18px;color:var(--txt-3);font-size:.8rem;line-height:1.85}
+.acc-foot{margin:18px 0 0;color:var(--txt-3);font-size:.8rem;line-height:1.85}
 .acc-reset{min-height:48px;width:100%;padding:0 16px;border:2px solid #B23A34;border-radius:var(--r-lg);background:rgba(178,58,52,.07);color:#8E2B26;font-family:inherit;font-weight:900;font-size:.92rem;cursor:pointer}
 .acc-reset:focus-visible{outline:3px solid #B23A34;outline-offset:3px}
 

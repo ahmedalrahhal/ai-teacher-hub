@@ -20,11 +20,14 @@
 <div id="accRuler" aria-hidden="true"></div>
 <div class="acc-wrap">
 
-  <div class="acc-top">
+  <header class="acc-top">
     <a class="acc-back" href="/">→ الموقع</a>
     <div class="acc-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M12 7v6"/><path d="M6 10h12"/><path d="M9 21l3-6 3 6"/></svg></div>
-  </div>
+  </header>
 
+  <!-- main: الصفحة كانت كلها محتوى بره أي معلم، فaxe كان بيسجّل 23 عنصر «بره معلم»
+       و«مفيش main» — وده أول حاجة قارئ الشاشة بيدور عليها عشان ينط للمحتوى -->
+  <main id="accMain">
   <h1>سهولة الوصول</h1>
   <p class="acc-lead">الصفحة دي بتخلي الموقع على مقاس ابنك. كل حاجة هنا بتتحفظ، وبتفضل زي ما هي لما تفتح الموقع تاني. لو داخل بحسابك بتظهر على أي جهاز، ولو من غير حساب بتتحفظ على الجهاز ده. تقدر تشغّل أي إعداد لوحده، أو تشغّل الوضع الكامل مرة واحدة.</p>
 
@@ -201,7 +204,9 @@
     <button type="button" class="acc-reset" id="accReset">إعادة ضبط كل الإعدادات</button>
   </div>
 
-  <p class="acc-foot">الإعدادات مربوطة بحسابك: لو سجّلت دخول بتظهر على أي جهاز. ولو مش مسجّل، بتتحفظ على الجهاز ده بس وبتنتقل لحسابك أول ما تسجّل دخول.</p>
+  </main>
+
+  <footer class="acc-foot">الإعدادات مربوطة بحسابك: لو سجّلت دخول بتظهر على أي جهاز. ولو مش مسجّل، بتتحفظ على الجهاز ده بس وبتنتقل لحسابك أول ما تسجّل دخول.</footer>
 </div>
 
 <script src="a11y-sync.js" defer></script>
