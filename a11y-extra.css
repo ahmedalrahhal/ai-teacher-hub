@@ -266,3 +266,17 @@ html body :is(a[href], button, input, select, textarea, summary, [tabindex]:not(
 html body :is(.header-nav, .acc-video-box) :is(a[href], button):focus-visible{
   outline-color:#fff;
 }
+
+/* ══════════ تفضيل النظام لإيقاف الحركة ══════════
+   القاعدة العامة دي كانت في styles/core.css بس، وcore.css مش موجود في باندل صفحة
+   سهولة الوصول — يعني اللي طالب من نظامه يوقف الحركة كان بيدخل الصفحة اللي
+   بتشرح الحركة ويلاقي النقطة بتتحرك (accSlide شغالة). الملف ده في الباندلين. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+  .acc-motion-demo span{animation:none !important;right:0 !important}
+}
