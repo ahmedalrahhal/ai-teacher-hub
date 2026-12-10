@@ -328,6 +328,14 @@
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
 
+    /* لوحة المفاتيح: الزرار ده <button> فيه aria-expanded، بس الفتح كان على pointerup بس،
+       فـEnter والمسافة ما كانوش بيعملوا حاجة (تم القياس: 0 في data-open بعد الاتنين). الكليك اللي جاي
+       من الكيبورد رقمه 0 في detail، والماوس واللمس بيتعاملوا في onUp، فالشرط ده
+       بيمنع الفتح والغلق مرتين على نفس الضغطة. */
+    handle.addEventListener('click', function (e) {
+      if (e.detail !== 0) return;
+      setOpen(!orb.open, true);
+    });
     handle.addEventListener('pointerdown', onDown);
     handle.addEventListener('pointermove', onMove, { passive: false });
     handle.addEventListener('pointerup', onUp);
