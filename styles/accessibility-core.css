@@ -127,3 +127,15 @@ html.a11y-reduce-motion .acc-motion-demo{background:rgba(10,79,71,.04)}
 
 /* ملاحظة على الإعدادات اللي بتشتغل جوه الموقع مش في المعاينة */
 .acc-note{display:block;margin-top:6px;color:var(--txt-3);font-size:.78rem;line-height:1.7}
+
+/* النص الكامل للفيديو: بديل الترجمة المرقّمة */
+.acc-transcript{margin:12px 0 2px;border:1.5px solid var(--br);border-radius:var(--r-md);background:var(--color-surface)}
+.acc-transcript summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 12px;cursor:pointer;font-weight:800;font-size:.86rem;line-height:1.6;color:var(--color-brand-deep)}
+.acc-transcript summary::marker{content:''}
+.acc-transcript summary::-webkit-details-marker{display:none}
+.acc-transcript summary::before{content:'▾';font-size:.9rem;transition:transform .15s ease}
+.acc-transcript[open] summary::before{transform:rotate(180deg)}
+.acc-transcript summary:focus-visible{outline:3px solid var(--color-brand-deep);outline-offset:3px;border-radius:var(--r-sm)}
+.acc-transcript-body{padding:2px 14px 12px;font-size:.86rem;line-height:1.95;color:var(--txt-1)}
+.acc-transcript-body p{margin:0 0 10px}
+.acc-transcript-body p:last-child{margin-bottom:0}

@@ -66,6 +66,10 @@ try {
   if (scenario === 'shot') {
     const p = process.env.SHOT_PATH || '/';
     await b.goto(BASE + p, 5800);
+    if (process.env.SHOT_SEL) {
+      await b.ev(`(document.querySelector(${JSON.stringify(process.env.SHOT_SEL)})||{scrollIntoView(){}}).scrollIntoView({block:'center'});1`);
+      await sleep(600);
+    }
     const file = `/tmp/shot-${(p.replace(/[^a-z]/gi, '') || 'home')}-${width}.png`;
     await b.shot(file);
     step('shot', { data: await b.ev(`({
