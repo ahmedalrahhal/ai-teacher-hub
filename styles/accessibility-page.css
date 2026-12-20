@@ -227,6 +227,9 @@ html.a11y-ruler #accRuler { display: block; }
 html.a11y-font-lg { font-size: 17.5px; }
 html.a11y-font-xl { font-size: 19.5px; }
 html.a11y-spacing { --lh-body: 2.15; }
+/* العربي حروفه متوصلة: letter-spacing بيفكّها، فالتوسيع هنا بين الكلمات وبين السطور */
+html.a11y-dyslexia { word-spacing: 0.22em; --lh-body: 2.1; }
+html.a11y-dyslexia .acc-lbl, html.a11y-dyslexia .acc-desc { word-spacing: 0.14em; }
 html.a11y-spacing .acc-block { padding-block: var(--s6) var(--s4); }
 html.a11y-bold body, html.a11y-bold .acc-lbl, html.a11y-bold .acc-sample p { font-weight: var(--w-med); }
 html.a11y-underline a { text-decoration: underline !important; text-underline-offset: 3px; }
