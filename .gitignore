@@ -27,3 +27,7 @@ database.sqlite
 database.sqlite-*
 *.sqlite
 *.sqlite-*
+
+# قاعدة البيانات المحلية للتجارب
+*.db
+*.db-journal
