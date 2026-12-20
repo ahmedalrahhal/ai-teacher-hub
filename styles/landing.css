@@ -85,7 +85,7 @@
   font-size: var(--t-xs); font-weight: var(--w-bold); color: var(--ink-2);
 }
 .hero-eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
-.hero-title { font-size: var(--t-display); line-height: 1.18; font-weight: var(--w-black); max-width: 15ch; }
+.hero-title { font-size: var(--t-display); line-height: 1.18; font-weight: var(--w-black); max-width: 17ch; }
 .hero-title .hl { color: var(--brand); }
 .hero-sub { font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--ink-2); line-height: 1.8; max-width: 52ch; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
@@ -120,7 +120,7 @@
   border-radius: var(--r-pill); padding: 3px 10px;
   direction: ltr; text-align: left;
 }
-.app-frame img { display: block; width: 100%; height: auto; }
+.app-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center top; }
 
 .hero-chip {
   position: absolute;
@@ -135,10 +135,18 @@
 .hero-chip-b { inset-inline-end: -10px; bottom: 14%; }
 @media (max-width: 1040px) { .hero-chip { display: none; } }
 
+/* دوك الكتاب عايش على يمين الشاشة في نصها: بنسيب له مساحة على الديسكتوب،
+   وعلى الموبايل بيتخبى في الصفحة التعريفية بس (جواه التطبيق بيفضل زي ما هو) */
+@media (min-width: 900px) {
+  .hero-inner { padding-inline-end: 76px; }
+}
+@media (max-width: 899px) {
+  body:not(.in-app) .fg-dock { display: none; }
+}
+
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; }
-  /* دوك الكتاب بيمشي على يمين الشاشة في نصها: بنسيب له مساحة فاضية بدل ما يغطي الكلام والزرار */
-  .hero-copy { padding-inline-end: 58px; }
+
   .hero-visual { order: 2; }
   .hero-copy { order: 1; }
 }
@@ -236,6 +244,7 @@
 .showcase-media img {
   display: block; width: 100%; border-radius: var(--r-lg);
   border: 1px solid var(--line); box-shadow: var(--sh-2); background: var(--surface);
+  aspect-ratio: 4 / 3; object-fit: cover; object-position: center top;
 }
 @media (max-width: 900px) {
   .showcase { grid-template-columns: 1fr; }
