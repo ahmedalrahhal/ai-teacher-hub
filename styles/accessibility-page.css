@@ -1,0 +1,267 @@
+/* ═══════════════════════════════════════════════════════════════════
+   صفحة سهولة الوصول — نفس نظام التصميم، بنفس التوكِنز والمكوّنات.
+   الماركب والحالة كلها .acc-* وبتتحكم من accessibility.js زي ما هي.
+   ═══════════════════════════════════════════════════════════════════ */
+
+body { background: var(--paper); }
+
+.acc-wrap { max-width: 880px; margin-inline: auto; padding: 0 var(--s5) var(--s10); }
+
+/* ── الهيدر ── */
+.acc-top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  padding-block: var(--s5) var(--s6);
+}
+.acc-back {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--line-2); border-radius: var(--r-pill);
+  background: var(--surface); color: var(--ink-2);
+  font-size: var(--t-sm); font-weight: var(--w-bold);
+  text-decoration: none;
+}
+.acc-back:hover { background: var(--paper-2); text-decoration: none; }
+.acc-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.acc-brand:hover { text-decoration: none; }
+.acc-brand-text { display: grid; line-height: 1.05; }
+.acc-brand-name { font-weight: var(--w-black); font-size: 1rem; color: var(--ink); }
+.acc-brand-name em { font-style: normal; color: var(--brand); }
+.acc-brand-sub { font-size: var(--t-2xs); color: var(--ink-3); font-weight: var(--w-med); }
+.acc-mark {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--brand); color: #fff;
+}
+.acc-mark svg { width: 21px; height: 21px; }
+
+/* ── العنوان ── */
+#accMain > h1 { font-size: var(--t-h1); margin-bottom: var(--s3); }
+.acc-lead { color: var(--ink-2); font-size: 1.02rem; line-height: 1.85; margin-bottom: var(--s6); max-width: 64ch; }
+
+/* ── بلوكات ── */
+.acc-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s5) var(--s5) var(--s3);
+  margin-bottom: var(--s4);
+  box-shadow: var(--sh-1);
+}
+.acc-block > h2 { font-size: 1.12rem; font-weight: var(--w-black); margin-bottom: 4px; }
+.acc-hint { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.75; margin-bottom: var(--s3); }
+.acc-first { border-color: var(--brand-tint-2); background: linear-gradient(180deg, var(--brand-tint) 0%, var(--surface) 62%); }
+
+/* ── صف إعداد ── */
+.acc-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.acc-row-txt { display: grid; gap: 2px; min-width: 0; }
+.acc-lbl { font-size: var(--t-sm); font-weight: var(--w-bold); color: var(--ink); }
+.acc-desc { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.7; }
+.acc-note { font-size: var(--t-2xs); color: var(--brand); }
+.acc-ctl { flex: none; }
+
+/* ── مفتاح ── */
+.acc-sw {
+  position: relative; flex: none;
+  width: 48px; height: 28px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-2); background: var(--paper-2);
+  cursor: pointer;
+  transition: background var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
+}
+.acc-sw span {
+  position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface); box-shadow: var(--sh-1);
+  transition: inset-inline-start var(--t-base) var(--ease);
+}
+.acc-sw[aria-checked="true"] { background: var(--brand); border-color: var(--brand); }
+.acc-sw[aria-checked="true"] span { inset-inline-start: 23px; }
+
+/* ── مجموعات أزرار ── */
+.acc-seg {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-pill);
+}
+.acc-seg button {
+  border: 0; background: transparent; color: var(--ink-3);
+  padding: 7px 14px; border-radius: var(--r-pill);
+  font-size: var(--t-xs); font-weight: var(--w-bold); cursor: pointer;
+}
+.acc-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1); }
+
+/* ── الحالة ── */
+.acc-status {
+  margin-top: var(--s3);
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: 1.7;
+}
+
+/* ── الفيديو ── */
+.acc-video-box {
+  position: relative;
+  display: grid; place-items: center;
+  width: max-content; max-width: 100%; margin-inline: auto;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--ink);
+  margin-bottom: var(--s3);
+  padding-block: var(--s3);
+}
+/* الفيديو رأسي (ريل): بنعرضه بعرض تليفون بدل ما ياخد الصفحة كلها */
+.acc-video-player { display: block; width: 100%; max-width: 360px; height: auto; border-radius: var(--r-sm); }
+.acc-video-play {
+  position: absolute; inset-inline-start: 50%; top: 50%;
+  transform: translate(50%, -50%);
+  display: grid; place-items: center;
+  width: 62px; height: 62px; border-radius: 50%;
+  border: 0; background: rgba(255, 255, 255, .92); color: var(--ink);
+  cursor: pointer; box-shadow: var(--sh-2);
+}
+.acc-video-play svg { width: 26px; height: 26px; }
+.acc-video-play .acc-ico-pause { display: none; }
+.acc-video-play[data-state="playing"] .acc-ico-play { display: none; }
+.acc-video-play[data-state="playing"] .acc-ico-pause { display: block; }
+
+.acc-transcript { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.acc-transcript summary {
+  cursor: pointer; font-size: var(--t-sm); font-weight: var(--w-bold); color: var(--brand-ink);
+  list-style: none; padding-block: 6px;
+}
+.acc-transcript summary::-webkit-details-marker { display: none; }
+.acc-transcript summary::before { content: "▾ "; color: var(--brand); }
+.acc-transcript-body { padding-top: var(--s2); display: grid; gap: 8px; }
+.acc-transcript-body p { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.85; }
+
+/* ── المعاينة ── */
+.acc-preview {
+  position: relative;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  padding: var(--s6) var(--s5) var(--s5);
+  margin-bottom: var(--s4);
+  background: var(--surface-2);
+}
+.acc-preview-tag {
+  position: absolute; top: -11px; inset-inline-start: var(--s5);
+  padding: 3px 12px; border-radius: var(--r-pill);
+  background: var(--brand); color: #fff;
+  font-size: var(--t-2xs); font-weight: var(--w-bold);
+}
+.acc-sample { display: grid; gap: var(--s3); }
+.acc-sample-svg {
+  width: 100%; max-width: 340px; height: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm);
+}
+.acc-sample p { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.85; }
+.acc-sample a { color: var(--brand); font-weight: var(--w-bold); font-size: var(--t-sm); }
+.acc-sample-btn {
+  display: inline-flex; align-items: center;
+  padding: 10px 20px; border-radius: var(--r-pill);
+  background: var(--accent); color: #fff !important;
+  font-size: var(--t-sm); font-weight: var(--w-bold);
+  text-decoration: none; width: max-content;
+}
+.acc-motion-demo {
+  position: relative; height: 26px; margin-top: var(--s4);
+  border-radius: var(--r-pill); background: var(--paper-2); overflow: hidden;
+}
+.acc-motion-demo span {
+  position: absolute; top: 7px; inset-inline-start: 6px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent);
+  animation: acc-slide 2.6s var(--ease) infinite alternate;
+}
+@keyframes acc-slide { from { inset-inline-start: 6px; } to { inset-inline-start: calc(100% - 18px); } }
+.acc-motion-hint { font-size: var(--t-2xs); color: var(--ink-3); margin-top: 8px; }
+.acc-speak-demo {
+  margin-top: var(--s3);
+  padding: 10px 18px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-2); background: var(--surface);
+  color: var(--ink); font-size: var(--t-sm); font-weight: var(--w-bold); cursor: pointer;
+}
+.acc-speak-demo:hover { background: var(--paper-2); }
+
+/* ── الإعادة ── */
+.acc-reset {
+  margin-block: var(--s3);
+  padding: 11px 22px;
+  border-radius: var(--r-pill);
+  border: 1px solid #F0C9C4;
+  background: var(--err-tint); color: var(--err);
+  font-size: var(--t-sm); font-weight: var(--w-bold); cursor: pointer;
+}
+.acc-reset:hover { background: #F7DAD6; }
+
+.acc-foot {
+  margin-top: var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-xs); color: var(--ink-3); line-height: 1.8;
+}
+
+/* ── شريط القراءة ── */
+#accRuler {
+  position: fixed; inset-inline: 0; top: 40vh; height: 44px; z-index: 90;
+  background: rgba(221, 95, 39, .12);
+  border-block: 2px solid rgba(221, 95, 39, .45);
+  pointer-events: none;
+  display: none;
+}
+html.a11y-ruler #accRuler { display: block; }
+
+/* ── المسح بمفتاح واحد ── */
+.acc-scan-hit, html.a11y-scan .acc-scan-hit {
+  outline: 3px solid var(--accent) !important;
+  outline-offset: 3px !important;
+  background: var(--accent-tint) !important;
+}
+
+/* ═══ حالات الوصول اللي بتتحكم من الصفحة (نفس أسماء الكلاسات القديمة) ═══ */
+html.a11y-font-lg { font-size: 17.5px; }
+html.a11y-font-xl { font-size: 19.5px; }
+html.a11y-spacing { --lh-body: 2.15; }
+html.a11y-spacing .acc-block { padding-block: var(--s6) var(--s4); }
+html.a11y-bold body, html.a11y-bold .acc-lbl, html.a11y-bold .acc-sample p { font-weight: var(--w-med); }
+html.a11y-underline a { text-decoration: underline !important; text-underline-offset: 3px; }
+html.a11y-tap .acc-sw { width: 58px; height: 34px; }
+html.a11y-tap .acc-sw span { width: 26px; height: 26px; }
+html.a11y-tap .acc-seg button, html.a11y-tap .acc-back, html.a11y-tap .acc-reset { min-height: 48px; }
+html.a11y-opaque *, html.a11y-opaque *::before, html.a11y-opaque *::after {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  background-image: none !important;
+}
+html.a11y-opaque .acc-block, html.a11y-opaque .acc-preview { background: var(--surface) !important; }
+html.a11y-grayscale { filter: grayscale(1); }
+html.a11y-hide-images .acc-sample-svg, html.a11y-hide-images .acc-motion-demo { display: none; }
+html.a11y-big-cursor, html.a11y-big-cursor * {
+  cursor: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24'%3E%3Cpath d='M5 2l14 9-6 1.5L16 20l-3 1-3-7.5L5 18z' fill='%23000' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") 4 2, auto !important;
+}
+/* ألوان أوضح لعمى الألوان: الأخضر بيتحوّل لأزرق، والبرتقان لبرتقالي أغمق */
+html.a11y-cb {
+  --brand: #1B5FA8; --brand-deep: #123E6E; --brand-ink: #123E6E;
+  --brand-tint: #E4EEF8; --brand-tint-2: #C6DCF1;
+  --accent: #B4530A; --accent-deep: #8A3F07; --accent-tint: #FBEADB;
+  --ok: #1B5FA8;
+}
+html.a11y-cb .acc-sample-btn { background: #B4530A; }
+
+/* الوضع الكامل */
+html.a11y-mode { font-size: 18px; --lh-body: 2.05; }
+html.a11y-mode .acc-desc, html.a11y-mode .acc-hint { color: var(--ink-2); }
+html.a11y-mode .acc-row { padding-block: var(--s4); }
+
+@media (max-width: 640px) {
+  .acc-wrap { padding-inline: var(--s4); }
+  .acc-block { padding: var(--s4) var(--s4) var(--s2); border-radius: var(--r-md); }
+  .acc-row { flex-wrap: wrap; }
+  .acc-ctl { margin-inline-start: auto; }
+  .acc-video-play { width: 54px; height: 54px; }
+}

@@ -45,12 +45,9 @@ const BUNDLES = [
     out: 'assets/accessibility.min.css',
     label: 'accessibility.html',
     sources: [
-      'tokens.css',
-      'palette-emerald.css',
-      'design.css',
-      'a11y-extra.css',
-      'styles/accessibility-core.css',
+      /* نفس نظام التصميم بتاع الموقع، وبعده ستايل الصفحة اللي بيوصّل .acc-* عليه */
       'styles/system.css',
+      'styles/accessibility-page.css',
     ],
   },
 ];
