@@ -1,1093 +1,731 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
- <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>AI Teacher Hub – قادة مدارس الجمهورية</title>
- <meta name="description" content="منصة تعليمية ذكية بالذكاء الاصطناعي: حل الواجبات بالصور، محادثة صوتية، جدول دراسي مخصّص، ولوحات تحكم للطلاب والمعلمين وأولياء الأمور والمدارس. مبادرة اتحاد طلاب مدارس القاهرة بالشراكة مع مؤسسة شباب القادة." />
- <meta name="theme-color" content="#191C18" />
- <link rel="icon" href="/favicon.ico" sizes="48x48" />
- <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
- <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
- <meta name="apple-mobile-web-app-capable" content="yes" />
- <meta name="apple-mobile-web-app-title" content="AI Teacher Hub" />
- <meta name="mobile-web-app-capable" content="yes" />
- <meta property="og:title" content="AI Teacher Hub – مدرّسك الذكي" />
- <meta property="og:description" content="منصة تعليمية ذكية بالذكاء الاصطناعي لطلاب مصر — شرح، حل واجبات، محادثة صوتية، وجدول دراسي مخصّص." />
- <meta property="og:image" content="logo-ylf.png" />
- <meta property="og:type" content="website" />
- <link rel="preload" href="/fonts/cairo-roman-arabic.woff2" as="font" type="font/woff2" crossorigin />
- <link rel="stylesheet" href="/fonts/fonts.css" />
- 
-  <link rel="stylesheet" href="/assets/app.min.css" />
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AI Teacher Hub — مدرّسك الذكي في كل المواد العلمية</title>
+<meta name="description" content="منصة تعليمية بالذكاء الاصطناعي لطلاب مصر: حل واجباتك من صورة، شرح خطوة بخطوة، تدريب بتصحيح فوري، وخطة مذاكرة على مقاسك. مجانية بالكامل — مبادرة الانطلاقة الرقمية لاتحاد طلاب مدارس القاهرة مع مؤسسة شباب القادة." />
+<meta name="theme-color" content="#FCFBF7" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="AI Teacher Hub" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta property="og:title" content="AI Teacher Hub — مدرّسك الذكي" />
+<meta property="og:description" content="حل واجباتك من صورة، شرح خطوة بخطوة، تدريب بتصحيح فوري، وخطة مذاكرة. مجاني بالكامل لطلاب مصر." />
+<meta property="og:image" content="/img/og.png" />
+<meta property="og:type" content="website" />
+<link rel="preload" href="/fonts/cairo-roman-arabic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/fonts/fonts.css" />
+<link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+<link rel="stylesheet" href="/assets/app.min.css" />
 </head>
 <body>
-<!-- شاشة الترحيب: الكتاب بيفتح والاسم بيتكوّن، وبعدها بينزل على مكانه في الدوك -->
-<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="شاشة الترحيب">
- <div class="welcome-stage">
-  <button type="button" class="welcome-skip" id="welcomeSkip">تخطّي</button>
-  <div class="welcome-book">
-   <span class="fg-book">
-    <span class="fg-book-back"></span>
-    <span class="fg-book-edge"></span>
-    <span class="fg-book-spine"></span>
-    <span class="fg-book-pages"></span>
-    <span class="fg-book-leaf"></span>
-    <span class="fg-book-cover">
-     <span class="fg-book-band"></span>
-     <span class="fg-book-seal"></span>
-     <span class="fg-book-sweep"></span>
-    </span>
-   </span>
-   <span class="fg-orb-shadow"></span>
-  </div>
-  <div class="welcome-type">
-   <div class="welcome-wordmark">ai <span class="wm-hl">teacher</span> hub</div>
-   <p class="welcome-line">مدرسك الذكي بين إيديك</p>
-   <span class="welcome-rule"></span>
-  </div>
- </div>
-</div>
-<svg class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+
+<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
-<symbol id="ic-ask" viewBox="0 0 24 24"><path d="M2 9.2 12 4l10 5.2-10 5.2L2 9.2Z"/><path d="M6 11.6V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.4"/><path d="M22 9.2v5"/></symbol>
+<symbol id="ic-chat" viewBox="0 0 24 24"><path d="M21 11.6a8 8 0 0 1-11.4 7.2L4 20.5l1.7-5.2A8 8 0 1 1 21 11.6Z"/><path d="M9 11h6M9 14.4h4"/></symbol>
+<symbol id="ic-book" viewBox="0 0 24 24"><path d="M3.5 5.5A2.5 2.5 0 0 1 6 3h13.5v15.5H6A2.5 2.5 0 0 0 3.5 21V5.5Z"/><path d="M3.5 18.5A2.5 2.5 0 0 1 6 16h13.5"/><path d="M8 7.5h7"/></symbol>
+<symbol id="ic-camera" viewBox="0 0 24 24"><path d="M4 8.5h2.6L8 6h8l1.4 2.5H20A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="14" r="3.4"/></symbol>
+<symbol id="ic-dash" viewBox="0 0 24 24"><path d="M3.5 18a9 9 0 1 1 17 0"/><path d="M12 14.5 16 10"/><circle cx="12" cy="16.5" r="1.5"/></symbol>
 <symbol id="ic-planner" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10.5h18M8 15h3M8 18h6"/></symbol>
-<symbol id="ic-dash" viewBox="0 0 24 24"><path d="M3.5 18a9 9 0 1 1 17 0"/><path d="M12 14.5 16 10"/><circle cx="12" cy="16.5" r="1.6"/></symbol>
 <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z"/><path d="M8 5.5H5v1.5a3 3 0 0 0 3 3M16 5.5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 12.5V16M9 20h6M10 16h4l.6 4H9.4l.6-4Z"/></symbol>
 <symbol id="ic-school" viewBox="0 0 24 24"><path d="M3 21V9.5L12 4l9 5.5V21"/><path d="M9 21v-6h6v6M2.5 21h19"/></symbol>
-<symbol id="ic-teacher" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M5 21v-1.6A7 7 0 0 1 12 12.4a7 7 0 0 1 7 7V21"/></symbol>
-<symbol id="ic-parent" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="2.8"/><circle cx="17" cy="9.5" r="2.2"/><path d="M3 20v-1.4A6 6 0 0 1 9 12.6a6 6 0 0 1 6 6V20"/><path d="M15.5 20v-1a4.6 4.6 0 0 1 5.5-3.4"/></symbol>
+<symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="2.9"/><circle cx="17" cy="9.5" r="2.2"/><path d="M3 20v-1.4A6 6 0 0 1 9 12.6a6 6 0 0 1 6 6V20"/><path d="M15.5 20v-1a4.6 4.6 0 0 1 5.5-3.4"/></symbol>
 <symbol id="ic-ministry" viewBox="0 0 24 24"><path d="M3 10.2 12 4l9 6.2"/><path d="M5 10.5V19M19 10.5V19M9.5 19v-5M14.5 19v-5M2.5 19h19"/></symbol>
-<symbol id="ic-lessons" viewBox="0 0 24 24"><path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3H20v18H6.7a2.2 2.2 0 0 1-2.2-2.2V5.2Z"/><path d="M8.5 3v18"/></symbol>
-<symbol id="ic-pdf" viewBox="0 0 24 24"><path d="M6 2.5h7.5L19 8v13.5H6z"/><path d="M13.5 2.5V8H19"/><path d="M9 15.5h1.6a1.6 1.6 0 0 0 0-3.2H9v5"/></symbol>
-<symbol id="ic-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.6 14 7 22l5-2.6L17 22l-1.6-8"/></symbol>
-<symbol id="ic-a11y" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.9"/><path d="M4.5 8.5 12 10l7.5-1.5M12 10v4.5M12 14.5 9 21M12 14.5 15 21"/></symbol>
+<symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6 1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
 <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></symbol>
-<symbol id="ic-book" viewBox="0 0 24 24"><path d="M3.5 5.5A2.5 2.5 0 0 1 6 3h13.5v15.5H6A2.5 2.5 0 0 0 3.5 21V5.5Z"/><path d="M3.5 18.5A2.5 2.5 0 0 1 6 16h13.5"/><path d="M8 7.5h7"/></symbol>
-<symbol id="ic-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M9 11h6M9 14.5h4"/></symbol>
-<symbol id="ic-pen" viewBox="0 0 24 24"><path d="M15.5 4.5 19.5 8.5 8 20H4v-4L15.5 4.5Z"/><path d="M14 6 18 10"/></symbol>
-<symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1 1-1.1 1.8v.3"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></symbol>
-<symbol id="ic-camera" viewBox="0 0 24 24"><path d="M4 8.5h2.6L8 6h8l1.4 2.5H20a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="14" r="3.4"/></symbol>
-<symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2.5h8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5Z"/></symbol>
-<symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 11h7M8.5 15h5"/></symbol>
-<symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20H2.5L12 3.5Z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M9 21h6"/></symbol>
+<symbol id="ic-send" viewBox="0 0 24 24"><path d="M21 12 4 4.5l3 7.5-3 7.5L21 12Z"/><path d="M7 12h14"/></symbol>
 <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7.5" y="12" width="3" height="5"/><rect x="13" y="8.5" width="3" height="8.5"/><rect x="18" y="6" width="3" height="11"/></symbol>
-<symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 21c3.6 0 6-2.4 6-5.6 0-4.2-4.2-5.4-3.6-9.4-2 .4-3.6 2-3.6 4 0 1.4.6 2 .6 2S9.6 11 9.6 8.6C7.6 10 6 12.4 6 15.4 6 18.6 8.4 21 12 21Z"/></symbol>
-<symbol id="ic-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></symbol>
 <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></symbol>
+<symbol id="ic-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.4 11 15.4 16.4 9"/></symbol>
+<symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20H2.5L12 3.5Z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.4"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="ic-sound" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+<symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></symbol>
 <symbol id="ic-door" viewBox="0 0 24 24"><path d="M14 3.5H6.5v17H14"/><path d="M18 12H10M15.5 8.5 19 12l-3.5 3.5"/></symbol>
-<symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5v-15Z"/></symbol>
-<symbol id="ic-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.6"/></symbol>
 <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 21 21"/></symbol>
 <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></symbol>
-<symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M9 21h6"/></symbol>
+<symbol id="ic-a11y" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.9"/><path d="M4.5 8.5 12 10l7.5-1.5M12 10v4.5M12 14.5 9 21M12 14.5 15 21"/></symbol>
+<symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+<symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/></symbol>
+<symbol id="ic-pen" viewBox="0 0 24 24"><path d="M15.5 4.5 19.5 8.5 8 20H4v-4L15.5 4.5Z"/><path d="M14 6 18 10"/></symbol>
+<symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
 <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+<symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 21c3.6 0 6-2.4 6-5.6 0-4.2-4.2-5.4-3.6-9.4-2 .4-3.6 2-3.6 4 0 1.4.6 2 .6 2S9.6 11 9.6 8.6C7.6 10 6 12.4 6 15.4 6 18.6 8.4 21 12 21Z"/></symbol>
+<symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v10M8 10.5 12 14.5l4-4"/><path d="M4 17v2.5h16V17"/></symbol>
+<symbol id="ic-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.6 14 7 22l5-2.6L17 22l-1.6-8"/></symbol>
+<symbol id="ic-pdf" viewBox="0 0 24 24"><path d="M6 2.5h7.5L19 8v13.5H6z"/><path d="M13.5 2.5V8H19"/><path d="M9 15.5h1.6a1.6 1.6 0 0 0 0-3.2H9v5"/></symbol>
 </defs>
 </svg>
 
- <a href="#mainContent" class="skip-link">تخطَّ إلى المحتوى الرئيسي</a>
+<a href="#main" class="skip-link">تخطَّ إلى المحتوى</a>
 
- 
- <!-- 2D Background -->
- <div class="bg-base"></div>
- <div class="aurora" aria-hidden="true"><span class="aurora-l aurora-1"></span><span class="aurora-l aurora-2"></span><span class="aurora-l aurora-3"></span></div>
- <div class="floaters" aria-hidden="true">
-  <div class="fl-plane fl-p1">
-   <span class="fl-obj fl-o-sphere"><span class="fl-in"><svg viewBox="0 0 100 100"><defs><radialGradient id="fl-g-sph" cx="34%" cy="28%" r="74%"><stop offset="0" stop-color="#F0C49B"/><stop offset="50%" stop-color="#0E6E63"/><stop offset="100%" stop-color="#063B36"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#fl-g-sph)"/></svg></span></span>
-   <span class="fl-obj fl-o-poly fl-drift-b"><span class="fl-in"><svg viewBox="0 0 100 100"><polygon points="50,4 90,36 50,96" fill="#063B36"/><polygon points="50,4 10,36 50,96" fill="#0A4F47"/><polygon points="10,36 90,36 50,96" fill="#0E6E63"/><polygon points="50,4 90,36 50,44" fill="#D08A4E" opacity=".75"/></svg></span></span>
+<!-- ══════════ الموقع التعريفي ══════════ -->
+<div id="site">
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="AI Teacher Hub — الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 8.5A4.5 4.5 0 0 0 7.5 8.5c0 2.6 2.3 3.4 3.4 4.9 1 1.3 1 2 1 3"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span class="brand-text">
+        <span class="brand-name">ai <em>teacher</em> hub</span>
+        <span class="brand-sub">مدرّسك الذكي</span>
+      </span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="أقسام الموقع">
+      <a href="#how">إزاي بيشتغل</a>
+      <a href="#product">المنتج</a>
+      <a href="#schools">للمدارس</a>
+      <a href="#a11y">سهولة الوصول</a>
+      <a href="#faq">أسئلة</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-login" id="siteLoginBtn" type="button">دخول</button>
+      <button class="btn btn-primary" id="siteStartBtn" type="button">ابدأ مجانًا</button>
+      <button class="btn-icon nav-toggle" id="navToggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="siteNav">
+        <svg class="ico" aria-hidden="true"><use href="#ic-menu"/></svg>
+      </button>
+    </div>
   </div>
-  <div class="fl-plane fl-p2">
-   <span class="fl-obj fl-o-torus fl-drift-c"><span class="fl-in"><svg viewBox="0 0 120 120"><defs><linearGradient id="fl-g-tor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D08A4E"/><stop offset="52%" stop-color="#0E6E63"/><stop offset="100%" stop-color="#17332F"/></linearGradient></defs><ellipse cx="60" cy="60" rx="43" ry="26" fill="none" stroke="url(#fl-g-tor)" stroke-width="15"/></svg></span></span>
-  </div>
-  <div class="fl-plane fl-p3">
-   <span class="fl-obj fl-o-pencil fl-drift-c"><svg viewBox="0 0 120 44"><g transform="rotate(-14 60 22)"><rect x="16" y="13" width="70" height="18" rx="3" fill="#D08A4E"/><rect x="16" y="13" width="70" height="7" rx="3" fill="#E8A97A"/><polygon points="86,13 108,22 86,31" fill="#F5EDDC"/><polygon points="101,18.5 108,22 101,25.5" fill="#17332F"/><rect x="8" y="13" width="9" height="18" rx="2" fill="#0E6E63"/></g></svg></span>
-   <span class="fl-obj fl-o-cap fl-drift-b"><span class="fl-in"><svg viewBox="0 0 120 90"><path d="M34 46v16c0 6 12 11 26 11s26-5 26-11V46" fill="#063B36"/><polygon points="60,12 110,36 60,60 10,36" fill="#17332F"/><polygon points="60,12 110,36 60,44 10,36" fill="#0E6E63"/><path d="M98 39v22" stroke="#D08A4E" stroke-width="3.5"/><circle cx="98" cy="64" r="5.5" fill="#D08A4E"/></svg></span></span>
-  </div>
-  <div class="fl-plane fl-p4">
-   <span class="fl-obj fl-o-pi fl-drift-b"><svg viewBox="0 0 100 100"><text x="50" y="76" text-anchor="middle" font-family="Georgia,Times,serif" font-size="78" fill="#0A4F47">&#960;</text></svg></span>
-  </div>
- </div>
- <div class="blob blob-1"></div>
- <div class="blob blob-2"></div>
- <div class="blob blob-3"></div>
+</header>
 
- <!-- ░░ DEPTH SCENE ░░ مشهد العمق: أرضية بمنظور وهالات بتتحرك مع المؤشر والتمرير -->
- <div class="depth-field" aria-hidden="true">
- <div class="df-halo"></div>
- <div class="df-grid"></div>
- <span class="df-dot df-dot-1"></span>
- <span class="df-dot df-dot-2"></span>
- <span class="df-dot df-dot-3"></span>
- <span class="df-dot df-dot-4"></span>
- <span class="df-dot df-dot-5"></span>
- <div class="df-plane df-plane-a"></div>
- <div class="df-plane df-plane-b"></div>
- <div class="df-plane df-plane-c"></div>
- </div>
- <div class="scanlines"></div>
- 
- <!-- ░░ HEADER ░░ -->
- <header class="header">
- <div class="header-inner">
- <div class="logos-bar">
- <div class="header-brand">
- <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M32.5 18A8.5 8.5 0 0 0 15.5 18C15.5 23 20 24.5 22 27C24 29.5 24 31 24 33" fill="none" stroke="#C9F24D" stroke-width="6.2" stroke-linecap="round"/><circle cx="24" cy="40.5" r="4.4" fill="#FF7A33"/></svg></div>
- <div class="brand-text">
- <span class="brand-main">ai <span class="wm-hl">teacher</span> hub</span>
- <span class="brand-sub">الانطلاقة الرقمية</span>
- </div>
- </div>
- </div>
- <nav class="header-nav">
- <button class="nav-pill active" data-tab="ask"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-ask"/></svg><span>اسأل</span></button>
- <button class="nav-pill" data-tab="planner"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-planner"/></svg><span>جدولي</span></button>
- <button class="nav-pill" data-tab="dashboard"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-dash"/></svg><span>لوحتي</span></button>
- <button class="nav-pill" data-tab="leaderboard"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-trophy"/></svg><span>الصدارة</span></button>
- <button class="nav-pill" data-tab="school"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-school"/></svg><span>المدرسة</span></button>
- <button class="nav-pill" data-tab="teacher"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg><span>معلم</span></button>
- <button class="nav-pill" data-tab="parent"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-parent"/></svg><span>ولي أمر</span></button>
- <button class="nav-pill" data-tab="ministry"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-ministry"/></svg><span>الوزارة</span></button>
- <button class="nav-pill" data-tab="lessons"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-lessons"/></svg><span>الدروس</span></button>
- <button class="nav-pill nav-pill-soon" data-tab="pdf-soon"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg><span>PDF</span><span class="soon-dot"></span></button>
- <button class="nav-pill" data-tab="about"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg><span>المبادرة</span></button>
- <a class="simple-toggle" id="simpleToggle" href="/accessibility" title="وضع ذوي الإعاقة الشامل — خط أكبر، تباين أعلى، حركة أقل، وقراءة بصوت عالٍ"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span class="simple-label">ذوي الإعاقة</span></a>
- <button class="auth-btn" id="authLoggedOutBtn"><svg class="pill-icon" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg><span class="auth-label">دخول</span></button>
- <div class="auth-user-chip hidden" id="authUserChip">
- <button type="button" class="auth-user-name" id="authUserName" title="حسابي — افتح قائمة الحساب"></button>
- <button class="auth-logout-btn" id="authLogoutBtn" title="تسجيل الخروج"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-door"/></svg></button>
- </div>
- </nav>
- </div>
- </header>
- 
- <!-- ░░ MAIN ░░ -->
- <main class="main" id="mainContent">
- 
- <!-- TAB: ASK -->
- <section class="tab-panel active" id="tab-ask" aria-labelledby="askPageTitle">
- <!-- عنوان الصفحة: الشاشة دي ملهاش عنوان ظاهر (المحادثة نفسها هي الصفحة)، ومن غير
-      عنوان h1 قارئ الشاشة بيلاقي صفحة من غير اسم، وaxe بيسجّل page-has-heading-one -->
- <h1 class="sr-only" id="askPageTitle">اسأل المعلم الذكي</h1>
- <div class="fm-stats-strip">
- <div class="stat"><span class="stat-num">10+</span><span class="stat-lbl">دروس</span></div>
- <div class="stat-divider"></div>
- <div class="stat"><span class="stat-num">12</span><span class="stat-lbl">صف دراسي</span></div>
- <div class="stat-divider"></div>
- <div class="stat"><span class="stat-num">5</span><span class="stat-lbl">أسئلة الاختبار</span></div>
- </div>
+<main id="main">
 
- <div class="streak-widget" id="streakWidget">
- <div class="streak-flame" id="streakFlame"><svg class="ico ico-flame" aria-hidden="true" focusable="false"><use href="#ic-flame"/></svg></div>
- <div class="streak-info">
- <div class="streak-count"><span id="streakCount">0</span> يوم متتالي</div>
- <div class="streak-sub">أفضل سلسلة: <span id="streakBest">0</span> يوم · <span id="streakPoints">0</span> نقطة</div>
- </div>
- <div class="streak-today" id="streakToday">اسأل سؤال النهاردة وابدأ سلسلتك</div>
- </div>
-
- <button class="voice-entry-btn" id="voiceEntryBtn">
- <span class="voice-entry-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg></span>
- <div class="voice-entry-text">
- <span class="voice-entry-title">اتكلم مع المعلم صوتيًا</span>
- <span class="voice-entry-sub">اسأل، ناقش الدرس، أو تمرّن على الإنجليزية</span>
- </div>
- <span class="voice-entry-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico"><path d="M15 6l-6 6 6 6"/></svg></span>
- </button>
- 
- <div class="card lesson-card">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-book"/></svg></div>
- <span class="card-label">اختر الدرس <em>(اختياري)</em></span>
- </div>
- <div class="selectors">
- <div class="select-wrap">
- <select id="gradeSelect" class="selector">
- <option value="">الصف الدراسي</option>
- <option value="1">الصف الأول الابتدائي</option><option value="2">الصف الثاني الابتدائي</option>
- <option value="3">الصف الثالث الابتدائي</option><option value="4">الصف الرابع الابتدائي</option>
- <option value="5">الصف الخامس الابتدائي</option><option value="6">الصف السادس الابتدائي</option>
- <option value="7">الصف الأول الإعدادي</option><option value="8">الصف الثاني الإعدادي</option>
- <option value="9">الصف الثالث الإعدادي</option><option value="10">الصف الأول الثانوي</option>
- <option value="11">الصف الثاني الثانوي</option><option value="12">الصف الثالث الثانوي</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- <div class="select-wrap">
- <select id="subjectSelect" class="selector">
- <option value="">المادة الدراسية</option>
- <option value="math">رياضيات</option><option value="science">علوم</option>
- <option value="arabic">لغة عربية</option><option value="english">لغة إنجليزية</option>
- <option value="history">تاريخ</option><option value="geography">جغرافيا</option>
- <option value="physics">فيزياء</option><option value="chemistry">كيمياء</option>
- <option value="biology">أحياء</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- <div class="select-wrap">
- <select id="lessonSelect" class="selector">
- <option value="">اختر الدرس (اختياري)</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- </div>
- <div id="lessonPreview" class="lesson-preview hidden"></div>
- </div>
- 
- <div class="card question-card">
- <div class="card-header">
- <div class="card-icon-badge terra"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-chat"/></svg></div>
- <span class="card-label">سؤالك للمعلم الذكي</span>
- </div>
- <div class="textarea-wrap">
- <textarea id="questionInput" class="question-input"
- placeholder="اكتب سؤالك هنا أو ارفق صورة الواجب… مثلاً: شرح قانون نيوتن بطريقة سهلة" rows="4"></textarea>
- <button class="voice-btn" id="voiceBtn" title="تحدّث بدلاً من الكتابة">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
- <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
- <line x1="12" y1="19" x2="12" y2="23"/>
- <line x1="8" y1="23" x2="16" y2="23"/>
- </svg>
- </button>
- 
- <input type="file" id="imageInput" class="vh-file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true">
- </div>
- <button type="button" class="image-attach-prompt" id="imageAttachPrompt" aria-label="ارفق صورة سؤال أو واجب">
- <span class="iap-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-camera"/></svg></span>
- <span class="iap-text">اضغط هنا عشان ترفق صورة سؤال أو واجب</span>
- </button>
- <div class="image-preview hidden" id="imagePreview">
- <img id="imagePreviewThumb" alt="معاينة الصورة المرفقة">
- <div class="image-preview-info">
- <span class="image-preview-label">صورة مرفقة</span>
- <span class="image-preview-hint">هيتم تحليلها مع سؤالك</span>
- </div>
- <button class="image-remove-btn" id="removeImageBtn" title="إزالة الصورة" aria-label="إزالة الصورة المرفقة"></button>
- </div>
- <div class="char-count" id="charCount">0 / 500</div>
- <div class="action-buttons">
- <button class="action-btn btn-explain" data-mode="explain" id="explainBtn">
- <span class="btn-glow"></span>
- <div class="btn-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ask"/></svg></div>
- <span class="btn-text">اشرح</span>
- <span class="btn-hint">شرح مبسّط</span>
- </button>
- <button class="action-btn btn-summarize" data-mode="summarize" id="summarizeBtn">
- <span class="btn-glow"></span>
- <div class="btn-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-pen"/></svg></div>
- <span class="btn-text">لخّص</span>
- <span class="btn-hint">نقاط سريعة</span>
- </button>
- <button class="action-btn btn-questions" data-mode="questions" id="questionsBtn">
- <span class="btn-glow"></span>
- <div class="btn-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-help"/></svg></div>
- <span class="btn-text">أسئلة</span>
- <span class="btn-hint">اختبار</span>
- </button>
- <button class="action-btn btn-homework" data-mode="homework" id="homeworkBtn">
- <span class="btn-glow"></span>
- <div class="btn-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-camera"/></svg></div>
- <span class="btn-text">حلّ الواجب</span>
- <span class="btn-hint">من صورة</span>
- </button>
- <button class="action-btn btn-quiz" data-mode="quiz" id="quizBtn">
- <span class="btn-glow"></span>
- <div class="btn-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-pen"/></svg></div>
- <span class="btn-text">اختبار تفاعلي</span>
- <span class="btn-hint">جرّب نفسك</span>
- </button>
- </div>
- </div>
- 
- <div class="card response-card" id="responseCard">
- <div class="loading-state hidden" id="loadingState">
- <div class="ai-spinner">
- <div class="spin-center"></div>
- <div class="spin-ring spin-ring-1"></div>
- <div class="spin-ring spin-ring-2"></div>
- <div class="spin-ring spin-ring-3"></div>
- </div>
- <p class="loading-text" id="loadingText">المعلم الذكي يفكر…</p>
- </div>
- <div class="empty-state" id="emptyState">
- <div class="empty-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg></div>
- <p class="empty-title">جاهز للمساعدة!</p>
- <p class="empty-sub">اكتب سؤالك واختار نوع الإجابة</p>
- <div class="empty-chips">
- <span class="empty-chip"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg> صوت</span>
- <span class="empty-chip"> قراءة</span>
- <span class="empty-chip"> نسخ</span>
- <span class="empty-chip"> مبسّط</span>
- </div>
- </div>
- <div class="response-content hidden" id="responseContent">
- <div class="response-header">
- <div class="response-badge" id="responseBadge">شرح</div>
- <div class="response-actions">
- <button class="icon-btn" id="ttsBtn" title="استمع">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
- <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
- <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
- </svg>
- </button>
- <button class="icon-btn" id="copyBtn" title="نسخ">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
- <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
- </svg>
- </button>
- </div>
- </div>
- <div class="response-body" id="responseBody" aria-live="off" aria-busy="false" role="region" aria-label="رد المعلم الذكي"></div>
- </div>
- <div class="error-state hidden" id="errorState">
- <div class="error-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-warn"/></svg></div>
- <p id="errorMsg">حدث خطأ، حاول مرة أخرى.</p>
- <button class="retry-btn" id="retryBtn">إعادة المحاولة</button>
- </div>
- </div>
- </section>
- 
- <!-- TAB: LESSONS -->
- <section class="tab-panel" id="tab-lessons">
- <div class="hero">
- <div class="hero-badge"><span class="badge-dot"></span>مكتبة الدروس</div>
- <h1 class="hero-title">قاعدة <span class="gradient-text">الدروس</span></h1>
- <p class="hero-desc">اضغط على أي درس للاستخدام الفوري</p>
- </div>
- <div class="lessons-grid" id="lessonsGrid"></div>
- </section>
-
- <!-- TAB: STUDY PLANNER -->
- <section class="tab-panel" id="tab-planner">
- <div class="pl-greet">
- <h1 class="pl-greet-title">جدولك الدراسي</h1>
- <p class="pl-greet-sub">اختار أيامك وموادك، وإحنا نظّم الباقي.</p>
- </div>
-
- <div class="card planner-card" id="plannerFormCard">
-
- <div class="planner-field">
- <label class="planner-label"> أيام الأسبوع المتاحة للمذاكرة</label>
- <div class="day-pills" id="dayPills">
- <button type="button" class="day-pill" data-day="السبت">السبت</button>
- <button type="button" class="day-pill" data-day="الأحد">الأحد</button>
- <button type="button" class="day-pill" data-day="الاثنين">الاثنين</button>
- <button type="button" class="day-pill" data-day="الثلاثاء">الثلاثاء</button>
- <button type="button" class="day-pill" data-day="الأربعاء">الأربعاء</button>
- <button type="button" class="day-pill" data-day="الخميس">الخميس</button>
- <button type="button" class="day-pill" data-day="الجمعة">الجمعة</button>
- </div>
- </div>
-
- <div class="planner-field">
- <label class="planner-label" for="hoursPerDaySelect">⏱ كام ساعة تقريبًا تقدر تذاكر في اليوم؟</label>
- <div class="select-wrap">
- <select id="hoursPerDaySelect" class="selector">
- <option value="1">ساعة واحدة</option>
- <option value="2" selected>ساعتين</option>
- <option value="3">3 ساعات</option>
- <option value="4">4 ساعات</option>
- <option value="5">5 ساعات</option>
- <option value="6">6 ساعات فأكتر</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- </div>
-
- <div class="planner-field">
- <label class="planner-label"> المواد اللي عايز تركّز عليها</label>
- <div class="day-pills" id="subjectPills">
- <button type="button" class="day-pill" data-subject="math">رياضيات</button>
- <button type="button" class="day-pill" data-subject="science">علوم</button>
- <button type="button" class="day-pill" data-subject="arabic">لغة عربية</button>
- <button type="button" class="day-pill" data-subject="english">إنجليزية</button>
- <button type="button" class="day-pill" data-subject="history">تاريخ</button>
- <button type="button" class="day-pill" data-subject="geography">جغرافيا</button>
- <button type="button" class="day-pill" data-subject="physics">فيزياء</button>
- <button type="button" class="day-pill" data-subject="chemistry">كيمياء</button>
- <button type="button" class="day-pill" data-subject="biology">أحياء</button>
- </div>
- </div>
-
- <div class="planner-field">
- <label class="planner-label"> هدفك من الجدول ده</label>
- <div class="day-pills goal-pills" id="goalPills">
- <button type="button" class="day-pill goal-pill active" data-goal="general">مراجعة عامة مستمرة</button>
- <button type="button" class="day-pill goal-pill" data-goal="exam">استعداد لامتحان قريب</button>
- <button type="button" class="day-pill goal-pill" data-goal="subject">تقوية مادة معينة</button>
- </div>
- </div>
-
- <div class="planner-field" id="examDateField" style="display:none">
- <label class="planner-label"> تاريخ الامتحان (اختياري)</label>
- <input type="date" id="examDateInput" class="selector planner-date-input">
- </div>
-
- <button class="planner-generate-btn" id="generatePlanBtn">
- <span> ولّد جدولي الدراسي</span>
- </button>
- <p class="planner-hint" id="plannerHint">اختار يوم واحد على الأقل ومادة واحدة على الأقل</p>
- </div>
-
- <div class="card planner-result-card hidden" id="plannerResultCard">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-folder"/></svg></div>
- <span class="card-label">جدولك الأسبوعي</span>
- <button class="planner-regenerate-btn plan-pdf-btn" id="planPdfBtn"><svg aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg>طباعة الصفحة</button>
- <button class="planner-regenerate-btn" id="regeneratePlanBtn">عدّل الجدول</button>
- </div>
- <div id="plannerLoadingState" class="loading-state hidden">
- <div class="ai-spinner">
- <div class="spin-ring spin-ring-1"></div>
- <div class="spin-ring spin-ring-2"></div>
- <div class="spin-ring spin-ring-3"></div>
- <div class="spin-center"></div>
- </div>
- <p class="loading-text">بيظبطلك جدول يناسب وقتك…</p>
- </div>
- <div id="plannerSummary" class="planner-summary"></div>
- <div id="plannerWeekGrid" class="planner-week-grid"></div>
- <div id="plannerTips" class="planner-tips"></div>
- </div>
- </section>
-
- <!-- TAB: STUDENT DASHBOARD -->
- <section class="tab-panel" id="tab-dashboard">
- <div class="dash-greet">
- <h1 class="dash-greet-title">لوحتك</h1>
- <p class="dash-greet-sub">كل حاجة خاصة بيك في مكان واحد.</p>
- </div>
-
- <div class="card dashboard-login-cta" id="dashboardLoginCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h2>
- <p class="dlc-desc">تقدر تتابع سلسلة استمراريتك، جدولك الدراسي، وآخر أسئلتك من أي جهاز</p>
- <button class="planner-generate-btn dlc-btn" id="dashboardLoginBtn">سجّل دخولك</button>
- </div>
-
- <div class="dashboard-content hidden" id="dashboardContent">
- <div class="card dash-surface">
- <div class="dashboard-welcome" id="dashboardWelcome"></div>
-
- <div class="dashboard-stats-grid">
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="dashStreakNum">0</div>
- <div class="dstat-label">يوم متتالي</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="dashBestNum">0</div>
- <div class="dstat-label">أفضل سلسلة</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="dashPointsNum">0</div>
- <div class="dstat-label">نقطة</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="dashActivityNum">0</div>
- <div class="dstat-label">نشاط حديث</div>
- </div>
- </div>
-
- <div class="dash-sec hidden" id="dashParentRequestsCard">
- <div class="card-header">
- <span class="card-label">طلبات متابعة من أولياء الأمور</span>
- </div>
- <div id="dashParentRequestsList" class="school-people-list"></div>
- </div>
-
- <div class="dash-sec">
- <div class="card-header">
- <span class="card-label">جدولك الدراسي</span>
- <button class="planner-regenerate-btn" id="dashGoToPlannerBtn">فتح الجدول ⟵</button>
- </div>
- <div id="dashPlanPreview" class="dash-plan-preview"></div>
- </div>
-
- <div class="dash-sec">
- <div class="card-header">
- <span class="card-label">آخر أنشطتك</span>
- </div>
- <div id="dashActivityList" class="dash-activity-list"></div>
- </div>
-
- <div class="dash-sec">
- <div class="card-header">
- <span class="card-label">الأوسمة</span>
- <span class="badges-count-chip" id="dashBadgesCount">0/0</span>
- </div>
- <div id="dashBadgesGrid" class="badges-grid"></div>
- </div>
- </div>
- </div>
- </section>
-
- <!-- TAB: LEADERBOARD -->
- <section class="tab-panel" id="tab-leaderboard">
- <div class="lb-greet">
- <h1 class="lb-greet-title">الصدارة</h1>
- <p class="lb-greet-sub">شوف ترتيبك بين زمايلك.</p>
- </div>
-
- <div class="card dashboard-login-cta" id="leaderboardLoginCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">سجّل دخول عشان تشوف ترتيبك</h2>
- <p class="dlc-desc">وتقدر تتنافس مع زمايلك على النقاط</p>
- <button class="planner-generate-btn dlc-btn" id="leaderboardLoginBtn">سجّل دخولك</button>
- </div>
-
- <div class="dashboard-content hidden" id="leaderboardContent">
- <div class="leaderboard-scope-toggle">
- <button class="voice-lang-btn active" data-scope="global" id="lbScopeGlobal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-globe"/></svg> عام</button>
- <button class="voice-lang-btn" data-scope="school" id="lbScopeSchool"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-school"/></svg> مدرستي</button>
- </div>
-
- <div class="card dashboard-section-card lb-board">
- <div class="my-rank-card hidden" id="myRankCard">
- <span class="my-rank-num" id="myRankNum">#-</span>
- <div class="my-rank-info">
- <div class="my-rank-title">ترتيبك</div>
- <div class="my-rank-points" id="myRankPoints">0 نقطة</div>
- </div>
- </div>
- <div id="leaderboardList" class="leaderboard-list"></div>
- </div>
- </div>
- </section>
-
- <!-- TAB: SCHOOL DASHBOARD -->
- <section class="tab-panel" id="tab-school">
- <div class="app-greet">
- <h1 class="app-greet-title">لوحة المدرسة</h1>
- <p class="app-greet-sub">تابع معلميك وطلابك في مكان واحد.</p>
- </div>
-
- <div class="card dashboard-login-cta" id="schoolLoginCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">سجّل دخول عشان تشوف لوحة مدرستك</h2>
- <p class="dlc-desc">اللوحة دي متاحة لحسابات "مسؤول مدرسة" بس</p>
- <button class="planner-generate-btn dlc-btn" id="schoolLoginBtn">سجّل دخولك</button>
- </div>
-
- <div class="card dashboard-login-cta hidden" id="schoolWrongRoleCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">اللوحة دي لمسؤولي المدارس بس</h2>
- <p class="dlc-desc">حسابك الحالي مش من نوع "مسؤول مدرسة"، فمعندكش صلاحية توصل للوحة دي</p>
- </div>
-
- <div class="dashboard-content hidden" id="schoolContent">
- <div class="card app-surface">
- <div class="dashboard-welcome" id="schoolWelcome"></div>
-
- <div class="dashboard-stats-grid">
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="schoolTeachersNum">0</div>
- <div class="dstat-label" id="schoolTeachersLabel">معلم</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="schoolStudentsNum">0</div>
- <div class="dstat-label" id="schoolStudentsLabel">طالب</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="schoolActiveNum">0</div>
- <div class="dstat-label" id="schoolActiveLabel">نشط النهاردة</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="schoolAvgStreakNum">0</div>
- <div class="dstat-label" id="schoolAvgStreakLabel">متوسط السلسلة</div>
- </div>
- </div>
-
- <div class="app-sec">
- <div class="card-header">
- <span class="card-label">المعلمون</span>
- </div>
- <div id="schoolTeachersList" class="school-people-list"></div>
- </div>
-
- <div class="app-sec">
- <div class="card-header">
- <span class="card-label">الطلاب</span>
- </div>
- <div id="schoolStudentsList" class="school-people-list"></div>
- </div>
- </div>
- </div>
- </section>
-
- <!-- TAB: TEACHER DASHBOARD -->
- <section class="tab-panel" id="tab-teacher">
- <div class="app-greet">
- <h1 class="app-greet-title">لوحة المعلم</h1>
- <p class="app-greet-sub">تابع مستوى ونشاط طلاب مدرستك.</p>
- </div>
-
- <div class="card dashboard-login-cta" id="teacherLoginCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">سجّل دخول عشان تشوف لوحتك</h2>
- <p class="dlc-desc">اللوحة دي متاحة لحسابات "معلم" بس</p>
- <button class="planner-generate-btn dlc-btn" id="teacherLoginBtn">تسجيل الدخول / حساب جديد</button>
- </div>
-
- <div class="card dashboard-login-cta hidden" id="teacherWrongRoleCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">اللوحة دي لحسابات المعلمين بس</h2>
- <p class="dlc-desc">حسابك الحالي مش من نوع "معلم"</p>
- </div>
-
- <div class="card dashboard-login-cta hidden" id="teacherNoSchoolCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">حسابك مش مرتبط بمدرسة</h2>
- <p class="dlc-desc">لازم تختار مدرستك وقت التسجيل عشان تقدر تشوف طلابها هنا. لو مش لاقي مدرستك في القائمة، اطلب من مسؤول المدرسة يعمل حساب "مسؤول مدرسة" الأول</p>
- </div>
-
- <div class="dashboard-content hidden" id="teacherContent">
- <div class="dashboard-welcome" id="teacherWelcome"></div>
-
- <div class="dashboard-stats-grid">
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="teacherStudentsNum">0</div>
- <div class="dstat-label">طالب</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="teacherActiveWeekNum">0</div>
- <div class="dstat-label">نشط الأسبوع ده</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="teacherAvgPointsNum">0</div>
- <div class="dstat-label">متوسط النقاط</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="teacherHomeworkNum">0</div>
- <div class="dstat-label">واجب اتحل</div>
- </div>
- </div>
-
- <div class="card dashboard-section-card" id="teacherAttentionCard">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-warn"/></svg></div>
- <span class="card-label">محتاجين متابعة</span>
- </div>
- <p class="teacher-attention-hint">طلاب مفيهمش نشاط من 7 أيام فأكتر</p>
- <div id="teacherAttentionList" class="school-people-list"></div>
- </div>
-
- <div class="card dashboard-section-card">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ask"/></svg></div>
- <span class="card-label">كل الطلاب</span>
- <div class="select-wrap teacher-grade-filter-wrap">
- <select id="teacherGradeFilter" class="selector">
- <option value="">كل الصفوف</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- </div>
- <div id="teacherStudentsList" class="school-people-list"></div>
- </div>
- </div>
- </section>
-
- <!-- TAB: PARENT DASHBOARD -->
- <section class="tab-panel" id="tab-parent">
- <div class="app-greet">
- <h1 class="app-greet-title">لوحة ولي الأمر</h1>
- <p class="app-greet-sub">تابع مستوى ابنك أو بنتك لحظة بلحظة.</p>
- </div>
-
- <div class="card dashboard-login-cta" id="parentLoginCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">سجّل دخول عشان تتابع ابنك</h2>
- <p class="dlc-desc">اللوحة دي متاحة لحسابات "ولي أمر" بس</p>
- <button class="planner-generate-btn dlc-btn" id="parentLoginBtn">تسجيل الدخول / حساب جديد</button>
- </div>
-
- <div class="card dashboard-login-cta hidden" id="parentWrongRoleCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">اللوحة دي لحسابات أولياء الأمور بس</h2>
- <p class="dlc-desc">حسابك الحالي مش من نوع "ولي أمر"</p>
- </div>
-
- <div class="dashboard-content hidden" id="parentContent">
- <div class="card planner-card">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg></div>
- <span class="card-label">اربط حساب ابنك/بنتك</span>
- </div>
- <p class="parent-add-hint">هيوصل لابنك/بنتك طلب موافقة، وبعد ما يوافق هتقدر تشوف نشاطه هنا</p>
- <div class="parent-add-row">
- <input type="email" id="parentChildEmail" class="planner-date-input" placeholder=" البريد الإلكتروني بتاع حساب الطالب">
- <button class="planner-generate-btn parent-add-btn" id="parentAddChildBtn">إرسال طلب</button>
- </div>
- <p class="auth-error hidden" id="parentAddError"></p>
- </div>
-
- <div class="card dashboard-section-card" id="parentPendingCard">
- <div class="card-header">
- <div class="card-icon-badge teal">⏳</div>
- <span class="card-label">طلبات في الانتظار</span>
- </div>
- <div id="parentPendingList" class="school-people-list"></div>
- </div>
-
- <div id="parentChildrenWrap"></div>
- </div>
- </section>
-
- <!-- TAB: MINISTRY DASHBOARD -->
- <section class="tab-panel" id="tab-ministry">
- <div class="app-greet">
- <h1 class="app-greet-title">لوحة الوزارة</h1>
- <p class="app-greet-sub">نظرة عامة على مستوى الدولة، كل المدارس مع بعض.</p>
- </div>
-
- <div class="card dashboard-login-cta" id="ministryLoginCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">سجّل دخول للوصول للوحة</h2>
- <p class="dlc-desc">اللوحة دي متاحة لحسابات "الوزارة" بس</p>
- <button class="planner-generate-btn dlc-btn" id="ministryLoginBtn">تسجيل الدخول / حساب جديد</button>
- </div>
-
- <div class="card dashboard-login-cta hidden" id="ministryWrongRoleCta">
- <div class="dlc-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg></div>
- <h2 class="dlc-title">اللوحة دي لحسابات الوزارة بس</h2>
- <p class="dlc-desc">حسابك الحالي مش من نوع "وزارة التربية والتعليم"</p>
- </div>
-
- <div class="dashboard-content hidden" id="ministryContent">
- <div class="dashboard-stats-grid">
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="ministrySchoolsNum">0</div>
- <div class="dstat-label">مدرسة</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="ministryStudentsNum">0</div>
- <div class="dstat-label">طالب</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="ministryTeachersNum">0</div>
- <div class="dstat-label">معلم</div>
- </div>
- <div class="dstat-card">
- <div class="dstat-icon"></div>
- <div class="dstat-num" id="ministryActiveNum">0</div>
- <div class="dstat-label">نشط النهاردة</div>
- </div>
- </div>
-
- <div class="card dashboard-section-card">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-chart"/></svg></div>
- <span class="card-label">توزيع الطلاب على الصفوف</span>
- </div>
- <div id="ministryGradeChart" class="ministry-grade-chart"></div>
- </div>
-
- <div class="card dashboard-section-card">
- <div class="card-header">
- <div class="card-icon-badge teal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-school"/></svg></div>
- <span class="card-label">مقارنة المدارس</span>
- </div>
- <div id="ministrySchoolsTable" class="ministry-schools-table"></div>
- </div>
- </div>
- </section>
-
- <!-- TAB: PDF + VIRTUAL MEETING (COMING SOON) -->
- <section class="tab-panel" id="tab-pdf-soon">
- <div class="soon-page">
- <div class="soon-badge-top"> قريبًا / Coming Soon</div>
- <div class="soon-icon-stack">
- <span class="soon-icon-main"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg></span>
- <span class="soon-icon-orbit"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg></span>
- </div>
- <h1 class="soon-title">الشرح التفاعلي للملفات <span class="gradient-text">واجتماعات الذكاء الاصطناعي</span></h1>
- <p class="soon-desc">ارفع أي PDF أو كتاب دراسي، والذكاء الاصطناعي يتدرّب عليه، يديك ملخص ذكي، ويولّد اختبارات منه. وبعدها تقدر تدخل "غرفة اجتماع" افتراضية يتكلم فيها المعلم الذكي معاك صوتيًا عن محتوى الملف — تقاطعه، تطلب إعادة شرح، أو تدخل اختبار فوري لحظة بلحظة.</p>
-
- <div class="soon-features-grid">
- <div class="soon-feature-card">
- <div class="soon-feature-icon"></div>
- <div class="soon-feature-title">رفع أي ملف</div>
- <div class="soon-feature-sub">PDF أو كتاب دراسي كامل</div>
- </div>
- <div class="soon-feature-card">
- <div class="soon-feature-icon"></div>
- <div class="soon-feature-title">ملخصات واختبارات</div>
- <div class="soon-feature-sub">يتولّد أوتوماتيك من محتوى الملف</div>
- </div>
- <div class="soon-feature-card">
- <div class="soon-feature-icon"></div>
- <div class="soon-feature-title">غرفة اجتماع صوتية</div>
- <div class="soon-feature-sub">اتكلم، قاطع، واطلب إعادة شرح</div>
- </div>
- </div>
-
- <div class="soon-cta-card">
- <p class="soon-cta-text" id="soonCtaText">كام طالب مهتم بالميزة دي؟</p>
- <p class="soon-cta-count"><span id="soonInterestCount">0</span> طالب سجّل اهتمامه لحد دلوقتي</p>
- <button class="planner-generate-btn soon-notify-btn" id="soonNotifyBtn"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-bell"/></svg> أعلمني لما تتاح</button>
- </div>
- </div>
- </section>
-
- <!-- TAB: ABOUT -->
- <section class="tab-panel" id="tab-about">
- <div class="hero">
- <div class="hero-badge"><span class="badge-dot"></span>مبادرة الجمهورية</div>
- <h1 class="hero-title">الانطلاقة <span class="gradient-text">الرقمية</span></h1>
- </div>
- <div class="about-grid">
- <div class="about-card">
- <div class="about-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-trophy"/></svg></div>
- <h3>قادة مدارس الجمهورية</h3>
- <p>برنامج وطني يجمع أفضل قادة اتحادات طلاب المدارس من 27 محافظة في منافسة على مستوى الجمهورية</p>
- </div>
- <div class="about-card">
- <div class="about-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-chart"/></svg></div>
- <h3>مبادرة الانطلاقة الرقمية</h3>
- <p>مبادرة اللجنة العلمية لاتحاد طلاب مدارس محافظة القاهرة لتسهيل المناهج بالذكاء الاصطناعي</p>
- </div>
- <div class="about-card">
- <div class="about-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg></div>
- <h3>AI Teacher Hub</h3>
- <p>منصة تعليمية ذكية تستخدم أحدث نماذج الذكاء الاصطناعي لتقديم شرح مبسّط لجميع المواد الدراسية</p>
- </div>
- <div class="about-card">
- <div class="about-icon-wrap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg></div>
- <h3>مؤسسة شباب القادة YLF</h3>
- <p>الراعي الرسمي للبرنامج — تهدف لبناء جيل قيادي قادر على التغيير وصنع المستقبل</p>
- </div>
- </div>
- <div class="initiative-banner">
- <div class="banner-logos">
- <div class="b-logo"><img class="b-logo-img" src="logo-su.png" alt="SU"/><small>قادة مدارس الجمهورية</small></div>
- <span class="banner-x">×</span>
- <div class="b-logo"><img class="b-logo-img" src="logo-csu.png" alt="CSU"/><small>اتحاد طلاب القاهرة</small></div>
- <span class="banner-x">×</span>
- <div class="b-logo"><img class="b-logo-img" src="logo-ylf.png" alt="YLF"/><small>مؤسسة شباب القادة</small></div>
- </div>
- <p class="banner-tagline">معًا نصنع التغيير الرقمي في التعليم المصري </p>
- </div>
- </section>
- 
- </main>
- 
- <!-- FOOTER -->
- <footer class="footer">
- <p class="footer-partners-label">بالشراكة مع</p>
- <div class="footer-logos">
- <div class="footer-logo-card"><img src="logo-su.png" alt="قادة مدارس الجمهورية"/><span>قادة مدارس الجمهورية</span></div>
- <div class="footer-logo-card"><img src="logo-csu.png" alt="اتحاد طلاب مدارس القاهرة"/><span>اتحاد طلاب مدارس القاهرة</span></div>
- <div class="footer-logo-card"><img src="logo-ylf.png" alt="مؤسسة شباب القادة"/><span>مؤسسة شباب القادة</span></div>
- </div>
- <p class="footer-credit">مبادرة الانطلاقة الرقمية — <strong>اتحاد طلاب مدارس محافظة القاهرة</strong> برعاية <strong>مؤسسة شباب القادة (YLF)</strong></p>
- </footer>
- 
- <div class="a11y-reading-ruler hidden" id="a11yReadingRuler"></div>
- <div class="a11y-switch-scan-indicator hidden" id="a11ySwitchScanIndicator"> وضع المسح شغّال — دوس <kbd>مسافة</kbd> أو انقر في أي مكان للاختيار
- <button id="a11ySwitchScanStop">إيقاف</button>
- </div>
-
- <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
- <!-- منطقة الإعلان الوحيدة: بتقول «بيتم تحضير الرد» و«الرد جاهز» و«الاختبار جاهز»
-      والفشل، مرة واحدة لكل حالة. مخفية بصريًا ومقروءة بصوت. -->
- <div id="a11yLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
- 
- <div class="simple-overlay hidden" id="simpleOverlay">
- <div class="simple-card">
- <div class="simple-header">
- <span> الوضع المبسّط</span>
- <button class="simple-close" id="simpleClose" aria-label="إغلاق الوضع المبسّط"></button>
- </div>
- <div class="simple-content" id="simpleContent"></div>
- <button class="simple-tts-btn" id="simpleTtsBtn"> استمع للإجابة</button>
- </div>
- </div>
-
- <div class="streak-celebrate-overlay hidden" id="streakCelebrateOverlay">
- <div class="streak-celebrate-card">
- <div class="streak-celebrate-emoji" id="streakCelebrateEmoji"></div>
- <div class="streak-celebrate-title" id="streakCelebrateTitle">سلسلة 3 أيام!</div>
- <div class="streak-celebrate-desc" id="streakCelebrateDesc">استمر كده، الاستمرارية هي سر التفوق</div>
- <button class="streak-celebrate-btn" id="streakCelebrateClose">تمام، كمّل مذاكرة </button>
- </div>
- </div>
-
- <div class="auth-overlay hidden" id="authOverlay">
- <div class="auth-card">
- <button class="auth-close" id="authClose" aria-label="إغلاق نافذة تسجيل الدخول"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
- <div class="auth-head">
-        <img src="logo-ylf.png" alt="" class="auth-logo" />
-        <div class="auth-title">أهلاً بيك في AI Teacher Hub</div>
-        <p class="auth-sub">سجّل دخولك تكمّل من مكانك، أو اعمل حساب جديد في دقيقة.</p>
+  <!-- الهيرو -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><span class="dot" aria-hidden="true"></span> مبادرة الانطلاقة الرقمية · مجانية بالكامل</span>
+        <h1 class="hero-title">واجبك واقف؟ <span class="hl">مدرّسك الذكي</span> موجود في أي وقت.</h1>
+        <p class="hero-sub">صوّر السؤال، واقرأ الحل خطوة بخطوة بالعربي المصري. اسأل براحتك، اتدرّب على أي درس، واعمل خطة مذاكرة على مقاس وقتك — من الموبايل، من غير ما تدفع جنيه.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" id="heroStart" type="button">ابدأ مجانًا <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+          <a class="btn btn-outline btn-lg" href="#how">إزاي بيشتغل</a>
+        </div>
+        <div class="hero-note">
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check-circle"/></svg> مفيش اشتراك ومفيش كارت</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check-circle"/></svg> عربي بالكامل</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check-circle"/></svg> بيشتغل على أي موبايل</span>
+        </div>
       </div>
-      <div class="auth-tabs">
- <button class="auth-tab active" id="authTabLogin" data-authtab="login">تسجيل الدخول</button>
- <button class="auth-tab" id="authTabRegister" data-authtab="register">حساب جديد</button>
- </div>
+      <div class="hero-visual">
+        <div class="app-frame">
+          <div class="app-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-frame-url">ai-teacher-hub</span></div>
+          <img src="/img/shot-chat.png" alt="شاشة المحادثة: طالب سأل عن قانون نيوتن التاني والرد جاهز بخطوات محلولة" width="1152" height="900" fetchpriority="high" />
+        </div>
+        <div class="hero-chip hero-chip-a"><svg class="ico" aria-hidden="true"><use href="#ic-camera"/></svg> حل واجب من صورة</div>
+        <div class="hero-chip hero-chip-b"><svg class="ico" aria-hidden="true"><use href="#ic-check-circle"/></svg> تصحيح فوري للتدريب</div>
+      </div>
+    </div>
+  </section>
 
- <form class="auth-form" id="loginForm">
- <input type="email" id="loginEmail" aria-label="البريد الإلكتروني" class="planner-date-input" placeholder=" البريد الإلكتروني" required autocomplete="username">
- <input type="password" id="loginPassword" aria-label="كلمة السر" class="planner-date-input" placeholder=" كلمة السر" required autocomplete="current-password">
- <button type="submit" class="planner-generate-btn">دخول</button>
- <p class="auth-error hidden" id="loginError"></p>
- </form>
+  <!-- شريط الأرقام -->
+  <section class="proof" aria-label="أرقام عن المنصة">
+    <div class="proof-inner">
+      <div class="proof-item"><div class="proof-num">12</div><div class="proof-lbl">صف دراسي من الابتدائي للثانوية</div></div>
+      <div class="proof-item"><div class="proof-num">5</div><div class="proof-lbl">مواد علمية بمنهج كامل</div></div>
+      <div class="proof-item"><div class="proof-num">0 جنيه</div><div class="proof-lbl">التكلفة على الطالب</div></div>
+      <div class="proof-item"><div class="proof-num">24/7</div><div class="proof-lbl">متاح وقت ما تحتاجه</div></div>
+    </div>
+  </section>
 
- <form class="auth-form hidden" id="registerForm">
- <input type="text" id="regName" aria-label="الاسم كامل" class="planner-date-input" placeholder=" الاسم كامل" required autocomplete="name">
- <input type="email" id="regEmail" aria-label="البريد الإلكتروني" class="planner-date-input" placeholder=" البريد الإلكتروني" required autocomplete="username">
- <input type="password" id="regPassword" aria-label="كلمة السر" class="planner-date-input" placeholder=" كلمة السر (6 حروف على الأقل)" required autocomplete="new-password">
- <div class="select-wrap">
- <select id="regRole" class="selector">
- <option value="student"> طالب</option>
- <option value="parent"> ولي أمر</option>
- <option value="school_admin"> مسؤول مدرسة</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- <div class="select-wrap" id="regGradeWrap">
- <select id="regGrade" class="selector">
- <option value="">الصف الدراسي</option>
- <option value="1">الصف الأول الابتدائي</option><option value="2">الصف الثاني الابتدائي</option>
- <option value="3">الصف الثالث الابتدائي</option><option value="4">الصف الرابع الابتدائي</option>
- <option value="5">الصف الخامس الابتدائي</option><option value="6">الصف السادس الابتدائي</option>
- <option value="7">الصف الأول الإعدادي</option><option value="8">الصف الثاني الإعدادي</option>
- <option value="9">الصف الثالث الإعدادي</option><option value="10">الصف الأول الثانوي</option>
- <option value="11">الصف الثاني الثانوي</option><option value="12">الصف الثالث الثانوي</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- <input type="text" id="regSchoolName" aria-label="اسم المدرسة" class="planner-date-input hidden" placeholder=" اسم المدرسة كامل">
- <div class="select-wrap hidden" id="regSchoolSelectWrap">
- <select id="regSchoolSelect" class="selector">
- <option value="">مدرستك (اختياري)</option>
- </select>
- <span class="select-arrow" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1.2 1.6 6 6.4 10.8 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
- </div>
- <button type="submit" class="planner-generate-btn">إنشاء الحساب</button>
- <p class="auth-error hidden" id="registerError"></p>
- </form>
- </div>
- </div>
+  <!-- إزاي بيشتغل -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">إزاي بيشتغل</span>
+        <h2 class="section-title">تلات خطوات، وانت فاهم الدرس</h2>
+        <p class="section-sub">مفيش تنزيل ومفيش إعداد. تفتح الموقع من الموبايل وتبدأ.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3 class="step-title">صوّر أو اكتب سؤالك</h3>
+          <p class="step-text">صورة من الكتاب أو من كراسة الواجب، أو اكتب السؤال بنفسك. اختار المادة والصف لو حبيت، وهنفهم الباقي.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3 class="step-title">اقرأ الحل خطوة بخطوة</h3>
+          <p class="step-text">المدرّس الذكي بيعيد صياغة المسألة، ويشرح الطريقة، ويحل معاك لحد الإجابة النهائية — بالعربي وبمستوى صفك.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3 class="step-title">اتدرّب واتأكد إنك فهمت</h3>
+          <p class="step-text">اطلب تدريب على نفس الدرس، وجاوب، وهتشوف تصحيح فوري وشرح لكل إجابة. المحادثة بتفضل معاك على أي جهاز.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
- <div class="voice-overlay hidden" id="voiceOverlay">
- <div class="voice-card">
- <div class="voice-header">
- <span class="voice-header-title"> المحادثة الصوتية</span>
- <div class="voice-lang-toggle" id="voiceLangToggle">
- <button class="voice-lang-btn active" data-lang="ar" type="button"> عربي</button>
- <button class="voice-lang-btn" data-lang="en" type="button"> EN</button>
- </div>
- <button class="voice-close" id="voiceClose" type="button" aria-label="إغلاق المحادثة الصوتية"></button>
- </div>
- <div class="voice-messages" id="voiceMessages">
- <p class="voice-empty-hint" id="voiceEmptyHint">اضغط على الميكروفون وابدأ الكلام</p>
- </div>
- <div class="voice-controls">
- <button class="voice-reset-btn" id="voiceResetBtn" type="button" title="محادثة جديدة" aria-label="بدء محادثة صوتية جديدة"></button>
- <button class="voice-mic-btn" id="voiceMicBtn" type="button" aria-label="اضغط للتحدث">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
- <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
- <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
- <line x1="12" y1="19" x2="12" y2="23"/>
- <line x1="8" y1="23" x2="16" y2="23"/>
- </svg>
- </button>
- <div class="voice-status" id="voiceStatus">اضغط للتكلم</div>
- </div>
- </div>
- </div>
- 
- 
+  <!-- المنتج -->
+  <section class="section-sm" id="product">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">المنتج</span>
+        <h2 class="section-title">أربع حاجات بتعمل الفرق في المذاكرة</h2>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#ic-camera"/></svg></span>
+          <h3 class="feature-title">واجبك محلول من صورة</h3>
+          <p class="feature-text">بصوّر المسألة، وبيوصلك إعادة صياغة للسؤال، الطريقة، الحل الكامل، والإجابة الأخيرة في الآخر. خطوة بخطوة مش إجابة جاهزة تتنسخ.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon is-accent"><svg class="ico" aria-hidden="true"><use href="#ic-chat"/></svg></span>
+          <h3 class="feature-title">محادثة فاكرة سياقك</h3>
+          <p class="feature-text">تقدر ترجع تسأل تاني على نفس الدرس أو نفس المسألة، وهو فاكر اللي فات. المحادثات محفوظة على حسابك، تفتحها من أي جهاز.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#ic-target"/></svg></span>
+          <h3 class="feature-title">تدريب على أي درس</h3>
+          <p class="feature-text">اكتب الموضوع اللي عايز تتقوّى فيه، وهيولّدلك أسئلة اختيار من متعدد بمستوى صفك، ويصحّحها فورًا ويشرح ليه دي صح ودي غلط.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon is-accent"><svg class="ico" aria-hidden="true"><use href="#ic-planner"/></svg></span>
+          <h3 class="feature-title">خطة مذاكرة على وقتك</h3>
+          <p class="feature-text">اختار أيامك وعدد الساعات والمواد، وهيطلعلك جدول أسبوعي واقعي تقدر تطبعه وتعلّقه، بدل خطة مثالية مش هتعملها.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
-<div class="fg-dock" id="fgDock" role="region" data-open="0" data-side="left" data-v="down" aria-label="أدوات سريعة">
- <div class="fg-orb-tilt" id="fgOrbTilt">
-  <div class="fg-orb-flip" id="fgOrbFlip">
-   <button type="button" class="fg-book-hit" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList" aria-label="أدوات سريعة">
-    <span class="fg-book" aria-hidden="true">
-     <span class="fg-book-back"></span>
-     <span class="fg-book-edge"></span>
-     <span class="fg-book-spine"></span>
-     <span class="fg-book-pages"></span>
-     <span class="fg-book-leaf"></span>
-     <span class="fg-book-cover">
-      <span class="fg-book-band"></span>
-      <span class="fg-book-seal"></span>
-      <span class="fg-book-sweep"></span>
-     </span>
-    </span>
-   </button>
-   <div class="fg-orb-face fg-orb-back" id="fgDockList" role="group" aria-label="إجراءات سريعة">
-    <button type="button" class="fg-dock-item" data-fg="voice"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mic"/></svg><span>اتكلم صوتيًا</span></button>
-    <button type="button" class="fg-dock-item" data-fg="ask"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-chat"/></svg><span>اسأل سؤالك</span></button>
-    <button type="button" class="fg-dock-item" data-fg="help"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg><span>مساحة المساعدة</span></button>
-    <button type="button" class="fg-orb-close" aria-label="اقفل الأدوات"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button>
-   </div>
+  <!-- المواد -->
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">المواد</span>
+        <h2 class="section-title">مركّزين على المواد العلمية</h2>
+        <p class="section-sub">بنبدأ باللي الطلبة بيتعثروا فيه أكتر: الرياضيات والعلوم والفيزياء والكيمياء والأحياء — من الصف الأول الابتدائي لحد الثالث الثانوي.</p>
+      </div>
+      <div class="subjects">
+        <span class="subject-pill"><i aria-hidden="true"></i> رياضيات</span>
+        <span class="subject-pill"><i aria-hidden="true"></i> فيزياء</span>
+        <span class="subject-pill"><i aria-hidden="true"></i> كيمياء</span>
+        <span class="subject-pill"><i aria-hidden="true"></i> أحياء</span>
+        <span class="subject-pill"><i aria-hidden="true"></i> علوم</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- عرض الشاشات -->
+  <section class="section-sm">
+    <div class="wrap stack" style="gap:var(--s10)">
+      <div class="showcase">
+        <div class="showcase-copy">
+          <span class="eyebrow">المحادثة</span>
+          <h2 class="section-title">كل حاجة في محادثة واحدة</h2>
+          <p class="section-sub">شرح، تلخيص، حل واجب من صورة، وتدريب — كله في نفس الخيط، وكل حاجة محفوظة في حسابك.</p>
+          <ul class="showcase-list">
+            <li><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> اختار المادة والدرس عشان الشرح يبقى بمستوى منهجك</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> ارفق صورة الواجب وأكمل سؤالك عليها</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> اسمع الرد، انسخه، أو كمّل عليه بسؤال تاني</li>
+          </ul>
+        </div>
+        <div class="showcase-media">
+          <img src="/img/shot-homework.png" alt="شاشة حل الواجب من صورة: المسألة، الخطوات، والإجابة" width="1152" height="900" loading="lazy" />
+        </div>
+      </div>
+      <div class="showcase is-flipped">
+        <div class="showcase-copy">
+          <span class="eyebrow">لوحتك</span>
+          <h2 class="section-title">شايف تقدّمك بالأرقام</h2>
+          <p class="section-sub">سلسلة أيامك، نقاطك، أوسمتك، وخطتك الأسبوعية في مكان واحد — عشان تعرف إنت فين بدل ما تخمّن.</p>
+          <ul class="showcase-list">
+            <li><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> سلسلة استمرارية بتشجّعك تذاكر كل يوم</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> أوسمة بتتفتح لما توصل لهدف حقيقي</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> ترتيبك بين زمايلك في المدرسة أو على مستوى المنصة</li>
+          </ul>
+        </div>
+        <div class="showcase-media">
+          <img src="/img/shot-dash.png" alt="لوحة الطالب: السلسلة، النقاط، الأوسمة، وخطة الأسبوع" width="1152" height="980" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- للمدارس -->
+  <section class="section" id="schools">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">للمدارس والجهات</span>
+        <h2 class="section-title">المنصة مش بس للطالب</h2>
+        <p class="section-sub">لكل حساب لوحة مختلفة: الطالب يشوف تقدّمه، المعلم يشوف اللي محتاج متابعة، المدرسة تشوف الصورة كاملة، وولي الأمر يطمن.</p>
+      </div>
+      <div class="org-grid">
+        <article class="org-card">
+          <svg class="ico" aria-hidden="true"><use href="#ic-school"/></svg>
+          <h3 class="org-title">مسؤول المدرسة</h3>
+          <p class="org-text">عدد المعلمين والطلاب، النشطين النهاردة، ومتوسط السلسلة — من غير جداول إكسل.</p>
+        </article>
+        <article class="org-card">
+          <svg class="ico" aria-hidden="true"><use href="#ic-users"/></svg>
+          <h3 class="org-title">المعلم</h3>
+          <p class="org-text">قائمة طلابه وأداء كل واحد، والطلاب اللي بقالهم أيام من غير نشاط عشان يتابعهم بدري.</p>
+        </article>
+        <article class="org-card">
+          <svg class="ico" aria-hidden="true"><use href="#ic-check-circle"/></svg>
+          <h3 class="org-title">ولي الأمر</h3>
+          <p class="org-text">يربط حساب ابنه بموافقته، ويشوف نشاطه ونقاطه وخطته — من غير ما يدخل بحسابه.</p>
+        </article>
+        <article class="org-card">
+          <svg class="ico" aria-hidden="true"><use href="#ic-ministry"/></svg>
+          <h3 class="org-title">الوزارة</h3>
+          <p class="org-text">نظرة على مستوى الدولة: المدارس، الطلاب، المعلمون، وتوزيع الطلاب على الصفوف.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- سهولة الوصول -->
+  <section class="section-sm" id="a11y">
+    <div class="wrap">
+      <div class="a11y-band">
+        <div>
+          <h2>التعليم حق لكل طالب</h2>
+          <p>المنصة فيها وضع كامل لذوي الإعاقة: تباين عالي، تكبير خط، إيقاف الحركة، مسطرة قراءة، قارئ شاشة، وتحكّم بمفتاح واحد. مش صفحة منفصلة — إعدادات بتشتغل على كل شاشة.</p>
+          <p style="margin-top:var(--s5)"><a class="btn" href="/accessibility">شوف وضع سهولة الوصول</a></p>
+        </div>
+        <div class="a11y-band-list">
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> تباين عالي وتكبير نص</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> تنقّل كامل بالكيبورد</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> إعلانات لقارئ الشاشة</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ic-check"/></svg> مسطرة قراءة ووضع مفتاح واحد</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- أسئلة -->
+  <section class="section" id="faq">
+    <div class="wrap-narrow">
+      <div class="section-head">
+        <span class="eyebrow">أسئلة متكررة</span>
+        <h2 class="section-title">اللي بيتسأل أكتر</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>المنصة مجانية فعلًا؟</summary>
+          <div class="faq-body">أيوه، مجانية بالكامل ومفيش اشتراك ولا كارت ولا نسخة مدفوعة مخفية. هي مبادرة من اتحاد طلاب مدارس محافظة القاهرة مع مؤسسة شباب القادة.</div>
+        </details>
+        <details>
+          <summary>محتاج أنزّل تطبيق؟</summary>
+          <div class="faq-body">لأ. بتفتح الموقع من متصفح الموبايل أو الكمبيوتر. ولو عايز، تقدر تضيفه للشاشة الرئيسية من المتصفح ويشتغل زي التطبيق.</div>
+        </details>
+        <details>
+          <summary>بيحل الواجب ويخلّصني منه؟</summary>
+          <div class="faq-body">بيحل المسألة ويشرح كل خطوة، وده اللي بيفيدك في الامتحان. الهدف إنك تفهم الطريقة وتقدر تحل زيها لوحدك، وبيتدربك عليها بعدها.</div>
+        </details>
+        <details>
+          <summary>الحل بيبقى بمستوى صفي؟</summary>
+          <div class="faq-body">أيوه. لما تختار الصف والمادة والدرس، الشرح بيتبني على نفس المنهج وبمستوى لغتك، وبيستخدم رموز ووحدات صح.</div>
+        </details>
+        <details>
+          <summary>بياناتي ومحادثاتي محفوظة فين؟</summary>
+          <div class="faq-body">محادثاتك محفوظة على حسابك عشان تفتحها من أي جهاز. الصور مش بتتخزّن كاملة — بيتحفظ حجم صغير للمعاينة، وتقدر تستخدم المنصة من غير حساب لو مش عايز.</div>
+        </details>
+        <details>
+          <summary>مدرسة عايزة تشترك؟</summary>
+          <div class="faq-body">حساب "مسؤول مدرسة" بيفتح لوحة المدرسة ويضيف المعلمين والطلاب تحت المدرسة. سجّل حساب مسؤول مدرسة من صفحة الدخول واكتب اسم المدرسة.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- نداء أخير -->
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>ابدأ بسؤال واحد النهاردة</h2>
+        <p>مش محتاج حساب عشان تجرّب. ولو عايز تحفظ محادثاتك وخطتك، اعمل حساب في دقيقة.</p>
+        <button class="btn btn-primary btn-lg" id="ctaStart" type="button">افتح المنصة <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 8.5A4.5 4.5 0 0 0 7.5 8.5c0 2.6 2.3 3.4 3.4 4.9 1 1.3 1 2 1 3"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+        <span class="brand-text"><span class="brand-name">ai <em>teacher</em> hub</span><span class="brand-sub">مدرّسك الذكي</span></span>
+      </a>
+      <p>منصة تعليمية بالذكاء الاصطناعي لطلاب مصر — مبادرة الانطلاقة الرقمية لاتحاد طلاب مدارس محافظة القاهرة، برعاية مؤسسة شباب القادة.</p>
+    </div>
+    <div class="footer-col">
+      <h3>المنصة</h3>
+      <a href="#product">المنتج</a>
+      <a href="#how">إزاي بيشتغل</a>
+      <a href="#schools">للمدارس</a>
+      <a href="/accessibility">سهولة الوصول</a>
+    </div>
+    <div class="footer-col">
+      <h3>الحساب</h3>
+      <button class="btn-ghost" type="button" data-open-auth="login" style="all:unset;cursor:pointer;font-size:var(--t-sm);color:var(--ink-2);padding-block:4px">تسجيل الدخول</button>
+      <button class="btn-ghost" type="button" data-open-auth="register" style="all:unset;cursor:pointer;font-size:var(--t-sm);color:var(--ink-2);padding-block:4px">حساب جديد</button>
+      <a href="#faq">أسئلة متكررة</a>
+    </div>
+    <div class="footer-col">
+      <h3>المبادرة</h3>
+      <span>اتحاد طلاب مدارس القاهرة</span>
+      <span>قادة مدارس الجمهورية</span>
+      <span>مؤسسة شباب القادة</span>
+    </div>
   </div>
- </div>
- <div class="fg-orb-shadow" aria-hidden="true"></div>
+  <div class="footer-bottom">
+    <span>© 2026 AI Teacher Hub — مبادرة الانطلاقة الرقمية</span>
+    <div class="footer-partners">
+      <img src="/logo-su.png" alt="قادة مدارس الجمهورية" />
+      <img src="/logo-csu.png" alt="اتحاد طلاب مدارس القاهرة" />
+      <img src="/logo-ylf.png" alt="مؤسسة شباب القادة" />
+    </div>
+  </div>
+</footer>
+</div><!-- /site -->
+
+<!-- ══════════ التطبيق ══════════ -->
+<div class="app" id="app">
+  <aside class="sidebar" aria-label="تنقل التطبيق">
+    <div class="sidebar-head">
+      <a class="brand" href="#top" data-goto-site>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 8.5A4.5 4.5 0 0 0 7.5 8.5c0 2.6 2.3 3.4 3.4 4.9 1 1.3 1 2 1 3"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+        <span class="brand-text"><span class="brand-name">ai <em>teacher</em> hub</span></span>
+      </a>
+      <button class="btn-icon" id="sidebarCollapse" type="button" aria-label="اقفل القائمة" hidden></button>
+    </div>
+    <button class="btn btn-brand btn-block" id="newThreadBtn" type="button" style="margin-bottom:var(--s3)">
+      <svg class="ico" aria-hidden="true"><use href="#ic-plus"/></svg> محادثة جديدة
+    </button>
+    <nav class="side-nav" aria-label="أقسام">
+      <button class="nav-item is-on" data-view="chat" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-chat"/></svg> المحادثة</button>
+      <button class="nav-item" data-view="plan" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-planner"/></svg> خطتي</button>
+      <button class="nav-item" data-view="dash" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-dash"/></svg> لوحتي</button>
+      <button class="nav-item" data-view="leaderboard" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg> الصدارة</button>
+      <button class="nav-item" data-view="lessons" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-book"/></svg> الدروس</button>
+      <div class="nav-sep" aria-hidden="true"></div>
+      <div class="nav-label">المؤسسات</div>
+      <button class="nav-item" data-view="org" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-school"/></svg> لوحات المدرسة</button>
+      <div class="nav-sep" aria-hidden="true"></div>
+      <button class="nav-item" data-view="settings" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-settings"/></svg> الإعدادات</button>
+      <a class="nav-item" href="/accessibility"><svg class="ico" aria-hidden="true"><use href="#ic-a11y"/></svg> سهولة الوصول</a>
+    </nav>
+    <div class="thread-panel" id="threadPanel">
+      <div class="nav-label">محادثاتك</div>
+      <div class="thread-scroll" id="threadList"></div>
+    </div>
+    <div class="sidebar-foot">
+      <button class="user-chip" id="userChip" type="button">
+        <span class="avatar" id="userAvatar" aria-hidden="true">؟</span>
+        <span class="grow">
+          <span class="user-name" id="userName">زائر</span>
+          <span class="user-role" id="userRole">سجّل دخولك تحفظ شغلك</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="appbar">
+      <a class="brand" href="#top" data-goto-site>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 8.5A4.5 4.5 0 0 0 7.5 8.5c0 2.6 2.3 3.4 3.4 4.9 1 1.3 1 2 1 3"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      </a>
+      <span class="appbar-title" id="appbarTitle">المحادثة</span>
+      <span class="appbar-spacer"></span>
+      <button class="btn btn-quiet btn-sm" id="appbarNew" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-plus"/></svg> جديد</button>
+      <button class="btn-icon" id="appbarUser" type="button" aria-label="الحساب"><svg class="ico" aria-hidden="true"><use href="#ic-users"/></svg></button>
+    </header>
+
+    <main class="view is-on" id="view-chat">
+      <div class="chat-view">
+        <div class="chat-head">
+          <div class="ctx">
+            <button class="chip" id="ctxGrade" type="button">الصف</button>
+            <button class="chip" id="ctxSubject" type="button">المادة</button>
+            <button class="chip" id="ctxLesson" type="button">الدرس</button>
+          </div>
+          <span class="appbar-spacer"></span>
+          <button class="btn btn-ghost btn-sm" id="voiceOpenBtn" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-mic"/></svg> صوتي</button>
+        </div>
+        <div class="chat-scroll" id="chatScroll">
+          <div class="chat-stream" id="chatStream"></div>
+        </div>
+        <div class="composer-wrap" id="threadComposer">
+          <form class="composer" id="chatForm" autocomplete="off">
+            <div id="attachPreview"></div>
+            <label class="sr-only" for="chatInput">اكتب سؤالك</label>
+            <textarea id="chatInput" rows="1" placeholder="اكتب سؤالك… أو ارفق صورة الواجب" maxlength="500"></textarea>
+            <div class="composer-bar">
+              <button class="btn-icon" id="attachBtn" type="button" aria-label="ارفق صورة"><svg class="ico" aria-hidden="true"><use href="#ic-camera"/></svg></button>
+              <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" />
+              <div class="row" id="modeChips" role="group" aria-label="نوع الطلب" style="gap:2px">
+                <button class="mode-chip is-on" type="button" data-mode="explain"><svg class="ico" aria-hidden="true"><use href="#ic-spark"/></svg> اشرح</button>
+                <button class="mode-chip" type="button" data-mode="homework"><svg class="ico" aria-hidden="true"><use href="#ic-camera"/></svg> واجب</button>
+                <button class="mode-chip" type="button" data-mode="practice"><svg class="ico" aria-hidden="true"><use href="#ic-target"/></svg> تدرّب</button>
+              </div>
+              <span class="spacer"></span>
+              <button class="send-btn" id="chatSend" type="submit" aria-label="إرسال"><svg class="ico" aria-hidden="true"><use href="#ic-send"/></svg></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <section class="view" id="view-plan">
+      <div class="view-inner">
+        <div class="view-head">
+          <h1 class="view-title">خطتي الدراسية</h1>
+          <p class="view-sub">اختار أيامك ووقتك، وهنجهزلك جدول أسبوعي تقدر تمشي عليه فعلًا.</p>
+        </div>
+        <form class="card card-pad stack" id="planForm">
+          <div class="field">
+            <span class="label">أيام الأسبوع اللي تقدر تذاكر فيها</span>
+            <div class="row wrap-row" id="planDays" style="gap:8px"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="planHours">كام ساعة تقدر تذاكر في اليوم؟</label>
+            <select class="select" id="planHours">
+              <option value="1">ساعة واحدة</option>
+              <option value="2" selected>ساعتين</option>
+              <option value="3">3 ساعات</option>
+              <option value="4">4 ساعات</option>
+              <option value="5">5 ساعات</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="label">المواد اللي عايز تركّز عليها</span>
+            <div class="row wrap-row" id="planSubjects" style="gap:8px"></div>
+          </div>
+          <div class="field">
+            <span class="label">هدفك من الجدول</span>
+            <div class="row wrap-row" id="planGoal" style="gap:8px">
+              <button class="chip is-on" type="button" data-goal="general">مراجعة مستمرة</button>
+              <button class="chip" type="button" data-goal="exam">امتحان قريب</button>
+              <button class="chip" type="button" data-goal="subject">تقوية مادة</button>
+            </div>
+          </div>
+          <div class="field" id="planExamField" hidden>
+            <label class="label" for="planExam">تاريخ الامتحان (اختياري)</label>
+            <input class="input" type="date" id="planExam" />
+          </div>
+          <p class="form-error" id="planError" role="alert"></p>
+          <div class="row">
+            <button class="btn btn-primary" id="planSubmit" type="submit">جهّز جدولي</button>
+            <span class="hint">الجدول بيتحفظ في حسابك لو مسجّل دخول.</span>
+          </div>
+        </form>
+        <div id="planResult" style="margin-top:var(--s5)"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-dash">
+      <div class="view-inner">
+        <div class="view-head">
+          <h1 class="view-title" id="dashTitle">لوحتي</h1>
+          <p class="view-sub" id="dashSub">كل حاجة عن تقدّمك في مكان واحد.</p>
+        </div>
+        <div id="dashBody"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-leaderboard">
+      <div class="view-inner">
+        <div class="view-head">
+          <h1 class="view-title">الصدارة</h1>
+          <p class="view-sub">ترتيب الطلاب بالنقاط — على مستوى المنصة أو مدرستك.</p>
+        </div>
+        <div class="row" style="margin-bottom:var(--s4)">
+          <div class="seg" id="lbScope">
+            <button class="seg-btn is-on" data-scope="global" type="button">المنصة</button>
+            <button class="seg-btn" data-scope="school" type="button">مدرستي</button>
+          </div>
+        </div>
+        <div id="lbBody"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-lessons">
+      <div class="view-inner view-inner-wide">
+        <div class="view-head">
+          <h1 class="view-title">مكتبة الدروس</h1>
+          <p class="view-sub">اختار صفك ومادتك، واضغط على أي درس تبدأ فيه على طول.</p>
+        </div>
+        <div class="row wrap-row" style="margin-bottom:var(--s4)">
+          <select class="select" id="lessonGrade" style="max-width:220px"></select>
+          <select class="select" id="lessonSubject" style="max-width:220px"></select>
+        </div>
+        <div id="lessonsBody"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-org">
+      <div class="view-inner view-inner-wide">
+        <div class="view-head">
+          <h1 class="view-title">لوحات المدرسة والمؤسسات</h1>
+          <p class="view-sub">كل لوحة بتفتح حسب نوع حسابك: مسؤول مدرسة، معلم، ولي أمر، أو الوزارة.</p>
+        </div>
+        <div class="seg" id="orgTabs" style="margin-bottom:var(--s4)">
+          <button class="seg-btn is-on" data-org="school" type="button">مدرستي</button>
+          <button class="seg-btn" data-org="teacher" type="button">المعلم</button>
+          <button class="seg-btn" data-org="parent" type="button">ولي الأمر</button>
+          <button class="seg-btn" data-org="ministry" type="button">الوزارة</button>
+        </div>
+        <div id="orgBody"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="view-inner">
+        <div class="view-head">
+          <h1 class="view-title">الإعدادات</h1>
+          <p class="view-sub">حسابك، شكل الموقع، وسهولة الوصول — بيشتغل على كل الشاشات.</p>
+        </div>
+        <div id="settingsBody"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="mobile-nav" id="tabBar" aria-label="تنقل سريع">
+    <button class="mnav-btn is-on" data-view="chat" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-chat"/></svg> المحادثة</button>
+    <button class="mnav-btn" data-view="plan" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-planner"/></svg> خطتي</button>
+    <button class="mnav-btn" data-view="dash" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-dash"/></svg> لوحتي</button>
+    <button class="mnav-btn" data-view="leaderboard" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg> الصدارة</button>
+    <button class="mnav-btn" data-view="more" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-more"/></svg> المزيد</button>
+  </nav>
+</div><!-- /app -->
+
+<!-- نافذة الدخول -->
+<div class="dialog" id="authDialog" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="dialog-head">
+      <div>
+        <h2 class="dialog-title" id="authTitle">أهلاً بيك</h2>
+        <p class="dialog-sub" id="authSub">سجّل دخولك تكمّل من مكانك، أو اعمل حساب جديد في دقيقة.</p>
+      </div>
+      <button class="btn-icon" id="authClose" type="button" aria-label="إغلاق"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="seg" style="margin-bottom:var(--s4)">
+      <button class="seg-btn is-on" data-authtab="login" type="button">تسجيل الدخول</button>
+      <button class="seg-btn" data-authtab="register" type="button">حساب جديد</button>
+    </div>
+    <form class="stack" id="loginForm">
+      <div class="field"><label class="label" for="loginEmail">البريد الإلكتروني</label>
+        <input class="input" type="email" id="loginEmail" required autocomplete="username" dir="ltr" /></div>
+      <div class="field"><label class="label" for="loginPassword">كلمة السر</label>
+        <input class="input" type="password" id="loginPassword" required autocomplete="current-password" dir="ltr" /></div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="loginSubmit">دخول</button>
+    </form>
+    <form class="stack" id="registerForm" hidden>
+      <div class="field"><label class="label" for="regName">الاسم كامل</label>
+        <input class="input" type="text" id="regName" required autocomplete="name" /></div>
+      <div class="field"><label class="label" for="regEmail">البريد الإلكتروني</label>
+        <input class="input" type="email" id="regEmail" required autocomplete="username" dir="ltr" /></div>
+      <div class="field"><label class="label" for="regPassword">كلمة السر (6 حروف على الأقل)</label>
+        <input class="input" type="password" id="regPassword" required autocomplete="new-password" dir="ltr" /></div>
+      <div class="field"><label class="label" for="regRole">نوع الحساب</label>
+        <select class="select" id="regRole">
+          <option value="student">طالب</option>
+          <option value="parent">ولي أمر</option>
+          <option value="school_admin">مسؤول مدرسة</option>
+        </select></div>
+      <div class="field" id="regGradeWrap"><label class="label" for="regGrade">الصف الدراسي</label>
+        <select class="select" id="regGrade"></select></div>
+      <div class="field" id="regSchoolWrap" hidden><label class="label" for="regSchoolName">اسم المدرسة</label>
+        <input class="input" type="text" id="regSchoolName" placeholder="اسم المدرسة كامل" /></div>
+      <p class="form-error" id="registerError" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="registerSubmit">إنشاء الحساب</button>
+    </form>
+  </div>
 </div>
 
-<nav class="tabbar" id="tabBar" aria-label="التنقل السريع">
- <button class="tabbar-btn active" data-goto="ask"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ask"/></svg><span>اسأل</span></button>
- <button class="tabbar-btn" data-goto="planner"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-planner"/></svg><span>جدولي</span></button>
- <button class="tabbar-btn" data-goto="dashboard"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-dash"/></svg><span>لوحتي</span></button>
- <button class="tabbar-btn" data-goto="leaderboard"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-trophy"/></svg><span>الصدارة</span></button>
- <button class="tabbar-btn" id="tabBarMore"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-more"/></svg><span>المزيد</span></button>
-</nav>
-<div class="more-sheet hidden" id="moreSheet" role="dialog" aria-modal="true" aria-label="باقي أقسام الموقع">
- <div class="more-sheet-inner">
- <div class="more-sheet-grip" aria-hidden="true"></div>
- <div class="more-sheet-title">باقي الأقسام</div>
- <div class="more-sheet-grid">
- <button class="tabbar-btn" data-goto="school"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-school"/></svg><span>المدرسة</span></button>
- <button class="tabbar-btn" data-goto="teacher"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-teacher"/></svg><span>معلم</span></button>
- <button class="tabbar-btn" data-goto="parent"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-parent"/></svg><span>ولي أمر</span></button>
- <button class="tabbar-btn" data-goto="ministry"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-ministry"/></svg><span>الوزارة</span></button>
- <button class="tabbar-btn" data-goto="lessons"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lessons"/></svg><span>الدروس</span></button>
- <button class="tabbar-btn" data-goto="about"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-award"/></svg><span>المبادرة</span></button>
- <button class="more-sheet-item" id="moreSheetPdf" type="button" data-goto="pdf-soon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-pdf"/></svg><span>PDF والمحادثة</span></button>
- <a class="more-sheet-item" id="moreSheetA11y" href="/accessibility"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-a11y"/></svg><span>ذوي الإعاقة</span></a>
- <button class="more-sheet-item" id="moreSheetAuth"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lock"/></svg><span>دخول / حسابي</span></button>
- </div>
- </div>
+<!-- النافذة الصوتية -->
+<div class="dialog" id="voiceDialog" hidden>
+  <div class="dialog-card voice-card" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
+    <div class="dialog-head">
+      <div>
+        <h2 class="dialog-title" id="voiceTitle">محادثة صوتية</h2>
+        <p class="dialog-sub">اتكلم بدل ما تكتب — وهيرد عليك بصوت.</p>
+      </div>
+      <button class="btn-icon" id="voiceClose" type="button" aria-label="إغلاق"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="voice-log" id="voiceLog"></div>
+    <div class="voice-stage">
+      <button class="voice-mic" id="voiceMic" type="button" aria-label="ابدأ الكلام"><svg class="ico" aria-hidden="true"><use href="#ic-mic"/></svg></button>
+      <p class="voice-status" id="voiceStatus">اضغط على الميكروفون وابدأ الكلام</p>
+    </div>
+  </div>
 </div>
-<script src="/assets/app.min.js" defer></script>
+
+<!-- قائمة الحساب -->
+<div class="menu" id="userMenu" hidden></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="a11yLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="a11y-ruler" id="a11yRuler" aria-hidden="true"></div>
+
+<!-- شاشة الترحيب: الكتاب بينزل على مكانه في الدوك -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="شاشة الترحيب">
+  <div class="welcome-stage">
+    <button type="button" class="welcome-skip" id="welcomeSkip">تخطّي</button>
+    <div class="welcome-book">
+      <span class="fg-book">
+        <span class="fg-book-back"></span>
+        <span class="fg-book-edge"></span>
+        <span class="fg-book-spine"></span>
+        <span class="fg-book-pages"></span>
+        <span class="fg-book-leaf"></span>
+        <span class="fg-book-cover">
+          <span class="fg-book-band"></span>
+          <span class="fg-book-seal"></span>
+          <span class="fg-book-sweep"></span>
+        </span>
+      </span>
+    </div>
+    <div class="welcome-type">
+      <div class="welcome-wordmark">ai <span class="wm-hl">teacher</span> hub</div>
+      <p class="welcome-line">مدرّسك الذكي بين إيديك</p>
+      <span class="welcome-rule"></span>
+    </div>
+  </div>
+</div>
+
+<!-- دوك الكتاب: زي ما هو -->
+<div class="fg-dock" id="fgDock" role="region" data-open="0" data-side="left" data-v="down" aria-label="أدوات سريعة">
+  <div class="fg-orb-tilt" id="fgOrbTilt">
+    <div class="fg-orb-flip" id="fgOrbFlip">
+      <button type="button" class="fg-book-hit" id="fgDockHandle" aria-expanded="false" aria-controls="fgDockList" aria-label="أدوات سريعة">
+        <span class="fg-book" aria-hidden="true">
+          <span class="fg-book-back"></span>
+          <span class="fg-book-edge"></span>
+          <span class="fg-book-spine"></span>
+          <span class="fg-book-pages"></span>
+          <span class="fg-book-leaf"></span>
+          <span class="fg-book-cover">
+            <span class="fg-book-band"></span>
+            <span class="fg-book-seal"></span>
+            <span class="fg-book-sweep"></span>
+          </span>
+        </span>
+      </button>
+      <div class="fg-orb-face fg-orb-back" id="fgDockList" role="group" aria-label="إجراءات سريعة">
+        <button type="button" class="fg-dock-item" data-fg="voice"><svg class="ico" aria-hidden="true"><use href="#ic-mic"/></svg><span>اتكلم صوتيًا</span></button>
+        <button type="button" class="fg-dock-item" data-fg="ask"><svg class="ico" aria-hidden="true"><use href="#ic-chat"/></svg><span>اسأل سؤالك</span></button>
+        <button type="button" class="fg-dock-item" data-fg="help"><svg class="ico" aria-hidden="true"><use href="#ic-a11y"/></svg><span>سهولة الوصول</span></button>
+        <button type="button" class="fg-orb-close" aria-label="اقفل الأدوات"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="fg-orb-shadow" aria-hidden="true"></div>
+</div>
+
 <script src="vendor/katex/katex.min.js" defer></script>
+<script src="/assets/app.min.js" defer></script>
 </body>
 </html>

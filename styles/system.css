@@ -1,481 +1,584 @@
 /* ═══════════════════════════════════════════════════════════════════
-   نظام التصميم v1.0 — طبقة التوكنز (المصدر الوحيد للألوان)
-
-   قبل الملف ده، نفس اللون كان متعرّف في تلات ملفات بقيم متقاربة ومش متطابقة:
-   tokens.css (البالِت القديم: تركواز #0E6E63 ونحاس #D08A4E)، palette-emerald.css،
-   وstyles/tail.css (طبقة هوية d4). الكومبوننتس كانت بتقرا أسماء زي --color-brand
-   و--color-lime، واللي بيفوز هو آخر ملف في ترتيب الـ cascade، فالقيمة النهائية كانت
-   محصلة ترتيب ملفات مش قرار تصميم.
-
-   من هنا: الدرجات بتتعرّف مرة واحدة بأسماء عائلات (lime / orange / neutral)،
-   والأسماء القديمة بتتحوّل عليها بمتغير واحد. لو الدرجة اتغيّرت، بتتغيّر في سطر واحد
-   وبس، وكل الشاشات بتمشي وراها.
-
-   المرجع: شيت «ai teacher hub — نظام التصميم v1.0» المعتمد في 8 ديسمبر 2026.
-   الملف ده ألوان بس: ما بيمسّش أي عنصر ولا بيغيّر أي مقاس. التايب والمسافات
-   والمكوّنات بييجوا في الباتشات اللي بعده.
+   AI Teacher Hub — نظام التصميم
+   ملف واحد: توكِنز، أساس، ومكوّنات. كل شاشة بتستهلك من هنا، ومفيش شاشة
+   بتكتب لون أو مسافة بالأرقام. العربي من غير letter-spacing في أي مكان.
    ═══════════════════════════════════════════════════════════════════ */
 
-:root{
-  /* ── الليموني: الهوية والإبراز. مش لون نص على ورق. ── */
-  --color-lime-50:  #F7FEE0;
-  --color-lime-100: #EEFCC4;
-  --color-lime-200: #E2F89B;
-  --color-lime-300: #D6F56F;
-  --color-lime-400: #C9F24D;   /* الدرجة اللي على الموقع */
-  --color-lime-500: #B2DB2B;
-  --color-lime-600: #8FB41D;
-  --color-lime-700: #6B8A16;
-  --color-lime-800: #47600F;
-  --color-lime-900: #2C3D00;   /* أي نص فوق ليموني */
+/* ── 1. التوكِنز ─────────────────────────────────────────────────── */
+:root {
+  /* الخط */
+  --font-ui: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-math: "STIX Two Text", "Cairo", Georgia, serif;
 
-  /* ── البرتقالي: الأفعال واللمعة. 700 هو لون الأفعال (5.56:1 على الأبيض)،
-        و500 للزينة بس (2.6:1 مع الأبيض، فما بيشيلش نص أبيض أبدًا). ── */
-  --color-orange-50:  #FFF4EC;
-  --color-orange-100: #FFE4D1;
-  --color-orange-200: #FFC8A6;
-  --color-orange-300: #FFA875;
-  --color-orange-400: #FF8C4F;
-  --color-orange-500: #FF7A33;
-  --color-orange-600: #E45C14;
-  --color-orange-700: #B4440F;
-  --color-orange-800: #8A340B;
-  --color-orange-900: #5E2407;
-  --color-orange-950: #3B1606;   /* غامق أكتر من كده بيتحوّل بُني، مفيد لآخر تدرّج */
+  /* مقياس الحجم */
+  --t-display: clamp(1.95rem, 3.9vw, 3.15rem);
+  --t-h1: clamp(1.7rem, 2.9vw, 2.35rem);
+  --t-h2: clamp(1.32rem, 2.1vw, 1.7rem);
+  --t-h3: 1.1rem;
+  --t-body: 1rem;
+  --t-sm: 0.9rem;
+  --t-xs: 0.8rem;
+  --t-2xs: 0.72rem;
 
-  /* ── الحياد الدافي: النص والأسطح. مش رمادي بارد. ── */
-  --color-neutral-950: #141712;
-  --color-neutral-900: #191C18;
-  --color-neutral-800: #2A2924;
-  --color-neutral-700: #3F3D37;
-  --color-neutral-600: #5A5850;
-  --color-neutral-500: #6E6C63;
-  --color-neutral-400: #A8A69B;
-  --color-neutral-300: #D2D0C5;
-  --color-neutral-200: #E6E4DB;
-  --color-neutral-100: #F4F4EE;
-  --color-neutral-50:  #FBFBF6;
-  --color-neutral-0:   #FFFFFF;
+  /* ارتفاع السطر: العربي محتاج نفَس */
+  --lh-display: 1.2;
+  --lh-title: 1.45;
+  --lh-body: 1.85;
+  --lh-tight: 1.3;
 
-  /* ═══ الأدوار ═══
-     الأسماء القديمة بتفضل زي ما هي عشان كل الكومبوننتس اللي بتقراها تكمل شغالة،
-     بس قيمتها بقت إشارة للعائلة. مفيش hex في أي كومبوننت من هنا ورايح. */
+  /* الأوزان */
+  --w-reg: 400;
+  --w-med: 600;
+  --w-bold: 700;
+  --w-black: 800;
 
-  /* الورق والحبر */
-  --color-bg:            var(--color-neutral-0);
-  --color-surface:       var(--color-neutral-0);
-  --color-surface-2:     var(--color-neutral-50);
-  --color-paper-bright:  var(--color-neutral-0);
+  /* المسافات: مضاعفات 4 */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
+  --s9: 56px; --s10: 72px; --s11: 96px; --s12: 128px;
 
-  --color-ink-0:         var(--color-neutral-950);
-  --color-ink-1:         var(--color-neutral-900);
-  --color-ink-2:         var(--color-neutral-800);
-  --color-ink-3:         var(--color-neutral-700);
-  --color-ink-soft:      var(--color-neutral-600);
-  --color-ink-mid:       var(--color-neutral-800);
-  --color-ink-neutral:   var(--color-neutral-700);
+  /* الحواف */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
+  --r-xl: 28px; --r-pill: 999px;
 
-  /* الفعل: البرتقالي الغامق */
-  --color-brand:         var(--color-orange-700);
-  --color-brand-deep:    var(--color-orange-800);
-  --color-brand-deeper:  var(--color-orange-900);
-  --color-on-brand:      #FFFFFF;
+  /* اللون */
+  --paper: #FCFBF7;
+  --paper-2: #F4F1E8;
+  --surface: #FFFFFF;
+  --surface-2: #F7F5EF;
+  --ink: #0B1F1A;
+  --ink-2: #2C463F;
+  --ink-3: #5E736C;
+  --ink-4: #849791;
+  --line: #E5E0D4;
+  --line-2: #D3CCBA;
 
-  /* اللمعة: البرتقالي الفاتح */
-  --color-copper:        var(--color-orange-500);
-  --color-copper-deep:   var(--color-orange-700);
-  --color-copper-soft:   var(--color-orange-200);
-  --color-copper-tint:   rgba(255,122,51,.16);
-  --color-copper-ink:    var(--color-orange-900);
-  --color-copper-ink-2:  var(--color-orange-800);
+  --brand: #0E6E63;
+  --brand-deep: #06423A;
+  --brand-ink: #0B4A41;
+  --brand-tint: #E8F2EF;
+  --brand-tint-2: #D6E8E3;
 
-  /* الاختيار والتظليل: الليموني */
-  --color-lime:          var(--color-lime-400);
-  --color-lime-tint:     var(--color-lime-100);
-  --color-lime-ink:      var(--color-lime-900);
-  --color-brand-tint:    rgba(201,242,77,.42);
+  --accent: #DD5F27;
+  --accent-deep: #A8410F;
+  --accent-tint: #FDEEE6;
 
-  /* الخطوط والحدود */
-  --color-border:        var(--color-neutral-200);
-  --color-border-strong: var(--color-neutral-300);
-  --color-sand-line:     var(--color-neutral-200);
-  --color-rule:          rgba(25,28,24,.10);
-  --color-rule-faint:    rgba(25,28,24,.05);
-  --color-focus:         #8A340B;
+  --ok: #1B7A4B;
+  --ok-tint: #E6F5EC;
+  --warn: #9A6400;
+  --warn-tint: #FCF1DC;
+  --err: #B02A22;
+  --err-tint: #FBEAE8;
 
-  /* أسماء قديمة لسه الكومبوننتس بتقراها — كلها بتشاور على نفس العائلات */
-  --txt-1: var(--color-neutral-900);
-  --txt-2: var(--color-neutral-600);
-  --txt-3: var(--color-neutral-500);
-  --txt-d: #FFFFFF;
-  --teal-text: var(--color-lime-900);
-  --bg-card: var(--color-neutral-0);
-  --br: var(--color-neutral-200);
-  --br-hi: var(--color-neutral-300);
-  --ink-d: var(--color-neutral-900);
-  --ink-m: var(--color-neutral-800);
-  --ink-l: var(--color-neutral-600);
-  --ink-xl: var(--color-neutral-100);
-  --ink-g: rgba(25,28,24,.14);
-  --sand-d: var(--color-orange-800);
-  --sand-m: var(--color-orange-700);
-  --sand-l: var(--color-lime-400);
-  --sand-xl: var(--color-lime-100);
-  --sand-g: rgba(201,242,77,.28);
-  --accent: var(--color-orange-700);
-  --accent-deep: var(--color-orange-800);
-  --emerald: var(--color-orange-700);
-  --emerald-deep: var(--color-orange-800);
-  --emerald-mid: var(--color-orange-700);
-  --a11y-accent: var(--color-orange-800);
+  --on-brand: #FFFFFF;
+  --focus: #A8410F;
+
+  /* الظل */
+  --sh-1: 0 1px 2px rgba(11, 31, 26, .06), 0 1px 1px rgba(11, 31, 26, .04);
+  --sh-2: 0 6px 20px rgba(11, 31, 26, .07), 0 2px 6px rgba(11, 31, 26, .05);
+  --sh-3: 0 24px 64px rgba(11, 31, 26, .13), 0 6px 18px rgba(11, 31, 26, .07);
+  --sh-brand: 0 10px 28px rgba(14, 110, 99, .18);
+
+  /* الحركة */
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 300ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* القياسات */
+  --wrap: 1180px;
+  --wrap-narrow: 760px;
+  --header-h: 68px;
+  --sidebar-w: 288px;
+  --ring: 0 0 0 3px rgba(168, 65, 15, .35);
 }
 
-/* ── الوضع عالي التباين: بيغلب أي إعادة تعريف قبله، فبنتأكد إنه بيفضل شغال
-      بعد ما الطبقة دي بقت آخر حاجة في الـ cascade. القيم بقت من الحبر مش
-      من التركواز القديم. ── */
-@media (prefers-contrast:high){
-  :root{
-    --br: rgba(25,28,24,.55);
-    --br-hi: rgba(25,28,24,.85);
-    --color-border: var(--color-neutral-400);
-    --color-border-strong: var(--color-neutral-500);
-    --color-ink-soft: var(--color-neutral-700);
-    --color-rule: rgba(25,28,24,.22);
+/* ── 2. أساس ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  font-weight: var(--w-reg);
+  color: var(--ink);
+  background: var(--paper);
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5 {
+  margin: 0;
+  font-weight: var(--w-black);
+  line-height: var(--lh-title);
+  letter-spacing: normal;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+img, svg, video { max-width: 100%; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+::selection { background: var(--brand-tint-2); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  z-index: 200;
+  padding: 10px 18px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: #fff;
+  font-weight: var(--w-bold);
+  transition: top var(--t-base) var(--ease);
+}
+.skip-link:focus { top: 12px; text-decoration: none; }
+
+.ico { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ico-fill { fill: currentColor; stroke: none; }
+
+/* ── 3. تخطيط ────────────────────────────────────────────────────── */
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--s5); }
+.wrap-narrow { width: 100%; max-width: var(--wrap-narrow); margin-inline: auto; padding-inline: var(--s5); }
+.stack { display: grid; gap: var(--s4); }
+.row { display: flex; align-items: center; gap: var(--s3); }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.wrap-row { flex-wrap: wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.center { text-align: center; }
+
+/* ── 4. أزرار ────────────────────────────────────────────────────── */
+.btn {
+  --btn-bg: var(--surface);
+  --btn-fg: var(--ink);
+  --btn-bd: var(--line-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--btn-bd);
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: var(--w-bold);
+  font-size: var(--t-sm);
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { text-decoration: none; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn[disabled], .btn[aria-disabled="true"] {
+  opacity: .55; cursor: not-allowed; transform: none;
+}
+.btn .ico { width: 1.15em; height: 1.15em; }
+
+.btn-primary {
+  --btn-bg: var(--accent); --btn-fg: #fff; --btn-bd: var(--accent);
+  box-shadow: 0 6px 18px rgba(221, 95, 39, .24);
+}
+.btn-primary:hover { --btn-bg: var(--accent-deep); --btn-bd: var(--accent-deep); }
+
+.btn-brand { --btn-bg: var(--brand); --btn-fg: #fff; --btn-bd: var(--brand); }
+.btn-brand:hover { --btn-bg: var(--brand-deep); --btn-bd: var(--brand-deep); }
+
+.btn-ink { --btn-bg: var(--ink); --btn-fg: #fff; --btn-bd: var(--ink); }
+.btn-ink:hover { --btn-bg: var(--brand-deep); --btn-bd: var(--brand-deep); }
+
+.btn-ghost { --btn-bg: transparent; --btn-bd: transparent; --btn-fg: var(--ink-2); }
+.btn-ghost:hover { --btn-bg: var(--paper-2); --btn-fg: var(--ink); }
+
+.btn-outline { --btn-bg: transparent; --btn-bd: var(--line-2); --btn-fg: var(--ink); }
+.btn-outline:hover { --btn-bg: var(--surface); --btn-bd: var(--ink-4); }
+
+.btn-quiet { --btn-bg: var(--surface-2); --btn-bd: var(--line); --btn-fg: var(--ink-2); }
+.btn-quiet:hover { --btn-bg: var(--paper-2); }
+
+.btn-danger { --btn-bg: var(--err-tint); --btn-bd: #F0C9C4; --btn-fg: var(--err); }
+.btn-danger:hover { --btn-bg: #F7DAD6; }
+
+.btn-lg { min-height: 54px; padding: 14px 30px; font-size: 1.02rem; }
+.btn-sm { min-height: 36px; padding: 7px 14px; font-size: var(--t-xs); }
+.btn-block { width: 100%; }
+
+.btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--r-pill);
+  background: transparent; color: var(--ink-3); cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.btn-icon:hover { background: var(--paper-2); color: var(--ink); }
+.btn-icon .ico { width: 20px; height: 20px; }
+
+/* ── 5. حقول ─────────────────────────────────────────────────────── */
+.field { display: grid; gap: 6px; }
+.label { font-size: var(--t-sm); font-weight: var(--w-bold); color: var(--ink-2); }
+.hint { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.6; }
+
+.input, .select, .textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-body);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
+.input::placeholder, .textarea::placeholder { color: var(--ink-4); }
+.input:focus, .select:focus, .textarea:focus {
+  outline: none; border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(14, 110, 99, .16);
+}
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.2 1.6 6 6.4 10.8 1.6' fill='none' stroke='%235E736C' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 14px center;
+  background-size: 12px;
+  padding-inline-start: 38px;
+}
+.input[aria-invalid="true"], .textarea[aria-invalid="true"] {
+  border-color: var(--err); box-shadow: 0 0 0 3px var(--err-tint);
+}
+.form-error {
+  display: none;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--err-tint);
+  color: var(--err);
+  font-size: var(--t-sm);
+  font-weight: var(--w-med);
+}
+.form-error.is-on { display: block; }
+
+/* ── 6. كروت وأسطح ──────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+}
+.card-pad { padding: var(--s6); }
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.card-title { font-size: var(--t-h3); font-weight: var(--w-bold); }
+.card-body { padding: var(--s5); }
+.panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s4); }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: var(--t-xs); font-weight: var(--w-bold);
+  color: var(--brand); text-transform: none;
+}
+.eyebrow::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); flex: none;
+}
+
+.section { padding-block: var(--s11); }
+.section-sm { padding-block: var(--s9); }
+.section-head { display: grid; gap: var(--s3); margin-bottom: var(--s8); max-width: 640px; }
+.section-title { font-size: var(--t-h1); }
+.section-sub { color: var(--ink-3); font-size: 1.02rem; line-height: 1.75; }
+
+/* ── 7. شرائح وشارات ────────────────────────────────────────────── */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-xs); font-weight: var(--w-med);
+  cursor: pointer;
+  transition: all var(--t-fast) var(--ease);
+}
+.chip:hover { border-color: var(--ink-4); }
+.chip.is-on {
+  background: var(--brand-tint); border-color: var(--brand); color: var(--brand-ink);
+  font-weight: var(--w-bold);
+}
+.chip.is-on::before { content: "✓"; font-size: .9em; }
+.chip-static { cursor: default; }
+.chip-static:hover { border-color: var(--line-2); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  color: var(--ink-3);
+  font-size: var(--t-2xs); font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.badge-brand { background: var(--brand-tint); color: var(--brand-ink); }
+.badge-accent { background: var(--accent-tint); color: var(--accent-deep); }
+.badge-ok { background: var(--ok-tint); color: var(--ok); }
+.badge-warn { background: var(--warn-tint); color: var(--warn); }
+.badge-err { background: var(--err-tint); color: var(--err); }
+
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; flex: none;
+  border-radius: 50%;
+  background: var(--brand-tint); color: var(--brand-ink);
+  font-weight: var(--w-black); font-size: .95rem;
+}
+.avatar-lg { width: 52px; height: 52px; font-size: 1.15rem; }
+
+/* ── 8. إحصائيات ────────────────────────────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); }
+.stat {
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.stat-num { display: block; font-size: 1.85rem; font-weight: var(--w-black); line-height: 1.15; color: var(--ink); }
+.stat-lbl { display: block; margin-top: 2px; font-size: var(--t-xs); color: var(--ink-3); }
+
+/* ── 9. جداول ───────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; border-radius: var(--r-md); border: 1px solid var(--line); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.table th, .table td { padding: 12px 16px; text-align: start; border-bottom: 1px solid var(--line); }
+.table thead th { background: var(--surface-2); font-weight: var(--w-bold); color: var(--ink-2); font-size: var(--t-xs); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: var(--paper); }
+
+/* ── 10. حالات: تحميل، فاضي، خطأ ────────────────────────────────── */
+.spinner {
+  width: 22px; height: 22px; flex: none;
+  border: 2.5px solid var(--brand-tint-2);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 720ms linear infinite;
+}
+.spinner-lg { width: 34px; height: 34px; border-width: 3px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.skeleton {
+  border-radius: var(--r-sm);
+  background: linear-gradient(100deg, var(--paper-2) 30%, #EFEBE0 50%, var(--paper-2) 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+@keyframes shimmer { to { background-position: -220% 0; } }
+.sk-line { height: 12px; margin-block: 8px; }
+.sk-line.w-60 { width: 60%; } .sk-line.w-40 { width: 40%; } .sk-line.w-80 { width: 80%; }
+
+.state {
+  display: grid; justify-items: center; gap: var(--s3);
+  padding: var(--s8) var(--s5);
+  text-align: center;
+  color: var(--ink-3);
+}
+.state-title { font-weight: var(--w-bold); color: var(--ink); font-size: 1.02rem; }
+.state-sub { font-size: var(--t-sm); max-width: 44ch; }
+.state-icon {
+  display: grid; place-items: center;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--brand-tint); color: var(--brand);
+}
+.state-icon .ico { width: 26px; height: 26px; }
+.state-err .state-icon { background: var(--err-tint); color: var(--err); }
+
+/* ── 11. تنبيه عائم ─────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  inset-inline: 0;
+  top: calc(var(--header-h) + 10px);
+  margin-inline: auto;
+  width: max-content;
+  max-width: min(92vw, 480px);
+  padding: 12px 20px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--t-sm); font-weight: var(--w-med);
+  box-shadow: var(--sh-3);
+  opacity: 0; transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease);
+  z-index: 120;
+}
+.toast.is-on { opacity: 1; transform: translateY(0); }
+.toast.is-err { background: var(--err); }
+.toast.is-ok { background: var(--ok); }
+
+/* ── 12. نافذة ──────────────────────────────────────────────────── */
+.dialog {
+  position: fixed; inset: 0; z-index: 130;
+  display: grid; place-items: center;
+  padding: var(--s4);
+  background: rgba(11, 31, 26, .48);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease);
+}
+.dialog.is-on { opacity: 1; }
+.dialog-card {
+  width: 100%; max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-3);
+  padding: var(--s7);
+  transform: translateY(12px) scale(.99);
+  transition: transform var(--t-slow) var(--ease-out);
+}
+.dialog.is-on .dialog-card { transform: none; }
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s5); }
+.dialog-title { font-size: 1.32rem; font-weight: var(--w-black); }
+.dialog-sub { font-size: var(--t-sm); color: var(--ink-3); margin-top: 4px; }
+
+/* ── 13. بروزة نص الإجابة (prose) ───────────────────────────────── */
+.prose { font-size: var(--t-body); line-height: var(--lh-body); color: var(--ink); }
+.prose > * + * { margin-top: var(--s3); }
+.prose h3 {
+  font-size: 1.08rem; font-weight: var(--w-black); color: var(--brand-ink);
+  margin-top: var(--s5); padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.prose h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.prose p { margin: 0; }
+.prose ul, .prose ol { padding-inline-start: 22px; display: grid; gap: 6px; }
+.prose li::marker { color: var(--brand); }
+.prose strong { font-weight: var(--w-black); color: var(--ink); }
+.prose blockquote {
+  margin: 0; padding: 10px 16px;
+  border-inline-start: 3px solid var(--brand-tint-2);
+  background: var(--surface-2); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--ink-2);
+}
+.prose hr { border: 0; border-top: 1px solid var(--line); margin-block: var(--s4); }
+.prose .math-block {
+  display: block;
+  font-family: var(--font-math); font-size: 1.15rem;
+  padding: 12px 16px; background: var(--surface-2);
+  border-radius: var(--r-sm); border: 1px solid var(--line);
+  overflow-x: auto; text-align: center;
+}
+.prose code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; background: var(--paper-2); padding: 1px 6px; border-radius: var(--r-xs); direction: ltr; display: inline-block; }
+.prose pre { direction: ltr; text-align: left; background: var(--ink); color: #E9EFEC; padding: 14px 16px; border-radius: var(--r-md); overflow-x: auto; font-size: .85rem; line-height: 1.6; }
+.prose pre code { background: none; padding: 0; color: inherit; }
+.prose .answer-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.prose .answer-table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.prose .answer-table th, .prose .answer-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: start; }
+.prose .answer-table th { background: var(--surface-2); font-weight: var(--w-bold); }
+.prose .katex { font-size: 1.05em; direction: ltr; unicode-bidi: isolate; }
+/* المعادلة جوه سطر عربي: لازم تتعزل كوحدة واحدة، وإلا الحروف بتتقلب */
+.prose .math-inline, .prose .math-plain { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.prose .katex-display { direction: ltr; unicode-bidi: isolate; }
+.prose .math-block { direction: ltr; unicode-bidi: isolate; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 4px; }
+.prose [dir="ltr"] { unicode-bidi: isolate; }
+
+/* ── 14. تقسيم (segmented) ─────────────────────────────────────── */
+.seg {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.seg-btn {
+  border: 0; background: transparent; color: var(--ink-3);
+  padding: 7px 16px; border-radius: var(--r-pill);
+  font-size: var(--t-xs); font-weight: var(--w-bold); cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.seg-btn.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1); }
+
+/* ── 15. تفضيلات الوصول: مستويات خط، تباين، حركة ───────────────── */
+html[data-fontlevel="1"] { font-size: 17.5px; }
+html[data-fontlevel="2"] { font-size: 19.5px; }
+
+html.a11y-contrast {
+  --paper: #FFFFFF; --paper-2: #FFFFFF; --surface: #FFFFFF; --surface-2: #FFFFFF;
+  --ink: #000000; --ink-2: #000000; --ink-3: #1A1A1A; --ink-4: #333333;
+  --line: #000000; --line-2: #000000;
+  --brand: #00453C; --brand-deep: #000000; --brand-ink: #00332C;
+  --brand-tint: #FFFFFF; --brand-tint-2: #000000;
+  --accent: #8A340B; --accent-deep: #5E2407; --accent-tint: #FFFFFF;
+  --sh-1: none; --sh-2: none; --sh-3: none; --sh-brand: none;
+}
+html.a11y-contrast .btn { border-width: 2px; }
+html.a11y-contrast .card, html.a11y-contrast .stat, html.a11y-contrast .panel { border-width: 2px; }
+html.a11y-contrast .badge { border: 1px solid #000; }
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   02 — التايب: مقياس واحد، والليبل الصغير بقى مقاس واحد
-
-   المشكلة اللي اتقاست على الشاشات: الليبل الصغير كان بيطلع بخمس مقاسات
-   مختلفة على نفس الشاشة (11.2 / 11.52 / 11.84 / 12.48 / 13.12)، لأن كل ملف
-   كان بيكتب مقاسه بـ rem وبـ !important. الفرق بينهم مش باين لوحده، بس
-   الصفوف اللي جنب بعض بتبان مش مستوية.
-
-   عنوان الصفحة كان بالفعل مقاس واحد (32.8px على 364 وعلى الديسكتوب) في
-   الخمس شاشات، فما اتغيّرش: اتكتب هنا كتوكن عشان يفضل مقاس واحد.
-
-   الباتش ده مقاسات وارتفاعات سطور بس. مفيش لون ولا مسافة اتغيّرت.
-   ═══════════════════════════════════════════════════════════════════ */
-
-:root{
-  --type-page:   2.05rem;    /* 32.8px — عنوان صفحة */
-  --type-hero:   2.2rem;     /* 35.2px — عنوان جوه كارت ملوّن */
-  --type-stat:   1.875rem;   /* 30px — رقم إحصائية */
-  --type-title:  1.125rem;   /* 18px — عنوان كارت */
-  --type-label:  .75rem;     /* 12px — ليبل صغير */
-  --type-body-s: .84375rem;  /* 13.5px — نص صغير / ليبل فورم */
-  --lh-tight: 1.2;
-  --lh-title: 1.35;
-  --lh-body:  1.85;
+/* مسطرة القراءة */
+.a11y-ruler {
+  position: fixed; inset-inline: 0; height: 44px; z-index: 110;
+  background: rgba(221, 95, 39, .12);
+  border-block: 2px solid rgba(221, 95, 39, .45);
+  pointer-events: none;
+  display: none;
 }
+html.a11y-ruler-on .a11y-ruler { display: block; }
 
-/* الليبل الصغير: مقاس واحد لكل الأماكن اللي بتقوم بنفس الدور */
-.card-label,
-.dstat-label,
-.badge-title,
-.ministry-grade-label,
-.my-rank-title{
-  font-size: var(--type-label) !important;
-  line-height: var(--lh-title) !important;
-}
-
-/* ليبل الفورم في الجدول: أعلى درجة من الليبل، لأنه بيعنون مجموعة اختيارات */
-.planner-label{
-  font-size: var(--type-body-s) !important;
-  line-height: var(--lh-title) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   03 — اللون: التركواز القديم خرج خلاص
-
-   البالِت القديم (تركواز #0E6E63) لسه بيسرّب على 7 أسطح ظاهرة، وكلها
-   اتلقيت بمسح الشاشات السبع في المتصفح (لون خلفية/تدرّج ظاهر)، مش بالقراءة
-   في الملفات: تلات تدرّجات (الهيرو، بار الصفوف، تقدّم الوسام) وأربع خلفيات
-   مسطّحة (أيقونة النشاط، شيب عدد الأوسمة، مارك الأسئلة الفاضي، صفّك في الصدارة).
-
-   القاعدة اللي اتحكم بيها: الليموني = اختيار وإبراز، والبرتقالي = فعل.
-   فكل التظليلات دي بقت ليموني بشفافية، والهيرو بقي برتقالي غامق من غير
-   أي أخضر في آخره.
-   ═══════════════════════════════════════════════════════════════════ */
-
-/* الهيرو: كان بينتهي بـ #083F3A (تركواز) فبيبان في الركن تدرّج أخضر موحّل */
-.hero::before{
-  background:linear-gradient(158deg,
-    var(--color-orange-700) 0%,
-    var(--color-orange-900) 58%,
-    var(--color-orange-950) 100%) !important;
-  border-color:rgba(255,200,166,.26) !important;
-  box-shadow:0 34px 70px -46px rgba(59,22,6,.85),
-             0 2px 4px rgba(59,22,6,.14),
-             inset 0 1px 0 rgba(255,255,255,.09) !important;
-}
-.hero-badge{
-  border-color:rgba(255,200,166,.42) !important;
-  color:var(--color-orange-200) !important;
-}
-.hero-desc{color:rgba(255,255,255,.88) !important}
-
-/* بار توزيع الصفوف: كان برتقالي ← تركواز */
-.ministry-grade-bar-wrap{background:var(--color-neutral-100) !important}
-.ministry-grade-bar{
-  background:linear-gradient(90deg,var(--color-lime-500),var(--color-lime-400)) !important;
-}
-
-/* تقدّم الوسام: كان تركواز 30% */
-.badge-progress{
-  background-color:var(--color-neutral-100) !important;
-  background-image:linear-gradient(var(--color-lime),var(--color-lime)) !important;
-  color:var(--color-lime-ink) !important;
-}
-
-/* التظليلات المسطّحة */
-.dash-activity-icon{background:rgba(201,242,77,.34) !important}
-.badges-count-chip{background:rgba(201,242,77,.34) !important;border-color:rgba(201,242,77,.55) !important}
-.th-empty-mark{background:rgba(201,242,77,.30) !important}
-.leaderboard-row.top1.is-me{background:rgba(201,242,77,.22) !important}
-
-/* ═══════════════════════════════════════════════════════════════════
-   04 — المكوّنات: الاختيار ليموني، والحقل من غير الشارة الغريبة
-
-   (أ) شيبس الاختيار: يوم الأسبوع، الهدف، والمادة كانوا تلات مظاهر مختلفة —
-       الجدول كان بيلوّن المختار بحبر غامق، والهدف كان بيلوّنه برتقالي متدرّج.
-       الشيت المعتمد بيقول الليموني = اختيار، فبقوا واحد.
-   (ب) الحقل المنسدل في الجدول: كان فيه دايرة رملية صغيرة جوا الحقل على الشمال
-       فيها رقم الخطوة "2" (من تسلسل 1 2 3 بتاع أول دقيقة) وبيلزق فيها سهم
-       المتصفح، فبتقرا كأنها رمز غلط. الجدول مش تسلسل مرقّم، فالشارة اتشالت
-       من كارت الجدول بس ومساحة الحشو رجعت طبيعية. تسلسل 1 2 3 في تبويب
-       «اسأل» زي ما هو.
-   (ج) كارت الإحصائية: وزارة/مدرسة كانوا بيلوّنوا أول كارت برتقالي كامل،
-       ولوحة الطالب بيلوّنوا الرقم بس على كارت أبيض. البرتقالي بيتقرا كزر،
-       فاتوحّد الشكل على: كارت أبيض + مربّع رقم ليموني.
-   ═══════════════════════════════════════════════════════════════════ */
-
-/* (أ) الاختيار */
-.day-pill.active,
-.goal-pill.active{
-  background:var(--color-lime) !important;
-  border-color:var(--color-lime-600) !important;
-  color:var(--color-lime-ink) !important;
-  box-shadow:0 2px 8px -4px rgba(44,61,0,.45) !important;
-}
-.day-pill.active:hover,
-.goal-pill.active:hover{color:var(--color-lime-ink) !important}
-
-/* (ب) الحقل المنسدل في كارت الجدول */
-#plannerFormCard .select-wrap::before{display:none !important}
-#plannerFormCard .select-wrap .selector{padding-inline-end:14px !important}
-
-/* (ج) كارت الإحصائية الأول: كارت أبيض + مربّع رقم ليموني، في كل اللوحات */
-#ministryContent .dashboard-stats-grid .dstat-card:first-child,
-#schoolContent .dashboard-stats-grid .dstat-card:first-child{
-  background:var(--color-surface) !important;
-  border-color:var(--color-border) !important;
-  box-shadow:var(--elev-1) !important;
-}
-#ministryContent .dashboard-stats-grid .dstat-card:first-child .dstat-num,
-#schoolContent .dashboard-stats-grid .dstat-card:first-child .dstat-num{
-  background:var(--color-lime) !important;
-  color:var(--color-lime-ink) !important;
-  border-radius:var(--radius-sm) !important;
-}
-#ministryContent .dashboard-stats-grid .dstat-card:first-child .dstat-label,
-#schoolContent .dashboard-stats-grid .dstat-card:first-child .dstat-label{
-  color:var(--color-ink-soft) !important; opacity:1 !important;
-}
-
-/* (د) كلمة الإبراز في الهيرو: كانت برتقالي فاتح #FF7A33 على بُني غامق.
-   المقاس اتقاس من الصورة: 2.6:1 على أول التدرّج و3.4:1 على آخره، وتحت
-   4.5:1. الليموني هو لون الإبراز في الهوية (زي «teacher» في الوورد مارك)،
-   ونفس الكلمة بيه بقت 5.3:1 → 6.9:1. */
-.hero-title .gradient-text{
-  background:none !important;
-  -webkit-text-fill-color:var(--color-lime) !important;
-  color:var(--color-lime) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   05 — شريط أوضاع السؤال في «اسأل»
-
-   الشرايط الخمسة بتتسع في 364 وفي 320 من غير أي تمرير (اتقاس: 296px من
-   340px متاحة)، بس الـ JS كان بيحطّ كلاس fade-left/fade-right على الصف
-   على طول، فقناع الـ 26px كان بيعتّم أول شريط وآخر شريط ويخلّيهم يبانوا
-   مقصوصين. القناع اتشال من الصف ده؛ الصف لسه overflow-x:auto لو احتاج.
-
-   والشريط النشط كان بياخد برتقالي غامق + نص أبيض — ده فعل، والاختيار ليموني
-   زي باقي الشيبس. وحدود الشريط كانت أخضر قديم 18%.
-   ═══════════════════════════════════════════════════════════════════ */
-
-.composer .action-buttons.th-modes{
-  -webkit-mask-image:none !important;
-  mask-image:none !important;
-}
-.composer .action-btn{border-color:var(--color-border-strong) !important}
-.composer .action-btn.active-btn{
-  background:var(--color-lime) !important;
-  border-color:var(--color-lime-600) !important;
-  color:var(--color-lime-ink) !important;
-}
-.composer .action-btn.active-btn .btn-text{color:var(--color-lime-ink) !important}
-
-/* ═══════════════════════════════════════════════════════════════════
-   06 — البادج ما بيقعدش فوق العنوان، والمفتاح المقسّم اختياره ليموني
-
-   (أ) الهيرو: البادج والعنوان كانوا بيتلاقوا في لوحة المعلم. السبب مقاس
-       في المتصفح: html.fg-3d .hero-title{transform:translate3d(0,0,54px)}
-       بيدفع العنوان ناحية الكاميرا جوه هيرو preserve-3d، فالصندوق بيتوسّع
-       لفوق ولحد ما يغطّي البادج — الفرق كان -37.8px على 364 و-22.6px على
-       1440. في لوحة الوزارة نفس القاعدة كانت بتسيب -1.5px، يعني لمسة.
-       الحل: العنوان بيرجع لمساره الطبيعي (مفيش دفع 3D عليه)، والبادج بياخد
-       10px تحته. قاعدة واحدة للتلات هيروز (المعلم/الوزارة/الترحيب).
-       العمق اللي كان جاي من الدفع ده لسه موجود في باقي عناصر fg-3d.
-
-   (ب) مفتاح «عام / مدرستي» في الصدارة: الناحية المختارة بقت ليموني زي كل
-       اختيار تاني في النظام، مش برتقالي.
-   ═══════════════════════════════════════════════════════════════════ */
-
-.hero-title{
-  transform:none !important;
-  translate:none !important;
-}
-.hero-badge{margin-bottom:10px !important}
-
-.leaderboard-scope-toggle .voice-lang-btn.active{
-  background:var(--color-lime) !important;
-  border-color:var(--color-lime-600) !important;
-  color:var(--color-lime-ink) !important;
-}
-.leaderboard-scope-toggle .voice-lang-btn.active .ico{color:var(--color-lime-ink) !important}
-
-/* ═══════════════════════════════════════════════════════════════════
-   07 — كارت الإحصائية الأول في لوحة المعلم كمان
-
-   الباتش 04 وحّد الوزارة والمدرسة بس، ولوحة المعلم اتسابت على حالها:
-   surfaces.css بيلوّن أول كارت var(--accent) في أي لوحة، فالمعلم فضل
-   بلوك برتقالي كامل وده بيقرا كزر. دلوقتي التلات لوحات اللي فيها شبكة
-   إحصائيات (المعلم/المدرسة/الوزارة) بنفس الشكل: كارت أبيض + مربّع رقم
-   ليموني. لوحة الطالب كانت أبيض أصلاً من screens2.css، فما اتلمستش.
-   ═══════════════════════════════════════════════════════════════════ */
-
-#teacherContent .dashboard-stats-grid .dstat-card:first-child{
-  background:var(--color-surface) !important;
-  border-color:var(--color-border) !important;
-  box-shadow:var(--elev-1) !important;
-}
-#teacherContent .dashboard-stats-grid .dstat-card:first-child .dstat-num{
-  background:var(--color-lime) !important;
-  color:var(--color-lime-ink) !important;
-  border-radius:var(--radius-sm) !important;
-}
-#teacherContent .dashboard-stats-grid .dstat-card:first-child .dstat-label{
-  color:var(--color-ink-soft) !important; opacity:1 !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   08 — صفوف «محتاجين متابعة» على الموبايل
-
-   الصف كان flex بتلات حتت (أفاتار، نص، شارة) والسطر التاني كان جملة واحدة
-   فيها الصف والنشاط والواجب والاختبار مفصولة بـ«·». على 364 العمود اللي
-   فاضل للنص كان بيعصر الجملة، فالكلام كان بينزل كلمة كلمة (الصف / الثاني /
-   الثانوي / 0 / نشاط ...) — أسوأ من أي مشكلة لون في الشاشة دي.
-
-   الحل: السطر اتقسّم في script.js لأربع سبانات (الصف، النشاط، الواجب،
-   الاختبار) — نفس الشكل بالظبط على الديسكتوب لأنه inline. وعلى الموبايل
-   بقى grid: أفاتار + اسم في سطر، والسطر اللي تحته بيتلفّ بين الأجزاء بس
-   (كل جزء ما بيتقسّمش)، والشارة بتاخد سطر لوحدها تحت. مفيش أي جزء بيزنق
-   نص. القاعدة على اللوحتين اللي بيستخدموا نفس الصف (المعلم والمدرسة).
-   ═══════════════════════════════════════════════════════════════════ */
-
-@media (max-width:599.98px){
-  #teacherContent .school-person-row,
-  #schoolContent .school-person-row{
-    display:grid !important;
-    grid-template-columns:auto minmax(0,1fr) !important;
-    align-items:start !important;
-    column-gap:10px !important;
-    row-gap:8px !important;
-  }
-  #teacherContent .school-person-avatar,
-  #schoolContent .school-person-avatar{grid-column:1;grid-row:1}
-  #teacherContent .school-person-body,
-  #schoolContent .school-person-body{grid-column:2;grid-row:1;min-width:0}
-  #teacherContent .school-person-name,
-  #schoolContent .school-person-name{overflow-wrap:anywhere}
-  #teacherContent .school-person-sub,
-  #schoolContent .school-person-sub{
-    display:flex !important;
-    flex-wrap:wrap !important;
-    column-gap:10px !important;
-    row-gap:3px !important;
-    margin-top:3px !important;
-  }
-  #teacherContent .school-person-sub > span,
-  #schoolContent .school-person-sub > span{white-space:nowrap}
-  #teacherContent .school-person-streak,
-  #schoolContent .school-person-streak{
-    grid-column:1/-1;grid-row:2;
-    justify-self:start;
-    white-space:nowrap;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   design-01 — أنصاف الأقطار والمقياس الطباعي والظلال، زي ما الشيت مطبوع
-
-   تلات حاجات الشيت بيحددها بدقة وكانت لسه بقيم تانية في الكود:
-   أنصاف الأقطار (10/14/18/22 مش 12/16/20/24)، والمقياس الطباعي فوق الليبل
-   (عنوان صفحة 34/800، عنوان كارت 18/700، إحصائية 30/800، قسم 21/700)،
-   والظلال الأربعة.
-
-   الظل في الشيت مفصول عن الحد: العيّنة فيها box-shadow وborder 1px مع بعض،
-   فالتوكنز هنا بتاخد الظل من الشيت وبتسيب حلقة الحد 1px زي ما هي — يعني
-   الشكل اللي في الشيت بالظبط، مش ظل من غير حد.
-
-   الليموني سايبه #C9F24D زي ما اشتغل على الموقع (الشيت مطبوع C9F240).
-   ═══════════════════════════════════════════════════════════════════ */
-
-:root{
-  /* المقياس الطباعي فوق الليبل */
-  --type-page:    34px;   /* display-1 · Baloo 800 · 1.2 */
-  --type-hero:    34px;
-  --type-section: 21px;   /* display-3 · Baloo 700 · 1.3 */
-  --type-card:    18px;   /* title · Cairo 700 */
-  --type-stat:    30px;   /* stat · Baloo 800 */
-
-  /* الظلال الأربعة */
-  --elev-1: 0 1px 2px rgba(25,28,24,.06), 0 0 0 1px var(--color-border);
-  --elev-2: 0 6px 16px rgba(25,28,24,.08), 0 0 0 1px var(--color-border);
-  --elev-3: 0 16px 40px rgba(25,28,24,.14), 0 0 0 1px var(--color-border);
-  --elev-4: 0 -6px 24px rgba(25,28,24,.10), 0 0 0 1px var(--color-border);
-}
-
-/* عنوان الصفحة: 34px · 800 · 1.2 — كان 32.8px بوزن 300 (خفيف) */
-.dash-greet-title,
-.pl-greet-title,
-.lb-greet-title,
-.app-greet-title{
-  font-size: var(--type-page) !important;
-  font-weight: 800 !important;
-  line-height: 1.2 !important;
-}
-
-/* عنوان الكارت والقسم */
-.card-title{font-size: var(--type-card) !important; font-weight: 700 !important}
-.card-header h2,
-.card-header h3{font-size: var(--type-section) !important; font-weight: 700 !important}
-
-/* رقم الإحصائية: 30px · 800 */
-.dstat-num{font-size: var(--type-stat) !important; font-weight: 800 !important; line-height: 1.15 !important}
-
-/* الظلال: الأربعة بقت من الشيت */
-.card,
-.dstat-card{box-shadow: var(--elev-1) !important}
-
-/* مفتاح «تسجيل الدخول / حساب جديد» في نافذة الدخول: نفس قاعدة مفتاح
-   الصدارة — الناحية المختارة ليموني. كان برتقالي، فبقى عندنا نفس المكوّن
-   بلونين على موقع واحد. */
-.auth-tab.active{
-  background:var(--color-lime) !important;
-  border-color:var(--color-lime-600) !important;
-  color:var(--color-lime-ink) !important;
+/* ── 16. طباعة ─────────────────────────────────────────────────── */
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
 }

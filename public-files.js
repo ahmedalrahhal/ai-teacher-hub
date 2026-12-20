@@ -8,7 +8,7 @@ const FILES = [
   'favicon.ico', 'favicon.svg', 'apple-touch-icon.png',
   'logo-csu.png', 'logo-su.png', 'logo-ylf.png'
 ];
-const DIRS = ['assets', 'fonts', 'vendor/katex', 'video'];
+const DIRS = ['assets', 'fonts', 'vendor/katex', 'video', 'img'];
 
 /* urlPath بيجي من Express (متفكوك الترميز). مفيش تطبيع هنا: أي ".." أو "\" أو فرق حروف كبيرة/صغيرة = مش مسموح */
 function isPublic(urlPath) {

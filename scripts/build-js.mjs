@@ -34,15 +34,17 @@ const OUT = 'assets/app.min.js';
 
 /** The order the <script> tags appeared in index.html. Load bearing. */
 const SOURCES = [
-  'a11y-sync.js',
-  'script.js',
-  'first-minute.js',
-  'thread.js',
-  'header.js',
+  'js/format.js',
+  'js/core.js',
+  'js/chat.js',
+  'js/plan.js',
+  'js/dash.js',
+  'js/org.js',
+  'js/lessons.js',
+  'js/settings.js',
+  'js/voice.js',
+  'js/shell.js',
   'welcome.js',
-  'depth.js',
-  'motion.js',
-  'floaters.js',
   'motion-fg.js',
 ];
 
