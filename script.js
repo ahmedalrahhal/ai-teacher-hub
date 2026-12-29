@@ -1,6 +1,5 @@
 /* ============================================================
    AI TEACHER HUB — script.js
-   قادة مدارس الجمهورية × CSU × YLF
    ============================================================ */
 
 // ── PARTICLES ──────────────────────────────────────────────────
@@ -904,7 +903,7 @@ function renderStudyPlan(plan) {
     <div class="plan-table-wrap">
       <div class="plan-print-head">
         <h1>الجدول الدراسي الأسبوعي</h1>
-        <p>AI Teacher Hub — اتحاد طلاب مدارس محافظة القاهرة · ${escapeHtml(printDate)}</p>
+        <p>AI Teacher Hub · ${escapeHtml(printDate)}</p>
       </div>
       <table class="plan-table">
         <caption>الجدول الدراسي الأسبوعي: الوقت والمادة والمهمة</caption>
@@ -2955,7 +2954,7 @@ document.addEventListener('keydown', e=>{
 // ── 17. INIT ──────────────────────────────────────────────────
 setUIState('empty');
 if('speechSynthesis' in window) ensureVoicesLoaded(); // نبدأ تحميل الأصوات بدري من فتح الصفحة
-console.log('%c  AI Teacher Hub – قادة مدارس الجمهورية ','background:#2552be;color:#fff;font-size:14px;padding:8px 16px;border-radius:8px;');
+console.log('%c  AI Teacher Hub ','background:#2552be;color:#fff;font-size:14px;padding:8px 16px;border-radius:8px;');
 
 /* ══════════════════════════════════════════════════════════════
    18. إضافات سهولة الوصول: تباين عالي، تباعد نص، تقليل حركة
