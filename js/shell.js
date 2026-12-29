@@ -185,6 +185,22 @@
     ATH.showSite();
   }
 
+  /* ── مفيش نت ──
+     الشريط بيظهر بس لما المتصفح يقول إن الشبكة راحت، وبينزل لوحده أول ما ترجع.
+     مفيش أي حاجة بتتعطّل: اللي مفتوح بيفضل شغال، والطلبات بتفشل بنفس رسايلها. */
+  function wireOffline() {
+    var bar = document.getElementById('offlineBar');
+    if (!bar) return;
+    var sync = function () {
+      var off = navigator.onLine === false;
+      bar.hidden = !off;
+      document.documentElement.classList.toggle('is-offline', off);
+    };
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    sync();
+  }
+
   function boot() {
     ATH.loadA11y();
     ATH.initChat();
@@ -203,8 +219,13 @@
       if (st.user) ATH.refreshThreadList();
     });
 
+    wireOffline();
     window.addEventListener('hashchange', route);
     route();
+
+    /* KaTeX بعد ما أول رسمة تخلص، مش قبلها */
+    if (window.requestIdleCallback) requestIdleCallback(function () { ATH.loadKatex(); }, { timeout: 2500 });
+    else setTimeout(function () { ATH.loadKatex(); }, 1600);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

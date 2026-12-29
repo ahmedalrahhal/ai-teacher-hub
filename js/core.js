@@ -179,6 +179,23 @@
     if (location.hash !== hash) history.replaceState(null, '', hash);
     var run = ATH.views && ATH.views[view];
     if (run) { try { run(opts); } catch (e) { console.error(e); } }
+    if (view === 'chat') ATH.loadKatex();
+    try { document.dispatchEvent(new CustomEvent('ath:view', { detail: view })); } catch (e) {}
+  };
+
+  /* KaTeX 78KB مش لازمة أول ما الصفحة تفتح. كانت script في index.html، يعني كل
+     زائر للصفحة التعريفية كان بينزّلها قبل ما يشوف حاجة. بقت بتتحمّل لما الصفحة
+     تهدى أو أول ما المحادثة تفتح. لو ما وصلتش، format.js بيرجع لنص عادي. */
+  var katexState = 0;
+  ATH.loadKatex = function () {
+    if (katexState) return;
+    katexState = 1;
+    var s = document.createElement('script');
+    s.src = '/vendor/katex/katex.min.js';
+    s.async = true;
+    s.onload = function () { katexState = 2; };
+    s.onerror = function () { katexState = 0; };
+    document.head.appendChild(s);
   };
 
   /* ── شيت «المزيد»: وجهات التطبيق اللي مش في التاب بار ── */

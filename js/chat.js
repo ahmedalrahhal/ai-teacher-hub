@@ -239,6 +239,30 @@
     return wrap;
   }
 
+  /* الرد اللي فشل: بيفضل في الشات مع زرار «جرّب تاني» بدل ما يختفي. قبل كده
+     كان بيتمسح وبس toast بيعدّي، فسؤال الطالب يفضل معلّق من غير تفسير ولا طريقة
+     يكمّل بيها غير إنه يكتبه تاني. */
+  function errorBlock(msg, onRetry) {
+    var wrap = ATH.el('div', { class: 'msg msg-ai' });
+    wrap.innerHTML = '<div class="ai-head">' +
+      '<span class="ai-avatar is-err" aria-hidden="true"><svg class="ico"><use href="#ic-warn"/></svg></span>' +
+      '<span class="ai-name">الرد ما وصلش</span></div>' +
+      '<div class="ai-body"><div class="msg-error" role="alert">' +
+      '<p class="msg-error-t"></p>' +
+      '<p class="msg-error-s">سؤالك لسه هنا. جرّب تاني ومش هتكتبه من الأول.</p>' +
+      '<div class="msg-error-a"></div></div></div>';
+    wrap.querySelector('.msg-error-t').textContent = msg;
+    var b = ATH.el('button', { class: 'btn btn-primary btn-sm', type: 'button' });
+    b.textContent = 'جرّب تاني';
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      b.textContent = 'بحاول…';
+      if (onRetry) onRetry();
+    });
+    wrap.querySelector('.msg-error-a').appendChild(b);
+    return wrap;
+  }
+
   function ensureThread() {
     if (st.threadId) return Promise.resolve(st.threadId);
     return ATH.api('/api/thread/start', { method: 'POST', body: {} }).then(function (d) {
@@ -255,7 +279,34 @@
     }).catch(function () {});
   }
 
-  function sendExplain(question, image) {
+  /* المسار الواحد للإرسال: الفورم وزرار «جرّب تاني» بينادوا عليه هو نفسه،
+     فإعادة المحاولة مش نسخة تانية من الكود. */
+  function runSend() {
+    var l = st.lastSend;
+    if (!l || st.busy) return;
+    setBusy(true);
+    var done = function () { setBusy(false); if (ATH.refreshThreadList) ATH.refreshThreadList(); };
+    var fail = function (err) {
+      var p = $('#pendingMsg');
+      if (p) p.remove();
+      var off = navigator.onLine === false;
+      var msg = off ? 'مفيش نت دلوقتي، فالرد مش قادر يوصل.'
+        : ((err && err.message) ? err.message : 'حصل خطأ وأنا بجهّز الرد.');
+      streamEl().appendChild(errorBlock(msg, function () { runSend(); }));
+      scrollBottom(true);
+      ATH.toast(off ? 'مفيش نت — جرّب تاني لما الشبكة ترجع' : 'مش قادر أكمّل الرد', 'error');
+      ATH.announce('حصل خطأ في الرد');
+      done();
+    };
+    ensureThread().then(function () {
+      if (l.mode === 'practice') return practiceStart(l.text || 'مراجعة').then(done, fail);
+      return sendExplain(l.text, l.image, l.mode).then(done, fail);
+    });
+  }
+
+  function sendExplain(question, image, modeIn) {
+    var mode = modeIn || st.mode;
+    ATH.loadKatex();
     var stream = streamEl();
     var stream0 = stream;
     var pending = pendingBlock();
@@ -265,7 +316,7 @@
     var acc = '';
     var body = {
       question: question,
-      mode: st.mode === 'practice' ? 'explain' : (st.mode === 'homework' ? 'homework' : 'explain'),
+      mode: mode === 'practice' ? 'explain' : (mode === 'homework' ? 'homework' : 'explain'),
       lesson: st.lesson,
       thread_id: st.threadId,
       lang: 'ar'
@@ -617,8 +668,8 @@
       if (mode === 'homework' && !st.image) { ATH.toast('حل الواجب محتاج صورة — اضغط على الكاميرا'); $('#imageInput').click(); return; }
 
       st.lastQuestion = text || 'صورة الواجب';
-      setBusy(true);
       var image = st.image;
+      st.lastSend = { text: text, image: image, mode: mode };
       st.turns.push({ role: 'user', text: text, mode: mode, image: image ? { thumb: image.thumb } : null, created_at: new Date().toISOString() });
       input.value = '';
       input.style.height = 'auto';
@@ -627,19 +678,7 @@
       renderAll();
       scrollBottom(true);
 
-      var done = function () { setBusy(false); if (ATH.refreshThreadList) ATH.refreshThreadList(); };
-      var fail = function (err) {
-        var p = $('#pendingMsg');
-        if (p) p.remove();
-        ATH.toast(err && err.message ? err.message : 'حصل خطأ، جرّب تاني', 'error');
-        ATH.announce('حصل خطأ في الرد');
-        done();
-      };
-
-      ensureThread().then(function () {
-        if (mode === 'practice') return practiceStart(text || 'مراجعة').then(done, fail);
-        return sendExplain(text, image).then(done, fail);
-      });
+      runSend();
     });
 
     $('#ctxGrade').addEventListener('click', openCtx);
