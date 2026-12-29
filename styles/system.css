@@ -567,15 +567,17 @@ html.a11y-reduce-motion *::after {
   }
 }
 
-/* مسطرة القراءة */
-.a11y-ruler {
+/* مسطرة القراءة — مقصورة على عنصر المسطرة نفسه.
+   قبل كده كانت .a11y-ruler لوحدها، وده كان بيصطاد <html class="a11y-ruler">
+   كمان، فلما المفتاح يتشغّل الصفحة كلها كانت تختفي. */
+div.a11y-ruler {
   position: fixed; inset-inline: 0; height: 44px; z-index: 110;
   background: rgba(221, 95, 39, .12);
   border-block: 2px solid rgba(221, 95, 39, .45);
   pointer-events: none;
   display: none;
 }
-html.a11y-ruler-on .a11y-ruler { display: block; }
+html.a11y-ruler-on div.a11y-ruler { display: block; }
 
 /* ── 16. طباعة ─────────────────────────────────────────────────── */
 @media print {
