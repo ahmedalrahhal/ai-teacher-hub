@@ -48,6 +48,7 @@ const BUNDLES = [
       /* نفس نظام التصميم بتاع الموقع، وبعده ستايل الصفحة اللي بيوصّل .acc-* عليه */
       'styles/system.css',
       'styles/accessibility-page.css',
+      'styles/flows.css',
     ],
   },
 ];

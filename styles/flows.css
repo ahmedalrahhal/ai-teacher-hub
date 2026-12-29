@@ -1,0 +1,93 @@
+/* شاشتان جديدتان في جزء الإعاقة: إعداد ولي الأمر، والمساعد الصوتي.
+   بيستخدموا متغيّرات نظام التصميم بتاع الموقع عشان يمشوا مع باقي الصفحة. */
+
+/* ── بطاقة الدخول ── */
+.acc-tools{display:flex; flex-wrap:wrap; gap:.6rem; margin:.4rem 0 .2rem}
+.acc-tools .acc-sample-btn{flex:1 1 auto; min-height:56px; text-align:center}
+html.a11y-tap .acc-tools .acc-sample-btn{min-height:64px}
+
+/* ── ورقة الإعداد ── */
+.onb-sheet{position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9000; display:grid; align-items:end; justify-items:center;
+  background:rgba(8,16,30,.55); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
+.onb-sheet[hidden]{display:none !important}
+.onb-box{width:min(560px,100%); max-height:88vh; overflow:auto; background:var(--surface,#fff);
+  color:var(--ink,#0B1729); border-radius:22px 22px 0 0; padding:1.1rem 1.15rem calc(1.15rem + env(safe-area-inset-bottom));
+  box-shadow:0 -20px 60px -30px rgba(0,0,0,.6)}
+@media (min-width:768px){ .onb-sheet{align-items:center} .onb-box{border-radius:22px; padding:1.4rem 1.5rem} }
+.onb-head{display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.7rem}
+.onb-head h2{margin:0; font-size:1.1rem; font-weight:900}
+.onb-x{min-width:48px; min-height:48px; border-radius:12px; border:2px solid var(--line,#D6DEEA);
+  background:var(--surface,#fff); color:inherit; font-size:20px; font-weight:900; cursor:pointer}
+html.a11y-tap .onb-x{min-width:60px; min-height:60px}
+.onb-lbl{display:block; font-weight:900; font-size:.95rem; margin:.2rem 0 .45rem}
+.onb-text{width:100%; min-height:96px; padding:.7rem .8rem; border-radius:14px; font:inherit; font-size:1rem;
+  border:2px solid var(--line,#D6DEEA); background:var(--surface,#fff); color:inherit; resize:vertical}
+.onb-chips{display:flex; flex-wrap:wrap; gap:.4rem; margin:.55rem 0 .2rem}
+.onb-chip{border:1.5px solid var(--line,#D6DEEA); background:var(--surface-2,#EEF2F8); color:inherit;
+  border-radius:999px; padding:.45rem .7rem; font:inherit; font-size:.84rem; font-weight:800; cursor:pointer; min-height:44px}
+.onb-q{margin:.9rem 0 0}
+.onb-q p{font-weight:900; font-size:.92rem; margin:0 0 .4rem}
+.onb-opts{display:grid; gap:.4rem}
+.onb-opt{text-align:start; padding:.7rem .8rem; border-radius:14px; border:2px solid var(--line,#D6DEEA);
+  background:var(--surface,#fff); color:inherit; font:inherit; font-size:.94rem; font-weight:700; cursor:pointer; min-height:52px}
+.onb-opt[aria-pressed="true"]{border-color:var(--accent,#1D4ED8); box-shadow:0 0 0 3px var(--accent-tint,#DDE7FF)}
+html.a11y-tap .onb-opt{min-height:64px}
+.onb-foot{display:flex; gap:.5rem; margin-top:1rem; flex-wrap:wrap}
+.onb-btn{flex:1 1 auto; min-height:54px; border-radius:14px; border:2px solid var(--line,#D6DEEA);
+  background:var(--surface,#fff); color:inherit; font:inherit; font-weight:900; cursor:pointer}
+.onb-btn.onb-primary{background:var(--brand,#0B1729); border-color:var(--brand,#0B1729); color:#fff}
+.onb-btn[disabled]{background:var(--surface-2,#EEF2F8); color:var(--ink-3,#5A6472); cursor:default}
+html.a11y-tap .onb-btn{min-height:64px}
+.onb-read{background:var(--surface-2,#EEF2F8); border-radius:16px; padding:.85rem .95rem; font-size:.96rem; line-height:1.75}
+.onb-setup{list-style:none; margin:.8rem 0 0; padding:0; display:grid; gap:.45rem}
+.onb-setup li{display:flex; align-items:center; gap:.6rem; font-size:.94rem; font-weight:800; color:var(--ink-3,#5A6472)}
+.onb-setup li .onb-tick{width:26px; height:26px; border-radius:50%; border:2px solid var(--line,#D6DEEA);
+  display:grid; place-items:center; font-size:14px; color:transparent; flex:0 0 auto}
+.onb-setup li.done{color:inherit}
+.onb-setup li.done .onb-tick{background:#0B6B52; border-color:#0B6B52; color:#fff}
+.onb-live{margin:.6rem 0 0; font-size:.82rem; color:var(--ink-3,#5A6472); min-height:1.2em}
+
+/* ── شاشة المساعد ── */
+.talk-screen{position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9100; background:#081120; color:#fff; display:grid;
+  grid-template-rows:auto 1fr auto; padding:calc(.9rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom))}
+.talk-screen[hidden]{display:none !important}
+.talk-head{display:flex; align-items:center; justify-content:space-between; gap:.6rem}
+.talk-head h2{margin:0; font-size:1.05rem; font-weight:900; color:#fff}
+.talk-x{min-width:48px; min-height:48px; border-radius:12px; background:rgba(255,255,255,.12);
+  border:2px solid rgba(255,255,255,.5); color:#fff; font-size:20px; font-weight:900; cursor:pointer}
+html.a11y-tap .talk-x{min-width:60px; min-height:60px}
+.talk-mid{display:grid; place-items:center; gap:1rem; padding:1rem 0}
+.talk-ptt{width:180px; height:180px; border-radius:50%; border:3px solid rgba(255,255,255,.6);
+  background:radial-gradient(circle at 50% 40%, #1D4ED8, #0B1729 75%); color:#fff; font:inherit;
+  font-weight:900; font-size:1rem; line-height:1.2; cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:.1rem; padding:0 .7rem; text-align:center;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.25)}
+.talk-ptt > span[aria-hidden]{font-size:1.45rem; line-height:1}
+.talk-ptt small{font-size:.7rem; font-weight:800; color:rgba(255,255,255,.85)}
+.talk-ptt.is-live{border-color:#FBBF24; box-shadow:0 0 0 10px rgba(251,191,36,.18), 0 30px 70px -30px rgba(0,0,0,.9)}
+html.a11y-tap .talk-ptt{width:210px; height:210px; font-size:1.1rem}
+@media (max-width:419.98px){ .talk-ptt{width:164px; height:164px} }
+.talk-state{margin:0; text-align:center; font-size:.95rem; font-weight:800; color:rgba(255,255,255,.92); min-height:1.6em}
+.talk-log{width:100%; max-width:44rem; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16);
+  border-radius:16px; padding:.85rem .95rem; font-size:.95rem; line-height:1.75; min-height:5rem; color:#fff; max-height:34vh; overflow:auto}
+.talk-log p{margin:0 0 .5rem}
+.talk-log .talk-q{color:#BFD3FF; font-weight:800}
+.talk-log .talk-a{color:#fff}
+.talk-log .talk-src{color:rgba(255,255,255,.72); font-size:.82rem; font-weight:800}
+.talk-foot{display:grid; gap:.5rem}
+.talk-fb{display:grid; gap:.45rem}
+.talk-fb[hidden]{display:none !important}
+.talk-lbl{font-size:.85rem; font-weight:800; color:rgba(255,255,255,.9)}
+.talk-fb input{width:100%; min-height:52px; border-radius:14px; border:2px solid rgba(255,255,255,.5);
+  background:rgba(255,255,255,.1); color:#fff; font:inherit; font-size:1rem; padding:0 .8rem}
+.talk-fb input::placeholder{color:rgba(255,255,255,.65)}
+.talk-btn{min-height:52px; border-radius:14px; border:2px solid rgba(255,255,255,.5);
+  background:rgba(255,255,255,.12); color:#fff; font:inherit; font-weight:900; font-size:.95rem; cursor:pointer; padding:0 1rem}
+html.a11y-tap .talk-btn,html.a11y-tap .talk-fb input{min-height:64px}
+.talk-aim-bar{position:fixed; inset-inline:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:9200;
+  display:flex; align-items:center; justify-content:space-between; gap:.6rem; background:#0B1729; color:#fff;
+  border-radius:16px; padding:.6rem .8rem; font-weight:800; font-size:.88rem}
+.talk-aim-bar[hidden]{display:none !important}
+.talk-aim-bar .talk-btn{background:#fff; color:#0B1729; border-color:#fff; min-height:46px}
+.talk-aim-target{outline:3px solid #FBBF24 !important; outline-offset:3px; border-radius:8px}
+html.a11y-contrast .talk-aim-target{outline-color:#FFD400 !important}
