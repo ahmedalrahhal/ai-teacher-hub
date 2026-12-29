@@ -81,6 +81,16 @@
         }
         return data;
       });
+    }).catch(function (err) {
+      /* fetch نفسه بيفشل من غير رد (النت واقف أو السيرفر مش موجود)، وساعتها
+         رسالة المتصفح إنجليزي ("Failed to fetch"). بنحوّلها لعربي هنا مرة واحدة
+         بدل ما كل شاشة تعرض نص إنجليزي. */
+      if (err && err.status) throw err;
+      var e = new Error(navigator.onLine === false
+        ? 'مفيش نت دلوقتي. جرّب تاني أول ما الاتصال يرجع.'
+        : 'مش قادر أوصل للسيرفر. جرّب تاني بعد شوية.');
+      e.network = true;
+      throw e;
     });
   };
 

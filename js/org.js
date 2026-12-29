@@ -109,10 +109,11 @@
       }));
       host.appendChild(peopleCard('الطلاب', (d.students || []).slice(0, 40), function (s) {
         var row = ATH.el('div', { class: 'list-row' });
+        /* «6 يوم» لوحدها كانت مش مفهومة: مين 6 يوم؟ بقى مكتوب جنب الصف إنها سلسلة متتالية */
         row.innerHTML = '<span class="avatar">' + esc((s.full_name || '؟').charAt(0)) + '</span>' +
           '<div class="grow"><div class="list-title">' + esc(s.full_name || '—') + '</div>' +
-          '<div class="list-sub">' + esc(GRADE_AR[Number(s.grade)] || '') + '</div></div>' +
-          '<span class="list-num">' + (s.current_streak || 0) + ' يوم</span>';
+          '<div class="list-sub">' + esc(GRADE_AR[Number(s.grade)] || '') +
+          (s.current_streak ? ' · ' + s.current_streak + ' يوم متتالي' : '') + '</div></div>';
         return row;
       }));
     }).catch(function (e) { errorBox(host, e, function () { school(); }); });
