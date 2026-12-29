@@ -5,6 +5,7 @@
 
 const FILES = [
   'index.html', 'accessibility.html', 'accessibility.js', 'a11y-sync.js',
+  'js/a11y-onboarding.js', 'js/a11y-talk.js',
   'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'
 ];
 const DIRS = ['assets', 'fonts', 'vendor/katex', 'video', 'img'];
