@@ -80,13 +80,18 @@
     var phone = vw() < 900;
     var rightX = Math.max(EDGE, vw() - SIZE - EDGE);
     return {
-      minX: phone ? rightX : EDGE,
+      minX: EDGE,
       maxX: rightX,
       minY: 62,
       maxY: Math.max(62, Math.min(tabTop(), composerTop()) - SIZE - GAP)
     };
   }
   function place(x, y) {
+    /* أي مكان برّه الصندوق المسموح (تحت الشاشة مثلًا، لو القياس سبق رسم التاب بار)
+       بيتردّ جوه. من غير ده الكتاب كان بيفضل مستخبي تحت الشاشة. */
+    var b = limits();
+    x = clamp(x, b.minX, b.maxX);
+    y = clamp(y, b.minY, b.maxY);
     orb.x = x; orb.y = y;
     dock.style.setProperty('--fg-ox', x.toFixed(1) + 'px');
     dock.style.setProperty('--fg-oy', y.toFixed(1) + 'px');
@@ -99,10 +104,11 @@
     } catch (e) {}
   }
 
-  /* البيت الافتراضي: يمين الشاشة في نصها */
+  /* البيت الافتراضي: الركن اليمين تحت، في الشريط الفاضي فوق التاب بار.
+     (كان نص الشاشة، وكان بيقعد فوق الكروت على الموبايل والتاب في كل شاشة) */
   function homePlace() {
-    var b = limits();
-    place(b.maxX, Math.round((b.minY + b.maxY) / 2));
+    var h = homeSpot();
+    place(h.x, h.y);
     orb.w = vw();
   }
   /* المكان المحفوظ بيتحترم بس لو العرض اللي اتخزن عليه قريب من العرض الحالي.
@@ -204,45 +210,84 @@
   }
 
   /* ── الكتاب ميقفش على محتوى ──
-     الكروت هنا محتوى، والكتاب مساعد عايم، فمكانه تحت البلوك (أو فوقه لو مفيش
-     مكان تحته) وجوّه الشاشة. ده مش تعديل في فيزياء السحب ولا الزنبرك: المكان
-     بيتصحّح بس لما الكتاب يبقى متداخل مع البلوك فعلاً.
-     البلوكات دي هي اللي فيها كلام حقيقي للطالب: كروت الاقتراحات في الحالة
-     الفاضية، والفوتر اللي فيه كروت الشراكة تحت آخر إجابة. المستطيلات بتتقاس
-     من الصفحة نفسها كل مرة، مفيش رقم ثابت ولا حاجة مربوطة بعرض معيّن. */
-  var CONTENT_SEL = ['.th-empty .th-starters', '.footer'];
-  function contentRects() {
-    var out = [], i, j;
-    for (i = 0; i < CONTENT_SEL.length; i++) {
-      var els = document.querySelectorAll(CONTENT_SEL[i]);
-      for (j = 0; j < els.length; j++) {
-        var el = els[j];
-        if (el.closest && el.closest('#fgDock')) continue;
-        var cs = getComputedStyle(el);
-        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
-        var r = el.getBoundingClientRect();
-        if (r.width < 2 || r.height < 2) continue;
-        if (r.bottom <= 0 || r.top >= vh()) continue;
-        out.push(r);
+     الكروت والكلام محتوى، والكتاب مساعد عايم. المكان الافتراضي بقى الركن اللي فوق
+     التاب بار على طول: .view-inner بيحجز الشريط ده فاضي (96px) فمفيش حاجة تحته.
+     وأي وقت يلاقي الكتاب نفسه فوق كلام — سحب، سكرول، تغيير شاشة — بيرجع للركن ده.
+     الكشف بيقيس اللي تحت نقط الكتاب نفسه، مش قايمة selectors: القايمة القديمة كانت
+     بتشاور على .th-empty اللي اتشال من الماركب زمان، فالمكان مكنش بيتصحّح خالص
+     والكتاب كان بيقعد في نص الشاشة فوق الكارت. */
+  var CONTENT_SEL = 'p,h1,h2,h3,h4,li,label,a,button,input,textarea,select,img,video,' +
+    '.card,.starter,.starter-grid,.msg,.bubble,.view-head,.list-row,.rank-row,.setting-row,' +
+    '.kpi,.sheet-item,.sheet-row,.thread-item,.nav-item,.user-chip,.footer,.seg,.chip,.badge,.prose';
+
+  function contentAt(x, y) {
+    if (!document.elementsFromPoint) return false;
+    var pts = [[x + SIZE / 2, y + SIZE / 2], [x + 5, y + 5], [x + SIZE - 5, y + 5],
+      [x + 5, y + SIZE - 5], [x + SIZE - 5, y + SIZE - 5]];
+    for (var i = 0; i < pts.length; i++) {
+      var list = document.elementsFromPoint(pts[i][0], pts[i][1]);
+      for (var j = 0; j < list.length; j++) {
+        var el = list[j];
+        if (!el || !el.closest || el.closest('#fgDock')) continue;
+        if (el.matches && el.matches(CONTENT_SEL)) return true;
       }
     }
-    return out;
+    return false;
+  }
+  /* الركن: آخر نقطة في الشريط الفاضي فوق التاب بار (أو فوق شريط السؤال في المحادثة) */
+  var HIT_SEL = 'button,a[href],input,select,textarea,label,[role=switch],.switch,.toggle,' +
+    '.seg,.seg-btn,.chip,.btn,.mnav-btn,.sheet-item,.sheet-row,.nav-item,.thread-item,.drill-opt';
+
+  /* 0 = فاضي، 1 = كارت أو كلام، 2 = عنصر بيتلمس */
+  function hitInfo(x, y) {
+    if (!document.elementsFromPoint) return 0;
+    var score = 0;
+    var pts = [[x + SIZE / 2, y + SIZE / 2], [x + 6, y + 6], [x + SIZE - 6, y + 6],
+      [x + 6, y + SIZE - 6], [x + SIZE - 6, y + SIZE - 6]];
+    for (var i = 0; i < pts.length; i++) {
+      var list = document.elementsFromPoint(pts[i][0], pts[i][1]);
+      for (var j = 0; j < list.length; j++) {
+        var el = list[j];
+        if (!el || !el.closest || el.closest('#fgDock')) continue;
+        if (el.closest && el.closest(HIT_SEL)) return 2;
+        if (el.matches && el.matches(CONTENT_SEL)) score = 1;
+      }
+    }
+    return score;
+  }
+
+  /* الركن: آخر نقطة في الشريط الفاضي فوق التاب بار (أو فوق شريط السؤال).
+     على الموبايل الأولوية للشمال: في العربي الكلام والأزرار بتبدأ من اليمين، فالشمال
+     بيغطّي آخر السطر مش أول الكلام. لو الشمال فوق سويتش أو زرار (زي صفوف الإعدادات)
+     بينقل للركن اليمين. على الديسكتوب الركن اليمين جوّه الشريط اللي السايدبار بيحجزه. */
+  function homeSpot() {
+    var b = limits();
+    var phone = vw() < 900;
+    var first = phone ? b.minX : b.maxX;
+    var second = phone ? b.maxX : b.minX;
+    if (hitInfo(first, b.maxY) < 2) return { x: first, y: b.maxY };
+    if (hitInfo(second, b.maxY) < 2) return { x: second, y: b.maxY };
+    /* الركنين الاتنين فوق حاجة بتتلمس (زي شاشة الإعدادات اللي الكارت فيها واصل
+       لآخر الشاشة). بنطلع بالكتاب لفوق على نفس الجنب لحد أول مسافة فاضية، بدل ما
+       يقعد فوق سويتش أو زرار. لو مفيش، بيرجع للركن الشمال زي الأول. */
+    for (var y = b.maxY - 16; y > b.minY; y -= 16) {
+      if (hitInfo(first, y) < 2) return { x: first, y: y };
+      if (hitInfo(second, y) < 2) return { x: second, y: y };
+    }
+    return { x: first, y: b.maxY };
+  }
+  function atHome(h) {
+    return Math.abs(orb.x - h.x) < 2 && Math.abs(orb.y - h.y) < 2;
   }
   function parkClearOfContent() {
-    var rs = contentRects();
-    if (!rs.length) return;
+    if (!orb.ready || orb.drag) return;
+    var h = homeSpot();
+    if (atHome(h)) return;
     var b = limits();
-    for (var i = 0; i < rs.length; i++) {
-      var r = rs[i];
-      if (orb.y + SIZE <= r.top - 4 || orb.y >= r.bottom + 4) continue;
-      var below = clamp(Math.round(r.bottom + GAP), b.minY, b.maxY);
-      var want = below >= r.bottom + 4 ? below : clamp(Math.round(r.top - SIZE - GAP), b.minY, b.maxY);
-      if (want + SIZE > r.top - 4 && want < r.bottom + 4) continue;
-      if (Math.abs(want - orb.y) < 1) continue;
-      place(orb.x, want);
-      savePos();
-      return;
-    }
+    var outside = orb.x < b.minX - 1 || orb.x > b.maxX + 1 || orb.y < b.minY - 1 || orb.y > b.maxY + 1;
+    if (!outside && !hitInfo(orb.x, orb.y)) return;
+    place(h.x, h.y);
+    savePos();
   }
   function settleAndPark() { settleLegal(); parkClearOfContent(); }
 
@@ -327,6 +372,15 @@
         parkT = setTimeout(function () { if (orb.ready && !orb.drag) parkClearOfContent(); }, 120);
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
+
+    /* الشاشة بتتغيّر من غير ما كلاس body يتغيّر (ATH.go)، فبنسمع التنقل نفسه */
+    document.addEventListener('ath:view', function () {
+      /* الشاشة بتبني محتواها بعد نداء للـ API، فالقياس بعد 280ms ممكن يسبق
+         الكروت. بنعيده تلات مرات بدل مرة. */
+      [280, 900, 1900].forEach(function (ms) {
+        setTimeout(function () { if (!orb.drag) settleAndPark(); }, ms);
+      });
+    });
 
     /* لوحة المفاتيح: الزرار ده <button> فيه aria-expanded، بس الفتح كان على pointerup بس،
        فـEnter والمسافة ما كانوش بيعملوا حاجة (تم القياس: 0 في data-open بعد الاتنين). الكليك اللي جاي

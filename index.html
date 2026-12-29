@@ -18,7 +18,6 @@
 <meta property="og:type" content="website" />
 <link rel="preload" href="/fonts/cairo-roman-arabic.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/vendor/katex/katex.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css" />
 </head>
 <body>
@@ -431,6 +430,10 @@
       <button class="btn-icon" id="appbarUser" type="button" aria-label="الحساب"><svg class="ico" aria-hidden="true"><use href="#ic-users"/></svg></button>
     </header>
 
+    <div class="offline-bar" id="offlineBar" role="status" hidden>
+      <svg class="ico" aria-hidden="true"><use href="#ic-warn"/></svg>
+      <span>مفيش نت دلوقتي. الصفحة اللي مفتوحة شغالة، وأول ما الشبكة ترجع كل حاجة تكمل عادي.</span>
+    </div>
     <main class="view is-on" id="view-chat">
       <div class="chat-view">
         <div class="chat-head">
@@ -504,7 +507,7 @@
             <input class="input" type="date" id="planExam" />
           </div>
           <p class="form-error" id="planError" role="alert"></p>
-          <div class="row">
+          <div class="row wrap-row">
             <button class="btn btn-primary" id="planSubmit" type="submit">جهّز جدولي</button>
             <span class="hint">الجدول بيتحفظ في حسابك لو مسجّل دخول.</span>
           </div>
@@ -714,7 +717,6 @@
   <div class="fg-orb-shadow" aria-hidden="true"></div>
 </div>
 
-<script src="vendor/katex/katex.min.js" defer></script>
 <script src="/assets/app.min.js" defer></script>
 </body>
 </html>
