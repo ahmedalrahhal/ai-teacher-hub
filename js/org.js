@@ -29,6 +29,12 @@
       b.textContent = 'تسجيل الدخول';
       b.addEventListener('click', function () { ATH.openAuth('login'); });
       c.appendChild(b);
+      if (ATH.startDemo) {
+        var d = ATH.el('button', { class: 'btn btn-quiet', type: 'button' });
+        d.textContent = 'شوف اللوحة ببيانات تجريبية';
+        d.addEventListener('click', function () { ATH.startDemo(info.role, 'org', tab); });
+        c.appendChild(d);
+      }
       host.appendChild(c);
       return true;
     }

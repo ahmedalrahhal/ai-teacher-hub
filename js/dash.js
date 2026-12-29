@@ -11,7 +11,7 @@
   var GRADE_AR = ['', 'الأول الابتدائي', 'الثاني الابتدائي', 'الثالث الابتدائي', 'الرابع الابتدائي', 'الخامس الابتدائي', 'السادس الابتدائي',
     'الأول الإعدادي', 'الثاني الإعدادي', 'الثالث الإعدادي', 'الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'];
 
-  function locked(title, sub, cta, action) {
+  function locked(title, sub, cta, action, demoRole) {
     var box = ATH.el('div', { class: 'card card-pad center' });
     box.style.display = 'grid';
     box.style.gap = 'var(--s3)';
@@ -23,6 +23,12 @@
     b.textContent = cta;
     b.addEventListener('click', action || function () { ATH.openAuth('login'); });
     box.appendChild(b);
+    if (!st.user && ATH.startDemo) {
+      var d = ATH.el('button', { class: 'btn btn-quiet', type: 'button' });
+      d.textContent = 'شوفها ببيانات تجريبية';
+      d.addEventListener('click', function () { ATH.startDemo(demoRole || 'student'); });
+      box.appendChild(d);
+    }
     return box;
   }
 
@@ -39,7 +45,7 @@
       host.innerHTML = '';
       host.appendChild(locked('سجّل دخولك عشان تشوف لوحتك',
         'تقدر تسأل من غير حساب، لكن السلسلة والنقاط والأوسمة محتاجة حساب عشان تتحفظ وتفتحها من أي جهاز.',
-        'تسجيل الدخول'));
+        'تسجيل الدخول', null, 'student'));
       return;
     }
     host.innerHTML = skeletonDash() + '<div class="card card-pad" style="margin-top:var(--s4)"><div class="skeleton sk-line w-60"></div><div class="skeleton sk-line w-80"></div><div class="skeleton sk-line w-40"></div></div>';
@@ -175,7 +181,7 @@
     $$('#lbScope .seg-btn').forEach(function (b) { b.classList.toggle('is-on', b.dataset.scope === st.lbScope); });
     if (!st.user) {
       host.innerHTML = '';
-      host.appendChild(locked('سجّل دخولك تشوف ترتيبك', 'النقاط بتتحسب من نشاطك اليومي والاختبارات، والترتيب بيتحدّث مع كل سؤال.', 'تسجيل الدخول'));
+      host.appendChild(locked('سجّل دخولك تشوف ترتيبك', 'النقاط بتتحسب من نشاطك اليومي والاختبارات، والترتيب بيتحدّث مع كل سؤال.', 'تسجيل الدخول', null, 'student'));
       return;
     }
     host.innerHTML = '<div class="card card-pad"><div class="skeleton sk-line w-80"></div><div class="skeleton sk-line w-60"></div><div class="skeleton sk-line w-80"></div></div>';

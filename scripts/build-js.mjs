@@ -36,6 +36,7 @@ const OUT = 'assets/app.min.js';
 const SOURCES = [
   'js/format.js',
   'js/core.js',
+  'js/demo.js',
   'js/chat.js',
   'js/plan.js',
   'js/dash.js',
