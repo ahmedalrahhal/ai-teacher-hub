@@ -176,7 +176,7 @@
       body: JSON.stringify({ question: q, mode: 'voice', lang: 'ar' })
     }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        var a = (d && d.answer) ? String(d.answer) : '';
+        var a = (d && d.answer) ? String(d.answer).replace(/[#*_`>]/g, ' ').replace(/\s+/g, ' ').trim() : '';
         if (!a) throw new Error('empty');
         logLine('a', a);
         logLine('src', 'المصدر: المدرّس الذكي.');
