@@ -36,7 +36,7 @@
       }
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { ATH.closeMenus(); ATH.closeAuth(); }
+      if (e.key === 'Escape') { ATH.closeMoreSheet(); ATH.closeMenus(); ATH.closeAuth(); }
     });
   }
 
@@ -170,10 +170,16 @@
   function route() {
     var hash = location.hash || '';
     var m = hash.match(/^#\/app\/([a-z]+)/);
+    if (m && m[1] === 'more') {
+      if (!document.querySelector('.view.is-on')) ATH.go('chat');
+      else ATH.showApp();
+      ATH.openMoreSheet({ fromRoute: true });
+      return;
+    }
+    /* أي هاش تاني معناه إن الشيت لازم يتقفل (زرار الرجوع في الموبايل مثلًا) */
+    ATH.closeMoreSheet({ keepHistory: true, silent: true });
     if (m) {
-      var view = m[1];
-      if (view === 'more') { ATH.showApp(); ATH.go('chat'); ATH.openMoreSheet(); return; }
-      ATH.go(view);
+      ATH.go(m[1]);
       return;
     }
     ATH.showSite();

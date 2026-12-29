@@ -163,8 +163,10 @@
   };
 
   ATH.go = function (view, opts) {
-    if (!VIEW_TITLES[view]) view = 'chat';
+    /* «المزيد» مش شاشة في .view، هو شيت — لازم يتفحص قبل تحويل أي view مش معروف
+       لـ«المحادثة»، وإلا بيتحوّل لـchat والشيت ما بيفتحش خالص. */
     if (view === 'more') { ATH.openMoreSheet(); return; }
+    if (!VIEW_TITLES[view]) view = 'chat';
     state.view = view;
     ATH.showApp();
     $$('.view').forEach(function (v) { v.classList.toggle('is-on', v.id === 'view-' + view); });
@@ -179,28 +181,119 @@
     if (run) { try { run(opts); } catch (e) { console.error(e); } }
   };
 
-  ATH.openMoreSheet = function () {
-    var menu = $('#userMenu');
-    var items = [
-      ['lessons', 'ic-book', 'مكتبة الدروس'],
-      ['org', 'ic-school', 'لوحات المدرسة'],
-      ['settings', 'ic-settings', 'الإعدادات']
-    ];
-    menu.innerHTML = '';
-    items.forEach(function (it) {
-      var b = ATH.el('button', { type: 'button' });
-      b.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#' + it[1] + '"/></svg> ' + it[2];
-      b.addEventListener('click', function () { ATH.closeMenus(); ATH.go(it[0]); });
-      menu.appendChild(b);
+  /* ── شيت «المزيد»: وجهات التطبيق اللي مش في التاب بار ── */
+  var moreSheet = null;
+  var MORE_ITEMS = [
+    ['lessons', 'ic-book', 'مكتبة الدروس', 'كل الدروس والتمارين'],
+    ['org', 'ic-school', 'لوحات المدرسة', 'متابعة الفصل والمدرسة'],
+    ['settings', 'ic-settings', 'الإعدادات', 'حسابك وشكل الموقع'],
+    ['/accessibility', 'ic-a11y', 'سهولة الوصول', 'خط أكبر، تباين، وقارئ شاشة']
+  ];
+
+  function buildMoreSheet() {
+    var wrap = ATH.el('div', { class: 'sheet', id: 'moreSheet', role: 'presentation' });
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="moreSheetTitle">' +
+        '<span class="sheet-grip" aria-hidden="true"></span>' +
+        '<div class="sheet-head">' +
+          '<h2 class="sheet-title" id="moreSheetTitle">المزيد</h2>' +
+          '<button class="btn-icon sheet-x" type="button" aria-label="إغلاق">' +
+            '<svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>' +
+        '</div>' +
+        '<div class="sheet-body" id="moreSheetBody"></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) ATH.closeMoreSheet(); });
+    wrap.querySelector('.sheet-x').addEventListener('click', function () { ATH.closeMoreSheet(); });
+    wrap.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = wrap.querySelectorAll('button, a[href]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    var a = ATH.el('a', { href: '/accessibility' });
-    a.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#ic-a11y"/></svg> سهولة الوصول';
-    menu.appendChild(a);
-    var site = ATH.el('button', { type: 'button' });
-    site.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#ic-globe"/></svg> الصفحة الرئيسية';
-    site.addEventListener('click', function () { ATH.closeMenus(); location.hash = '#top'; ATH.showSite(); });
-    menu.appendChild(site);
-    ATH.openMenuAt(menu, $('.mnav-btn[data-view="more"]'));
+    return wrap;
+  }
+
+  function sheetItem(view, icon, label, sub) {
+    var b = ATH.el('button', { class: 'sheet-item', type: 'button' });
+    b.innerHTML =
+      '<span class="sheet-ico"><svg class="ico" aria-hidden="true"><use href="#' + icon + '"/></svg></span>' +
+      '<span class="sheet-txt"><b>' + label + '</b><i>' + sub + '</i></span>';
+    b.addEventListener('click', function () {
+      ATH.closeMoreSheet({ keepHistory: true, silent: true });
+      if (view.charAt(0) === '/') location.href = view;
+      else ATH.go(view);
+    });
+    return b;
+  }
+
+  function sheetRow(icon, label, onClick) {
+    var b = ATH.el('button', { class: 'sheet-row', type: 'button' });
+    b.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#' + icon + '"/></svg> ' + label;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  ATH.openMoreSheet = function (opts) {
+    opts = opts || {};
+    if (!moreSheet) moreSheet = buildMoreSheet();
+    var body = moreSheet.querySelector('#moreSheetBody');
+    body.innerHTML = '';
+
+    var grid = ATH.el('div', { class: 'sheet-grid' });
+    MORE_ITEMS.forEach(function (it) { grid.appendChild(sheetItem(it[0], it[1], it[2], it[3])); });
+    body.appendChild(grid);
+
+    var foot = ATH.el('div', { class: 'sheet-foot' });
+    if (state.user) {
+      foot.appendChild(sheetRow('ic-door', 'تسجيل الخروج', function () {
+        ATH.closeMoreSheet({ keepHistory: true, silent: true });
+        ATH.logout();
+      }));
+    } else {
+      foot.appendChild(sheetRow('ic-lock', 'تسجيل الدخول', function () {
+        ATH.closeMoreSheet({ keepHistory: true, silent: true });
+        ATH.openAuth('login');
+      }));
+    }
+    foot.appendChild(sheetRow('ic-globe', 'الصفحة الرئيسية', function () {
+      ATH.closeMoreSheet({ keepHistory: true, silent: true });
+      ATH.showSite();
+    }));
+    body.appendChild(foot);
+    body.scrollTop = 0;
+
+    /* التاب يبان مختار طول ما الشيت مفتوح، ونرجّعه لشاشته الحقيقية عند الإغلاق */
+    $$('.mnav-btn[data-view]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.view === 'more'); });
+    if (!opts.fromRoute && location.hash !== '#/app/more') {
+      try { history.pushState({ more: 1 }, '', '#/app/more'); } catch (e) {}
+    }
+    document.body.classList.add('sheet-open');
+    moreSheet.hidden = false;
+    requestAnimationFrame(function () { moreSheet.classList.add('is-on'); });
+    var x = moreSheet.querySelector('.sheet-x');
+    if (x) x.focus({ preventScroll: true });
+  };
+
+  ATH.closeMoreSheet = function (opts) {
+    opts = opts || {};
+    if (!moreSheet || moreSheet.hidden) return;
+    moreSheet.classList.remove('is-on');
+    document.body.classList.remove('sheet-open');
+    moreSheet.hidden = true;
+    var v = state.view || 'chat';
+    $$('.mnav-btn[data-view]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.view === v); });
+    if (!opts.keepHistory && location.hash === '#/app/more') {
+      /* replaceState بدل history.back عشان الشاشة اللي ورا الشيت متتعملش رندر تاني */
+      try { history.replaceState(null, '', '#/app/' + v); } catch (e) {}
+    }
+    if (!opts.silent) {
+      var tab = $('.mnav-btn[data-view="more"]');
+      if (tab) tab.focus({ preventScroll: true });
+    }
   };
 
   ATH.closeMenus = function () {
