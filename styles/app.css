@@ -104,6 +104,68 @@ body.in-app { background: var(--paper-2); }
   .mnav-btn.is-on .ico { color: var(--brand); }
 }
 
+/* ── شيت «المزيد» (التاب الخامس في التنقل السفلي) ── */
+body.sheet-open { overflow: hidden; }
+.sheet {
+  position: fixed; inset: 0; z-index: 95;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(11, 31, 26, .42);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity var(--t-base) var(--ease);
+}
+.sheet[hidden] { display: none; }
+.sheet.is-on { opacity: 1; }
+.sheet-card {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 560px; max-height: calc(100dvh - 64px);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  box-shadow: var(--sh-3);
+  transform: translateY(16px);
+  transition: transform var(--t-slow) var(--ease-out);
+}
+.sheet.is-on .sheet-card { transform: none; }
+.sheet-grip { width: 44px; height: 4px; flex: none; border-radius: 99px; background: var(--line-2); margin: 10px auto 2px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex: none; padding: var(--s2) var(--s5) var(--s2); }
+.sheet-title { font-size: 1.08rem; font-weight: var(--w-black); }
+.sheet-body {
+  display: grid; gap: var(--s3); min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: var(--s2) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom, 0px));
+}
+.sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.sheet-item {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 62px; padding: 12px; text-align: start;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md);
+  color: var(--ink); font-family: inherit; cursor: pointer;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.sheet-item:hover { background: var(--paper-2); border-color: var(--line-2); }
+.sheet-ico { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--brand-tint); color: var(--brand-ink); }
+.sheet-ico .ico { width: 18px; height: 18px; }
+.sheet-txt { display: grid; gap: 1px; min-width: 0; }
+.sheet-txt b { font-size: var(--t-sm); font-weight: var(--w-bold); }
+.sheet-txt i { font-style: normal; font-size: var(--t-2xs); line-height: 1.5; color: var(--ink-3); }
+.sheet-foot { display: grid; gap: 4px; padding-top: var(--s3); border-top: 1px solid var(--line); }
+.sheet-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
+  padding: 10px 12px; border: 0; border-radius: var(--r-sm); background: transparent;
+  color: var(--ink-2); font-family: inherit; font-size: var(--t-sm); font-weight: var(--w-med);
+  text-align: start; cursor: pointer;
+}
+.sheet-row:hover { background: var(--paper-2); color: var(--ink); }
+.sheet-row .ico { width: 18px; height: 18px; color: var(--ink-3); }
+@media (min-width: 768px) {
+  .sheet { align-items: center; padding: var(--s5); }
+  .sheet-card { border-radius: var(--r-xl); max-width: 520px; max-height: calc(100dvh - 96px); }
+}
+@media (max-width: 419.98px) {
+  .sheet-grid { grid-template-columns: 1fr; }
+}
+html.a11y-contrast .sheet-card, html.a11y-contrast .sheet-item { border-width: 2px; }
+html.a11y-contrast .sheet-item { background: var(--surface); }
+
 /* ── المحادثة ── */
 .chat-view { display: flex; flex-direction: column; height: calc(100dvh - 60px); }
 .chat-head {
