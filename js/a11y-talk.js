@@ -173,11 +173,14 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ question: q, mode: 'voice', lang: 'ar' })
+      body: JSON.stringify({ question: q, mode: 'voice', lang: 'ar', brief: true })
     }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         var a = (d && d.answer) ? String(d.answer).replace(/[#*_`>]/g, ' ').replace(/\s+/g, ' ').trim() : '';
         if (!a) throw new Error('empty');
+        /* تلات جمل بالكتير، والباقي بيتشال قبل ما يتقال */
+        var parts = a.split(/(?<=[.!؟])\s+/).filter(function (x) { return x.trim(); });
+        if (parts.length > 3) a = parts.slice(0, 3).join(' ');
         logLine('a', a);
         logLine('src', 'المصدر: المدرّس الذكي.');
         box.querySelector('#talkState').textContent = 'خلّصت. اسأل تاني أو اقفل.';

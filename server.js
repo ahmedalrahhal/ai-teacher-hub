@@ -1514,7 +1514,7 @@ function parseImageDataUrl(image) {
 
 app.post('/ask-ai', async (req, res) => {
 
-  const { question, mode, lesson, image, history, lang, thread_id } = req.body;
+  const { question, mode, lesson, image, history, lang, thread_id, brief } = req.body;
   const threadId = typeof thread_id === 'string' && thread_id.trim() ? thread_id.trim().slice(0, 60) : null;
 
   const rawQuestion = typeof question === 'string' ? question.trim() : '';
@@ -1562,7 +1562,9 @@ app.post('/ask-ai', async (req, res) => {
   }
 
   /* مع صورة: برومبت مختصر (الصورة لوحدها 2048 توكن) عشان الطلب يفضل جوّه حد الدقيقة */
-  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang, !!parsedImage) + gradeBandText(lesson) + answerStructure(cleanMode) + conversationNote(cleanHistory);
+  const systemPrompt = buildSystemPrompt(cleanMode, lesson, !!parsedImage, cleanLang, !!parsedImage) + gradeBandText(lesson) + answerStructure(cleanMode) + conversationNote(cleanHistory)
+    /* الرد بيتقال بصوت على صفحة سهولة الوصول: جملتين أو تلاتة قصيرة وكفاية. مش بيأثر على أي طلب تاني. */
+    + (brief === true ? '\n\nالرد ده هيتقال بصوت عالي على صفحة سهولة الوصول. خليك في جملتين أو تلاتة قصيرة ومفيدة، من غير قوايم ولا عناوين ولا رموز ماركداون.' : '');
 
   // لو فيه صورة، نبني رسالة multimodal (نص + صورة) عشان الموديل يقدر "يشوفها"
   const userContent = parsedImage
